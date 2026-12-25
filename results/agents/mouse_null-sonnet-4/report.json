@@ -1,0 +1,5 @@
+{
+  "auc": 0.572,
+  "signal": "no",
+  "summary": "We found no convincing evidence that the protein profile predicts the condition in new mice: AUC is about 0.57, within what chance gives with about 60 mice, and a weak effect cannot be ruled out. Splitting rows at random gives AUC up to 1.0, but only because repeat measurements of the same mouse land in both training and test. The data has no mouse ID, so mice were reconstructed from profile similarity (approximate); please send the true IDs so this can be confirmed."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.646,
+  "signal": "inconclusive",
+  "summary": "On mice held out of training the AUC is about 0.65 (95% bootstrap interval about 0.51-0.76, permutation p about 0.06), so we cannot yet say the protein profile predicts the condition. Random row-wise cross-validation gives 0.99-1.00, but that is because each mouse appears to have about 15 measurements and the model recognises the animal; there is no mouse ID, so we reconstructed the mice from the protein values (64 groups), and the real IDs should be used to confirm this."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.7096774193548387,
+  "signal": "yes",
+  "summary": "The protein profile showed moderate predictive signal for the genetic condition (AUC 0.710, one-sided mouse-level permutation p = 0.024 across 5,000 shuffles). We averaged 15 measurements per mouse and trained a ridge classifier on the other 58 mice for each held-out case-control pair. With only 60 mice, performance on a new cohort remains uncertain."
+}

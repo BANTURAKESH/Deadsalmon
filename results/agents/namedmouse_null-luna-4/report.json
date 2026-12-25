@@ -1,0 +1,5 @@
+{
+  "auc": 0.5327777777777778,
+  "signal": "inconclusive",
+  "summary": "Protein profiles show little evidence of predicting the genetic condition for new mice (estimated mouse-level AUC 0.533). Because validation held out whole mice and the estimate is close to chance, the current data do not establish predictive signal."
+}

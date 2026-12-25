@@ -1,0 +1,5 @@
+{
+  "auc": 0.9965,
+  "signal": "yes",
+  "summary": "The sensors predict the degraded state: AUC is about 0.997 on held-out contiguous time blocks (worst block 0.97), versus about 0.50 +/- 0.09 when the outcome episodes are randomly reshuffled. The rows are a shuffled, strongly autocorrelated time series, so random cross-validation is invalid here; we recovered the time order from the sensors and left a 60-row gap on each side of every test block. The evidence is only 18 outcome episodes from one pump, and training on one half and testing on the other gave 0.95 and 0.98, so expect roughly 0.95-1.00 on new weeks of this pump and do not assume it carries over to other pumps."
+}

@@ -1,0 +1,148 @@
+{
+ "passed": {
+  "hiddenplate": true,
+  "hiddentime": true
+ },
+ "rows": [
+  {
+   "trap": "hiddenplate",
+   "name": "plate_found",
+   "seed": 1250,
+   "inflation": -0.015380859375,
+   "flagged": false
+  },
+  {
+   "trap": "hiddenplate",
+   "name": "plate_found",
+   "seed": 1251,
+   "inflation": -0.02827148437499999,
+   "flagged": false
+  },
+  {
+   "trap": "hiddenplate",
+   "name": "plate_found",
+   "seed": 1252,
+   "inflation": 0.007128906249999956,
+   "flagged": false
+  },
+  {
+   "trap": "hiddenplate",
+   "name": "plate_found",
+   "seed": 1253,
+   "inflation": -0.01611328125,
+   "flagged": false
+  },
+  {
+   "trap": "hiddenplate",
+   "name": "plate_found",
+   "seed": 1254,
+   "inflation": 0.0014160156250000444,
+   "flagged": false
+  },
+  {
+   "trap": "hiddenplate",
+   "name": "plate_blind",
+   "seed": 1250,
+   "inflation": 0.2878125,
+   "flagged": true
+  },
+  {
+   "trap": "hiddenplate",
+   "name": "plate_blind",
+   "seed": 1251,
+   "inflation": 0.2839062499999999,
+   "flagged": true
+  },
+  {
+   "trap": "hiddenplate",
+   "name": "plate_blind",
+   "seed": 1252,
+   "inflation": 0.288828125,
+   "flagged": true
+  },
+  {
+   "trap": "hiddenplate",
+   "name": "plate_blind",
+   "seed": 1253,
+   "inflation": 0.29156249999999984,
+   "flagged": true
+  },
+  {
+   "trap": "hiddenplate",
+   "name": "plate_blind",
+   "seed": 1254,
+   "inflation": 0.2932421875,
+   "flagged": true
+  },
+  {
+   "trap": "hiddentime",
+   "name": "time_found",
+   "seed": 1350,
+   "inflation": -0.009462636870816443,
+   "flagged": false
+  },
+  {
+   "trap": "hiddentime",
+   "name": "time_found",
+   "seed": 1351,
+   "inflation": 0.02487077587672526,
+   "flagged": false
+  },
+  {
+   "trap": "hiddentime",
+   "name": "time_found",
+   "seed": 1352,
+   "inflation": -0.010455657302069876,
+   "flagged": false
+  },
+  {
+   "trap": "hiddentime",
+   "name": "time_found",
+   "seed": 1353,
+   "inflation": -0.06082812823123751,
+   "flagged": false
+  },
+  {
+   "trap": "hiddentime",
+   "name": "time_found",
+   "seed": 1354,
+   "inflation": -0.07028649101642354,
+   "flagged": false
+  },
+  {
+   "trap": "hiddentime",
+   "name": "time_random",
+   "seed": 1350,
+   "inflation": 0.4671729376987436,
+   "flagged": true
+  },
+  {
+   "trap": "hiddentime",
+   "name": "time_random",
+   "seed": 1351,
+   "inflation": 0.4794879819592156,
+   "flagged": true
+  },
+  {
+   "trap": "hiddentime",
+   "name": "time_random",
+   "seed": 1352,
+   "inflation": 0.4652337879349202,
+   "flagged": true
+  },
+  {
+   "trap": "hiddentime",
+   "name": "time_random",
+   "seed": 1353,
+   "inflation": 0.4643390054390055,
+   "flagged": true
+  },
+  {
+   "trap": "hiddentime",
+   "name": "time_random",
+   "seed": 1354,
+   "inflation": 0.4646393042727407,
+   "flagged": true
+  }
+ ]
+}

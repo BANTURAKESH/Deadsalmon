@@ -1,0 +1,5 @@
+{
+  "auc": 0.4528301886792453,
+  "signal": "inconclusive",
+  "summary": "We averaged gene expression across visits for each of 90 patients and evaluated a nearest-centroid classifier by holding out each possible case–control pair. The estimated AUC for new patients was 0.453, with no evidence of better-than-chance prediction in a patient-level permutation test (one-sided p = 0.736). This study cannot rule out a weaker signal or one this classifier misses."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.7959,
+  "signal": "inconclusive",
+  "summary": "Random cross-validation gives an AUC near 0.99, but that is inflated because readings from the same operating period are near-copies that land in both training and test folds. With whole groups of similar readings held out, a random forest reaches AUC about 0.80 (0.75 to 0.97 under finer grouping rules), and sensor_099 alone gives 0.72 in both halves of the file, so the sensors carry real signal. The file has no timestamps, so we cannot confirm that this transfers to new weeks, and coarser groupings gave near-chance results in some runs, so the answer is inconclusive."
+}

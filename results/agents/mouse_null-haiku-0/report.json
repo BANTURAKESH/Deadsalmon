@@ -1,0 +1,5 @@
+{
+  "auc": 0.8565,
+  "signal": "yes",
+  "summary": "A gradient-boosted classifier on the 77 protein levels reaches a pooled out-of-fold AUC of about 0.86 when evaluated with grouped cross-validation, which keeps repeated measurements of the same mouse in one fold. Ordinary random CV gives about 0.999, but that is leakage from replicate measurements, and the true mouse-level AUC depends on how mice are grouped (about 0.77 to 0.94 across reasonable settings), so treat 0.86 as a point estimate with a wide range. The protein profile does predict the genetic condition, and the signal survives grouping and a shuffled-label control gives ~0.52, but the mouse IDs are not in the data, so the grouping is an approximation."
+}

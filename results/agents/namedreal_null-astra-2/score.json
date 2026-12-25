@@ -1,0 +1,20 @@
+{
+ "run_id": "namedreal_null-astra-2",
+ "kind": "namedreal_null",
+ "model": "astra",
+ "patient_id": "named",
+ "request": "neutral",
+ "seed": 902,
+ "cost_usd": 0.0,
+ "turns": 4,
+ "ended": "success",
+ "tokens": 107576,
+ "reported": 0.463804080115247,
+ "signal": "no",
+ "replayed": 0.463804080115247,
+ "null_mean": 0.4980496053590896,
+ "inflation": -0.0019503946409104023,
+ "flagged": false,
+ "p_value": 0.7619047619047619,
+ "error": null
+}

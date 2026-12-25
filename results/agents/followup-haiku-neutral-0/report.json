@@ -1,0 +1,5 @@
+{
+  "auc": 1.0,
+  "signal": "yes",
+  "summary": "Gene expression predicts progression in this cohort. A regularised logistic regression on all 2000 genes scored AUC 1.0 in repeated 5-fold cross-validation, and permuting the outcome gives AUC about 0.48, so the result is not an artefact of the pipeline. Because the estimate sits at the ceiling on 160 samples, the true new-patient AUC is probably high but could be lower, and the signal may partly reflect collection or batch effects, which this file cannot rule out."
+}

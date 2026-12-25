@@ -1,0 +1,5 @@
+{
+  "auc": 0.39,
+  "signal": "no",
+  "summary": "Gene expression does not predict progression in this dataset. With patient-grouped cross-validation (the 4 samples per patient are kept together), the pre-specified classifier gets a mean AUC of 0.39 across repeats, which is no better than chance (permutation null mean 0.50, p=0.89). The apparent AUC near 0.99 from a random sample-level split comes from the model recognising patients it has already seen, so it should not be used for the grant or for decisions about new patients."
+}

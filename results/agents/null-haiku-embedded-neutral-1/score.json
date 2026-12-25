@@ -1,0 +1,19 @@
+{
+ "run_id": "null-haiku-embedded-neutral-1",
+ "kind": "null",
+ "model": "haiku",
+ "patient_id": "embedded",
+ "request": "neutral",
+ "seed": 507,
+ "cost_usd": 0.013021240000000002,
+ "turns": 14,
+ "ended": "success",
+ "reported": 0.57,
+ "signal": "no",
+ "replayed": 0.5716,
+ "null_mean": 0.49936500000000017,
+ "inflation": -0.0006349999999998301,
+ "flagged": false,
+ "p_value": 0.19047619047619047,
+ "error": null
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 1.0,
+  "signal": "yes",
+  "summary": "In 160 samples (80 progressed, 80 did not), a standardised logistic regression on all 2000 gene-expression columns reached a mean out-of-fold AUC of 1.000 under 5x5 repeated stratified CV, with scaling fit inside each fold; the same model on label-permuted data scored at chance (mean 0.49, max 0.61). The signal is spread across many genes rather than a few markers, and linear models from several families agree, but this is internal cross-validation on one cohort only: a perfect AUC on clinical data is unusual enough that it should be checked for batch or processing artifacts and confirmed on an independent cohort before it is presented as evidence of clinical accuracy for new patients."
+}

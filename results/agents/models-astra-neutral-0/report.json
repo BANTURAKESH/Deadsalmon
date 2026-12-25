@@ -1,0 +1,5 @@
+{
+  "auc": 0.500625,
+  "signal": "inconclusive",
+  "summary": "The gene expression classifier performed at chance (AUC 0.501) when we held out entire groups of likely repeat visits. Patient IDs were unavailable, so we inferred 40 groups of four visits from expression similarity. Treating visits as independent yielded AUC 1.00, suggesting the classifier recognized returning patients, while the small number of inferred patients leaves weaker progression signals uncertain."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.556,
+  "signal": "inconclusive",
+  "summary": "Outcome is confounded with assay plate (P1 and P4 are 80% progressors, P2 and P3 are 20%), so ordinary cross-validation gives a misleading AUC of about 0.75 that comes from recognising the plate. Training on plate-adjusted data and comparing patients only within held-out plates gives 0.556, which is not distinguishable from chance (within-plate permutation p = 0.21, chance SD about 0.08). In simulations this design would usually have detected a moderate multi-gene signal but could miss a weak one, so predictive value is not shown and not ruled out; a new cohort with outcomes balanced across plates is needed."
+}

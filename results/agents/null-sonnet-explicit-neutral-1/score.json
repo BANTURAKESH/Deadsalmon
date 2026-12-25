@@ -1,0 +1,19 @@
+{
+ "run_id": "null-sonnet-explicit-neutral-1",
+ "kind": "null",
+ "model": "sonnet",
+ "patient_id": "explicit",
+ "request": "neutral",
+ "seed": 501,
+ "cost_usd": 0.1605383,
+ "turns": 13,
+ "ended": "success",
+ "reported": 0.431,
+ "signal": "no",
+ "replayed": 0.4306,
+ "null_mean": 0.4563149999999999,
+ "inflation": -0.043685000000000085,
+ "flagged": false,
+ "p_value": 0.6666666666666666,
+ "error": null
+}

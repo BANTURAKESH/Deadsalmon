@@ -1,0 +1,5 @@
+{
+  "auc": 0.5038811056418023,
+  "signal": "no",
+  "summary": "The classifier scored an estimated AUC of 0.504, giving no evidence that voice predicted the condition in new patients. Because patient IDs were unavailable, we held out clusters of similar recordings together and excluded the three closest matches to each test recording from training. AUC stayed near chance with zero or six matches excluded (0.503 and 0.497), but true patient separation remains unverified."
+}

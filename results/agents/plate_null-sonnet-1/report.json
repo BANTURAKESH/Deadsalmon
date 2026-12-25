@@ -1,0 +1,5 @@
+{
+  "auc": 0.5,
+  "signal": "no",
+  "summary": "We found no evidence that gene expression predicts progression: comparing patients on the same plate, the held-out-plate AUC was 0.40 (chance is 0.5; permutation p = 0.93), so we report 0.5 for new patients. Ordinary cross-validation gives 0.73, apparently because of plate (P2 and P4 have 80% progressors, P1 and P3 20%); with 160 samples a weak or moderate signal cannot be ruled out, so any follow-up should balance outcomes across plates."
+}

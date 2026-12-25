@@ -1,0 +1,5 @@
+{
+  "auc": 1.0,
+  "signal": "yes",
+  "summary": "A forward-in-time evaluation gives an AUC of 1.00, indicating that the sensor readings strongly predict the degraded state in later operating periods. The estimate scores consecutive 20-reading blocks using models trained only on earlier readings, assuming the rows are ordered in time and 20 readings represent a week."
+}

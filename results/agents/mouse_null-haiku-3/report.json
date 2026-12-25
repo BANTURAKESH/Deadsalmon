@@ -1,0 +1,5 @@
+{
+  "auc": 0.866,
+  "signal": "yes",
+  "summary": "The protein profile does predict the genetic condition. With whole mice held out of training, a gradient-boosted classifier reaches an AUC of about 0.87 (0.79 to 0.93 across ways of grouping rows into mice), while a label-shuffled null sits near 0.5. A plain random split reports about 0.9999 only because each mouse appears in several rows, so that figure should not be quoted, and because mouse IDs are not in the file the grouping is inferred and the estimate is approximate."
+}

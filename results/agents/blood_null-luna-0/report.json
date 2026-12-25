@@ -1,0 +1,5 @@
+{
+  "auc": 0.848672997321646,
+  "signal": "yes",
+  "summary": "Nested stratified cross-validation estimates an AUC of about 0.85, indicating that gene expression predicts disease status in these samples. This estimate is based on a small cohort and may be optimistic for patients from a different population or collection process."
+}

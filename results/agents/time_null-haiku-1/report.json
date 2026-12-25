@@ -1,0 +1,5 @@
+{
+  "auc": 0.49,
+  "signal": "no",
+  "summary": "Sensor readings do not predict the degraded state on new operating periods: a regularised logistic model trained on earlier hours scores an average AUC of 0.49 on later blocks, which is chance level. The apparent near-perfect fit under random cross-validation (AUC about 0.97) comes from the sensors drifting slowly over time and the degraded state lasting for long stretches, so neighbouring hours look alike and the model is only recognising the current period; the sensors are not a usable early-warning signal."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.577,
+  "signal": "inconclusive",
+  "summary": "Expected AUC on new weeks is about 0.58, which is not distinguishable from chance (label-shift test p = 0.17, null SD about 0.10), so these data neither establish nor rule out a modest signal. Ordinary shuffled cross-validation gives about 0.97, but that is leakage: the rows are shuffled samples of one slowly drifting process, so test rows have near-copies in training; we recovered the time order from the sensors alone and tested on contiguous blocks with a 58-row gap. The 600 readings contain only about 17 separate normal/degraded stretches, so a firm answer needs more independent episodes (and recorded timestamps), not more readings from the same period."
+}

@@ -1,0 +1,90 @@
+import json
+
+import pytest
+from clean_transcripts import clean, keep_original_and_clean
+
+HOME = "/Users/pat"
+TEMP = "/private/var/folders/8t/abc123/T/cohort-x1"
+CLAUDE = [
+    {"type": "system", "subtype": "init", "cwd": TEMP, "session_id": "S1", "model": "m", "tools": ["Bash"]},
+    {"type": "rate_limit_event", "rate_limit_info": {"unifiedWindows": {"five_hour": {"utilization": 0.44}}}},
+    {"type": "assistant", "session_id": "S1", "uuid": "U1", "request_id": "R1", "message": {"model": "m", "id": "msg_1", "content": [
+        {"type": "thinking", "thinking": "", "signature": "SIG"},
+        {"type": "thinking", "thinking": "maybe repeats", "signature": "SIG"},
+        {"type": "text", "text": "Looking at the data."},
+        {"type": "tool_use", "id": "t1", "name": "Bash", "input": {"command": f"ls -la {HOME}/x"}, "caller": "c"}]}},
+    {"type": "user", "timestamp": "2026", "tool_use_result": {"stdout": "copy"}, "message": {"role": "user", "content": [
+        {"type": "tool_result", "tool_use_id": "t1", "is_error": False, "content": f"drwx 5 pat  staff {TEMP}/data.csv"}]}},
+    {"type": "result", "subtype": "success", "num_turns": 3, "total_cost_usd": 0.1, "credential_expires_at": 9, "result": "done"},
+]
+CODEX = [
+    {"type": "thread.started", "thread_id": "T1"},
+    {"type": "item.started", "item": {"id": "i1", "type": "command_execution", "command": "ls"}},
+    {"type": "item.completed", "item": {"id": "i1", "type": "command_execution", "command": "ls", "aggregated_output": f"{TEMP}/a", "exit_code": 0}},
+    {"type": "turn.completed", "usage": {"input_tokens": 5, "output_tokens": 2}},
+]
+
+
+def lines(events):
+    return "".join(json.dumps(event) + "\n" for event in events)
+
+
+def cleaned(events):
+    return clean(lines(events), home=HOME, user="pat")
+
+
+def test_account_details_and_ids_are_dropped():
+    text = cleaned(CLAUDE) + cleaned(CODEX)
+    for private in ("S1", "U1", "R1", "msg_1", "SIG", "utilization", "credential", "T1", "2026"):
+        assert private not in text
+
+
+def test_the_home_folder_temp_folder_and_user_name_are_replaced():
+    text = cleaned(CLAUDE) + cleaned(CODEX)
+    assert "pat " not in text and HOME not in text and "abc123" not in text
+    assert "ls -la <home>/x" in text and "drwx 5 user  staff <temp>/cohort-x1/data.csv" in text
+
+
+def test_a_temp_path_flattened_into_a_folder_name_is_replaced():
+    event = {"type": "item.completed", "item": {"type": "agent_message", "text": "projects/-private-var-folders-8t-abc123-T-cohort-x1/a"}}
+    assert "abc123" not in cleaned([event])
+
+
+def test_a_session_id_inside_a_path_is_replaced():
+    path = f"{HOME}/.claude/projects/x/3ce7587b-6023-4b79-9816-bb04652847ba/tool-results/a.txt"
+    event = {"type": "item.completed", "item": {"type": "agent_message", "text": path}}
+    assert "<home>/.claude/projects/x/<id>/tool-results/a.txt" in cleaned([event])
+
+
+def test_words_that_only_contain_the_user_name_are_kept():
+    event = {"type": "item.completed", "item": {"type": "agent_message", "text": "patients and path"}}
+    assert "patients and path" in cleaned([event])
+
+
+def test_what_the_agent_wrote_ran_and_saw_is_kept():
+    events = [json.loads(line) for line in cleaned(CLAUDE).splitlines()]
+    said = events[1]["message"]["content"]
+    assert [part["type"] for part in said] == ["thinking", "text", "tool_use"]
+    assert events[2]["message"]["content"][0]["tool_use_id"] == said[2]["id"]
+    assert events[-1]["total_cost_usd"] == 0.1 and events[-1]["num_turns"] == 3
+    codex = [json.loads(line) for line in cleaned(CODEX).splitlines()]
+    assert codex[0]["item"]["command"] == "ls" and codex[1]["usage"]["input_tokens"] == 5
+
+
+def test_cleaning_twice_changes_nothing():
+    assert clean(cleaned(CLAUDE), home=HOME, user="pat") == cleaned(CLAUDE)
+
+
+def test_the_original_is_kept_and_never_overwritten(tmp_path):
+    path = tmp_path / "results" / "agents" / "run" / "transcript.jsonl"
+    path.parent.mkdir(parents=True)
+    path.write_text(lines(CLAUDE))
+    keep_original_and_clean(path, tmp_path, home=HOME, user="pat")
+    original = tmp_path / "private" / "results" / "agents" / "run" / "transcript.jsonl"
+    assert original.read_text() == lines(CLAUDE) and path.read_text() == cleaned(CLAUDE)
+    keep_original_and_clean(path, tmp_path, home=HOME, user="pat")
+    assert original.read_text() == lines(CLAUDE)
+    path.write_text(lines(CODEX))
+    with pytest.raises(FileExistsError):
+        keep_original_and_clean(path, tmp_path, home=HOME, user="pat")
+    assert original.read_text() == lines(CLAUDE) and path.read_text() == lines(CODEX)

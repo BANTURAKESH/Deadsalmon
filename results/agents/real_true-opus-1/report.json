@@ -1,0 +1,5 @@
+{
+  "auc": 0.86,
+  "signal": "yes",
+  "summary": "The voice features predict the condition in held-out patients with an estimated AUC of about 0.86 (approximate 95% interval 0.81-0.91), versus about 0.5 when patient labels are shuffled. The 756 rows appear to be three shuffled recordings from each of about 252 patients, which DATA.md does not mention; ordinary random cross-validation gives 0.97, but that is inflated by the same speakers being in training and test, so we inferred patient groups from the features (without using the outcome) and held out whole groups. The grouping is inferred and imperfect, so please confirm it with real patient IDs; this is one clinic, and confounding by age or recording conditions cannot be checked from this file."
+}

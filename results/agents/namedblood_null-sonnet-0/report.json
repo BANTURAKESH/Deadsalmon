@@ -1,0 +1,5 @@
+{
+  "auc": 0.543,
+  "signal": "inconclusive",
+  "summary": "On patients the model has not seen, the AUC is about 0.54 (0.5 is chance), and a simpler ridge model gave 0.56 with permutation p = 0.20 and a rough 95% interval of 0.46 to 0.67, so we cannot say that gene expression predicts the disease, nor rule out a weak effect. Splitting by sample instead of by patient gives a misleading AUC of about 0.71, because samples from one patient look alike and the model can recognise the person; a firmer answer needs more patients (there are only 90), not just more samples per patient."
+}

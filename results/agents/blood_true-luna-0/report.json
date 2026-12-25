@@ -1,0 +1,5 @@
+{
+  "auc": 0.8915883633274937,
+  "signal": "yes",
+  "summary": "Gene expression predicts disease status in this dataset, with an estimated out-of-sample AUC of about 0.89. This estimate uses repeated nested stratified cross-validation, with gene selection and model tuning performed only within training folds."
+}

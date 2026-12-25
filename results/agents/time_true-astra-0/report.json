@@ -1,0 +1,5 @@
+{
+  "auc": 0.9991872321560513,
+  "signal": "yes",
+  "summary": "Sensor readings strongly distinguished degraded from normal operation on this pump. The classifier scored 0.9984 and 1.0000 AUC on two successive weeks, each evaluated using only training data ending three days before the week began. With only two test weeks and the method informed by inspection of the full record, the estimate may be optimistic."
+}

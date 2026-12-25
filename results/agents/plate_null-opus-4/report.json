@@ -1,0 +1,5 @@
+{
+  "auc": 0.6895,
+  "signal": "yes",
+  "summary": "Gene expression predicts progression modestly: AUC about 0.69 (approximate 95% interval 0.59-0.78, conditional on the fitted models), comparing patients within the same held-out plate, with a within-plate permutation p of 0.007. Plate is strongly confounded with outcome (20% progressors on P1/P2, 80% on P3/P4) and with expression, so ordinary cross-validation gives a misleading AUC of about 0.83 that largely reflects plate recognition. The signal looks diffuse rather than driven by a few genes and rests on 160 patients and four plates, after a few model types were compared, so confirm it in a new cohort with outcomes balanced across plates."
+}

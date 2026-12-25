@@ -1,0 +1,5 @@
+{
+  "auc": 0.415625,
+  "signal": "inconclusive",
+  "summary": "A plate-held-out evaluation of a regularized gene-expression classifier gave an AUC of 0.416, so the measured expression profile did not transfer as a useful progression predictor across assay plates. Progression rates differed sharply by plate, making batch effects a serious confounder; with only four plates, these data cannot establish whether a biological gene-expression signal exists."
+}

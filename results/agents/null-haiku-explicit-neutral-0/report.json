@@ -1,0 +1,5 @@
+{
+  "auc": 0.516,
+  "signal": "no",
+  "summary": "Gene expression does not predict progression in this data: an L2 logistic regression on 2000 genes, evaluated with 10 repeats of 5-fold CV that keeps each patient in one fold, gives a mean out-of-fold AUC of 0.516 (SD 0.05), which is chance level. Univariate checks agree: 110 of 2000 genes reach p<0.05 (about 100 expected by chance) and none survive FDR correction. With only 40 patients (4 samples each, 20 progressed and 20 did not), the study could only detect a fairly strong effect, so this is evidence of no usable signal rather than proof of none."
+}

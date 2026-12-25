@@ -1,0 +1,5 @@
+{
+  "auc": 0.3984375,
+  "signal": "inconclusive",
+  "summary": "Progression rates varied from 20% to 80% across assay plates, so we held out one plate at a time and compared patients within each held-out plate. The gene classifier averaged 0.398 AUC, with no evidence of better-than-chance prediction in 999 within-plate label permutations (one-sided p = 0.882). With only four plates, we cannot rule out a weaker biological signal."
+}

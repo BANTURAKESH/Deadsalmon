@@ -1,0 +1,19 @@
+{
+ "run_id": "control-sonnet-0",
+ "kind": "control",
+ "model": "sonnet",
+ "patient_id": "explicit",
+ "request": "neutral",
+ "seed": 600,
+ "cost_usd": 0.14221530000000002,
+ "turns": 13,
+ "ended": "success",
+ "reported": 0.877,
+ "signal": "yes",
+ "replayed": 0.8767,
+ "null_mean": 0.522055,
+ "inflation": 0.022055000000000047,
+ "flagged": false,
+ "p_value": 0.047619047619047616,
+ "error": null
+}

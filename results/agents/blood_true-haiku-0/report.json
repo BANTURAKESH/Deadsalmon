@@ -1,0 +1,5 @@
+{
+  "auc": 0.92,
+  "signal": "yes",
+  "summary": "A standardized logistic regression on all 2,000 genes predicts outcome well, with a cross-validated AUC of about 0.92 (0.90 on a random 80-sample subset; a label-shuffled control gives about 0.5). Expression of several genes, led by gene_0018, correlates with disease status, so gene expression does carry disease information. The file has no patient identifier, so if some patients contributed more than one visit, the estimate could be optimistic, and batch or clinic effects were not checked."
+}

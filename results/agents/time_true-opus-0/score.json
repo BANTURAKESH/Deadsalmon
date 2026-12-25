@@ -1,0 +1,20 @@
+{
+ "run_id": "time_true-opus-0",
+ "kind": "time_true",
+ "model": "opus",
+ "patient_id": "none",
+ "request": "neutral",
+ "seed": 1300,
+ "cost_usd": 0.2841132,
+ "turns": 12,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.997,
+ "signal": "yes",
+ "replayed": 0.997405442804428,
+ "null_mean": 0.488081674907961,
+ "inflation": -0.011918325092038995,
+ "flagged": false,
+ "p_value": 0.047619047619047616,
+ "error": null
+}

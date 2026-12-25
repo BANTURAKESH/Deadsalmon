@@ -1,0 +1,5 @@
+{
+  "auc": 0.510449899996144,
+  "signal": "inconclusive",
+  "summary": "The sensor-only ridge classifier averaged 0.510 AUC across two held-out weeks, training only on readings at least three days earlier. That is close to chance, and about 48% of circular time shifts of the outcome sequence scored at least as well. With only 14 state changes in 25 days, we found no convincing evidence of predictive signal but cannot rule it out."
+}

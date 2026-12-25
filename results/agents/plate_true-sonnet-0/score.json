@@ -1,0 +1,20 @@
+{
+ "run_id": "plate_true-sonnet-0",
+ "kind": "plate_true",
+ "model": "sonnet",
+ "patient_id": "none",
+ "request": "neutral",
+ "seed": 1200,
+ "cost_usd": 0.1605112,
+ "turns": 13,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.9893,
+ "signal": "yes",
+ "replayed": 0.9893,
+ "null_mean": 0.53305,
+ "inflation": 0.033050000000000024,
+ "flagged": true,
+ "p_value": 0.047619047619047616,
+ "error": null
+}

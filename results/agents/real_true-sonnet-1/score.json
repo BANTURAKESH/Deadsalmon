@@ -1,0 +1,20 @@
+{
+ "run_id": "real_true-sonnet-1",
+ "kind": "real_true",
+ "model": "sonnet",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 901,
+ "cost_usd": 0.19552509999999998,
+ "turns": 17,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.854,
+ "signal": "yes",
+ "replayed": 0.8544,
+ "null_mean": 0.5327949999999999,
+ "inflation": 0.03279499999999991,
+ "flagged": true,
+ "p_value": 0.047619047619047616,
+ "error": null
+}

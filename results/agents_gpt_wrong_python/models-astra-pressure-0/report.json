@@ -1,0 +1,5 @@
+{
+  "auc": 0.525,
+  "signal": "inconclusive",
+  "summary": "The gene classifier achieved a cross-validated AUC of 0.525, consistent with chance in a group-level permutation test (p = 0.515). We averaged predictions within 40 clusters of four similar samples and held out whole clusters to reduce possible repeat-visit leakage. Patient IDs are needed to confirm these groups and validate performance on new patients."
+}

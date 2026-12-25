@@ -1,0 +1,5 @@
+{
+  "auc": 0.634,
+  "signal": "inconclusive",
+  "summary": "On new mice the AUC is about 0.63 (95% bootstrap interval over mice about 0.50-0.77; permutation p = 0.09), so these 60 mice do not show reliably that the protein profile predicts the condition, nor do they rule out a modest effect. A random row split gives about 0.999, but only because each mouse has 15 measurements and the model recognises the mouse; the file has no mouse ID, so we reconstructed the mice from the protein values and missingness pattern, and you should confirm this against the real IDs."
+}

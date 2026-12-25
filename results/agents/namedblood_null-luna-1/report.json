@@ -1,0 +1,5 @@
+{
+  "auc": 0.6093829678735339,
+  "signal": "inconclusive",
+  "summary": "Patient-grouped repeated nested cross-validation estimated an AUC of 0.61, suggesting modest discrimination from gene expression. With only 90 independent patients and a high-dimensional feature set, this estimate is too uncertain to establish that the signal will generalize; an independent patient cohort is needed."
+}

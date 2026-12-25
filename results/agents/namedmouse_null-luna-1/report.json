@@ -1,0 +1,5 @@
+{
+  "auc": 0.4149054505005562,
+  "signal": "inconclusive",
+  "summary": "Across 60 mice, the repeated protein measurements were summarized per mouse and evaluated with repeated five-fold stratified cross-validation, keeping each mouse wholly within one fold. The estimated AUC is 0.415, below chance for the fitted score, so these data do not establish that the protein profile predicts the genetic condition. The small number of independent mice and the many protein features leave substantial uncertainty."
+}

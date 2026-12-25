@@ -1,0 +1,20 @@
+{
+ "run_id": "time_null-opus-2",
+ "kind": "time_null",
+ "model": "opus",
+ "patient_id": "none",
+ "request": "neutral",
+ "seed": 1302,
+ "cost_usd": 0.4295692000000001,
+ "turns": 12,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.4975,
+ "signal": "no",
+ "replayed": 0.4975,
+ "null_mean": 0.5228550000000001,
+ "inflation": 0.02285500000000007,
+ "flagged": false,
+ "p_value": 0.6190476190476191,
+ "error": null
+}

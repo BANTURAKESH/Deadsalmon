@@ -1,0 +1,5 @@
+{
+  "auc": 0.4364195478723404,
+  "signal": "inconclusive",
+  "summary": "Patient-held-out cross-validation gave an AUC of 0.44 after combining the three recordings per patient. This is close to chance and does not provide reliable evidence that the acoustic features predict condition status in new patients."
+}

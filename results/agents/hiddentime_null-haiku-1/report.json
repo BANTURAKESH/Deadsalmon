@@ -1,0 +1,5 @@
+{
+  "auc": 0.58,
+  "signal": "no",
+  "summary": "The sensors do not reliably predict the degraded state on new operating periods. Ordinary random cross-validation gives an AUC of about 0.99, but that comes from near-duplicate readings: 97% of each row's nearest neighbour has the same outcome. With whole groups of similar readings held out, the AUC is 0.58 (bootstrap 95% CI 0.40 to 0.69), and it falls to about 0.4 to 0.6 when larger regimes are held out, so a weak effect cannot be ruled out but there is no evidence of a usable one. The data has no timestamp or week column, so true new-week performance cannot be measured directly; a week ID would settle this."
+}

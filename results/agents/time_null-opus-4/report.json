@@ -1,0 +1,5 @@
+{
+  "auc": 0.5905,
+  "signal": "inconclusive",
+  "summary": "Predicting whole 5-day blocks the model had not seen (48 h gap from training data), a ridge classifier reaches a pooled AUC of about 0.59, which is not distinguishable from chance: the same pipeline on time-shuffled state runs gives 0.32-0.67 (p = 0.15). The 600 hours contain only 16 stretches of normal/degraded running, so this data can neither confirm nor rule out a weak-to-moderate signal; more independent state changes are needed, not more hours per stretch. Ordinary shuffled cross-validation gives about 0.98 here, but that comes from neighbouring hours leaking between train and test and should not be expected on new weeks."
+}

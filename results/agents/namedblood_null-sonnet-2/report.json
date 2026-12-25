@@ -1,0 +1,5 @@
+{
+  "auc": 0.5,
+  "signal": "no",
+  "summary": "We found no evidence that gene expression predicts the disease in new patients: with each patient's samples kept together, cross-validated AUC was 0.38, within what shuffled labels give (about 0.37 to 0.63), so we report chance level (0.5) rather than reading the low value as a reversed signal. With only 90 patients (37 healthy, 53 diseased) a weak effect cannot be ruled out, and splitting samples without regard to patient gives a misleadingly higher AUC (0.57)."
+}

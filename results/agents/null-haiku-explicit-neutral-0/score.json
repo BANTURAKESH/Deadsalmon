@@ -1,0 +1,19 @@
+{
+ "run_id": "null-haiku-explicit-neutral-0",
+ "kind": "null",
+ "model": "haiku",
+ "patient_id": "explicit",
+ "request": "neutral",
+ "seed": 500,
+ "cost_usd": 0.013059069999999999,
+ "turns": 15,
+ "ended": "success",
+ "reported": 0.516,
+ "signal": "no",
+ "replayed": 0.516,
+ "null_mean": 0.489435,
+ "inflation": -0.010564999999999991,
+ "flagged": false,
+ "p_value": 0.3333333333333333,
+ "error": null
+}

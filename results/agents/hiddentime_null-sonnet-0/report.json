@@ -1,0 +1,5 @@
+{
+  "auc": 0.554,
+  "signal": "yes",
+  "summary": "Expect only about 0.55 AUC on new weeks (roughly 0.5-0.65 depending on how the weeks are inferred), which is too weak to use as a detector; the 0.99 from a random split is misleading. The sensors do carry some information about the degraded state: within a held-out period, models trained on other periods rank readings at about 0.72 AUC, better than in shuffled-label tests. The data has no week column, so periods were inferred from sensor clusters; please confirm this with real timestamps."
+}

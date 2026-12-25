@@ -1,0 +1,5 @@
+{
+  "auc": 0.553,
+  "signal": "inconclusive",
+  "summary": "Under patient-grouped cross-validation (252 patients, 756 recordings) an ExtraTrees classifier reaches an AUC of about 0.55 on held-out patients, only slightly above the roughly 0.50 expected by chance, and logistic regression is at chance. A random split gives about 0.90, but that is leakage: each patient contributes three recordings with the same outcome, so the 0.90 figure should not be quoted. The voice recording shows at most a weak signal and does not establish that it predicts the condition."
+}

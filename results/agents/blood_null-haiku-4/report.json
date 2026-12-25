@@ -1,0 +1,5 @@
+{
+  "auc": 0.857,
+  "signal": "yes",
+  "summary": "Gene expression predicts the disease: a logistic regression on all 2,000 standardised genes reaches a cross-validated AUC of about 0.86 (10x repeated 5-fold, scaling and fitting inside each fold), while label-permuted runs stay near 0.5 (max 0.61 in 30 shuffles). This is an internal estimate from 188 samples with no independent test set, and the learning curve is still rising (a 100-sample subset gave 0.72), so the true performance on new patients may differ and should be confirmed on a held-out cohort."
+}

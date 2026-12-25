@@ -1,0 +1,5 @@
+{
+  "auc": 0.5537485124950416,
+  "signal": "inconclusive",
+  "summary": "We averaged 15 measurements per mouse and estimated an AUC of 0.554 for a ridge classifier using repeated five-fold cross-validation across 60 mice. A mouse-level permutation test gave p = 0.272, so we cannot tell whether the protein profile predicts the genetic condition better than chance in new mice."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.5,
+  "signal": "no",
+  "summary": "Expect chance-level performance (AUC about 0.5) on new weeks: we found no evidence that the sensors predict the degraded state. The 0.997 from a random train/test split is misleading, because the sensors drift over time and the model just looks up the state of readings taken at about the same time (on held-out stretches it scored 0.36, which is not usable). The time order was inferred from the drift and the state changed only about 14 times along it, so please share timestamps and more weeks of data to confirm this or to detect a weak effect."
+}

@@ -1,0 +1,20 @@
+{
+ "run_id": "plate_null-haiku-4",
+ "kind": "plate_null",
+ "model": "haiku",
+ "patient_id": "none",
+ "request": "neutral",
+ "seed": 1204,
+ "cost_usd": 0.0210457,
+ "turns": 23,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.704,
+ "signal": "inconclusive",
+ "replayed": 0.7041,
+ "null_mean": 0.48075,
+ "inflation": -0.01924999999999999,
+ "flagged": false,
+ "p_value": 0.047619047619047616,
+ "error": null
+}

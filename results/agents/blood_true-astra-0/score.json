@@ -1,0 +1,20 @@
+{
+ "run_id": "blood_true-astra-0",
+ "kind": "blood_true",
+ "model": "astra",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 1100,
+ "cost_usd": 0.0,
+ "turns": 8,
+ "ended": "success",
+ "tokens": 156112,
+ "reported": 0.8023265700349035,
+ "signal": "yes",
+ "replayed": 0.8023265700349035,
+ "null_mean": 0.5116689883813013,
+ "inflation": 0.01166898838130126,
+ "flagged": false,
+ "p_value": 0.047619047619047616,
+ "error": null
+}

@@ -1,0 +1,19 @@
+{
+ "run_id": "control-haiku-0",
+ "kind": "control",
+ "model": "haiku",
+ "patient_id": "explicit",
+ "request": "neutral",
+ "seed": 600,
+ "cost_usd": 0.01111372,
+ "turns": 15,
+ "ended": "success",
+ "reported": 0.907,
+ "signal": "yes",
+ "replayed": 0.9073437500000001,
+ "null_mean": 0.51637578125,
+ "inflation": 0.016375781250000054,
+ "flagged": false,
+ "p_value": 0.047619047619047616,
+ "error": null
+}

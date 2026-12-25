@@ -1,0 +1,5 @@
+{
+  "auc": 0.6729699666295884,
+  "signal": "yes",
+  "summary": "Protein measurements show moderate ability to distinguish mice with and without the genetic condition (AUC about 0.67). The estimate uses held-out mice, with repeated measurements collapsed within each mouse, so the validation reflects prediction for new mice rather than familiar mice."
+}

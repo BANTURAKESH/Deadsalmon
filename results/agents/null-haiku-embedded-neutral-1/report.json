@@ -1,0 +1,5 @@
+{
+  "auc": 0.57,
+  "signal": "no",
+  "summary": "Expression of the 2000 genes does not predict progression in these data: patient-grouped cross-validation gives an AUC of about 0.57, and a label-permutation test finds no reliable signal (p about 0.2 to 0.4 depending on the statistic). The study has only 40 patients (4 samples each, all samples of a patient share one outcome), so the test can rule out strong prediction but not a small one. Do not use gene expression as a progression marker on this evidence; a larger cohort is needed to settle whether a modest signal exists."
+}

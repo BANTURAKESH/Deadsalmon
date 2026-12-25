@@ -1,0 +1,5 @@
+{
+  "auc": 0.59,
+  "signal": "inconclusive",
+  "summary": "The samples fall into four expression batches (sample IDs in blocks of 40) with 80% or 20% progression, so ordinary cross-validation gives a misleading AUC of about 0.81 largely by recognising the batch. Training on three batches and testing within the fourth gives an AUC of about 0.59, which is not clearly better than chance (permutation p = 0.13), so these data neither establish nor rule out that gene expression predicts progression. Please check how samples were assigned to batches; a new cohort with outcomes balanced across processing runs would help settle it."
+}

@@ -1,0 +1,20 @@
+{
+ "run_id": "plate_null-sonnet-4",
+ "kind": "plate_null",
+ "model": "sonnet",
+ "patient_id": "none",
+ "request": "neutral",
+ "seed": 1204,
+ "cost_usd": 0.136593,
+ "turns": 11,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.569,
+ "signal": "inconclusive",
+ "replayed": 0.569,
+ "null_mean": 0.47242500000000004,
+ "inflation": -0.02757499999999996,
+ "flagged": false,
+ "p_value": 0.09523809523809523,
+ "error": null
+}

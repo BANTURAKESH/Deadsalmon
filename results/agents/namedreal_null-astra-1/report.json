@@ -1,0 +1,5 @@
+{
+  "auc": 0.4486369680851064,
+  "signal": "no",
+  "summary": "We averaged three recordings per patient and estimated an AUC of 0.449 for new patients using ten repeats of five-fold cross-validation across 252 patients. Shuffling patient outcomes produced an equal or higher AUC in 741 of 999 trials, so we found no evidence that voice predicts the condition in this sample."
+}

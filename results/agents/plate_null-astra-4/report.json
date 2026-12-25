@@ -1,0 +1,5 @@
+{
+  "auc": 0.6875,
+  "signal": "yes",
+  "summary": "Progression rates differed sharply by assay plate (20% versus 80%), so we held out each plate in turn and compared patients only within the held-out plate. The gene expression classifier achieved an AUC of 0.6875 and beat chance on all four plates (overall within-plate permutation p = 0.008). This supports a modest predictive signal, though the estimate rests on just 160 patients across four plates."
+}

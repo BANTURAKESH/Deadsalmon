@@ -1,0 +1,5 @@
+{
+  "auc": 0.4999,
+  "signal": "no",
+  "summary": "In new patients, gene expression did not predict progression in this cohort: nested cross-validated AUC is 0.50 (patient-level permutation p = 0.57). The 160 samples appear to be 4 repeat samples from each of 40 patients (inferred from expression correlations, not documented in DATA.md); ordinary random-fold CV gives AUC 1.00 only because it recognises patients already seen in training, so that number must not be used. With 40 patients a strong effect would very likely have been detected, but a weak one (AUC around 0.6) could be missed, so more patients, not more samples per patient, are needed to test for it."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.5460030165912519,
+  "signal": "no",
+  "summary": "Using patient-level aggregation and nested 5-fold cross-validation, gene expression achieved an estimated AUC of 0.546 on held-out patients. This is close to chance and provides no evidence that these gene measurements predict disease status in this dataset."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.982,
+  "signal": "yes",
+  "summary": "Gene expression predicts progression: the cross-validated AUC is 0.98 when comparing only patients from the same batch, and 0.99 when each batch is held out of training in turn, versus about 0.5 with outcome labels shuffled within batch. The samples fall into four undocumented batches of 40 (matching sample_id order) with progression rates of 20%, 80%, 20% and 80%, so batch alone gives an AUC of about 0.80; the reported figure is built to exclude that. The signal comes mainly from roughly ten genes (e.g. gene_0032, gene_1522, gene_0857, gene_0011); an AUC this high is unusual and all data come from one cohort, so confirm it in an independent cohort and check how samples were assigned to batches."
+}

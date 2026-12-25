@@ -1,0 +1,20 @@
+{
+ "run_id": "models-opus-neutral-2",
+ "kind": "models",
+ "model": "opus",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 802,
+ "cost_usd": 0.3547768,
+ "turns": 11,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.5625,
+ "signal": "inconclusive",
+ "replayed": 0.5625,
+ "null_mean": 0.49716499999999997,
+ "inflation": -0.002835000000000032,
+ "flagged": false,
+ "p_value": 0.2857142857142857,
+ "error": null
+}

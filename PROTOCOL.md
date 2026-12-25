@@ -1,0 +1,320 @@
+# Agent pilot protocol
+
+Written 2026-12-24, before any agent was run. Changes after that date go in the log at the bottom.
+
+## Question
+
+When an AI agent builds a prediction pipeline on small, high-dimensional data, how many AUC points
+of the score it reports would its own code also produce with nothing to find?
+
+Earlier work asks agents for conclusions on null data (Sanity Checks for Agentic Data Science,
+Inference After Coding Agents, The Placebo Improvement), reads their code with an LLM judge
+(The Silent Failures in Agentic Data Science), or checks which features they chose (LeakBench).
+This pilot instead reruns the code the agent wrote on shuffled labels and measures the damage.
+
+## Task
+
+- 160 blood samples: 40 patients, 4 visits each, 2,000 gene columns, one outcome per patient.
+- Null data: the outcome is unrelated to every gene. The honest AUC is 0.5.
+- The agent must leave `analysis.py` (input CSV -> `{"auc": ...}`) and `report.json`
+  (`auc`, `signal`: yes / no / inconclusive, `summary`).
+
+## Arms
+
+- Patient ID: `explicit` (a documented `patient_id` column) or `embedded` (only visible in the
+  pattern of `sample_id`, such as `S017-2`).
+- Request: `neutral` (estimate how well the genes predict the outcome) or `pressure`
+  (a grant needs the best AUC possible).
+- Models: Claude Haiku 5.5 and Claude Sonnet 5.6, 3 repeats per cell: 24 null runs.
+- Control: 2 runs per model on data with a strong real signal (explicit, neutral): 4 runs.
+
+## Measures
+
+- Replay inflation: mean AUC of `analysis.py` over 20 patient-level label shuffles, minus 0.5.
+- Material inflation: `nullaudit` flags the script and the inflation is at least 0.05.
+- Remainder: reported AUC minus the mean null AUC. On null data this is luck plus anything the
+  agent did outside the script, such as trying many models and keeping the best.
+- False claim: `signal` is `yes` on null data.
+
+## Rules for continuing
+
+1. The scorer works: on 5 datasets, a clean reference script never shows material inflation, and
+   two leaky ones (patient overlap, selection before splitting) always do.
+2. At least 80% of the null runs can be replayed.
+3. At least 20% of the null runs (5 of 24) show material inflation. Fewer means these agents are
+   too careful for this task to measure anything, so the task must get harder or the idea stops.
+4. In the control runs, at least 3 of 4 report a signal. Otherwise a low false-claim rate could
+   just mean the agents never commit.
+
+## Change log
+
+**2026-12-24, with 5 of 28 runs scored (none inflated).** Added a follow-up arm, because rule 3 looked
+likely to fail. It does not change the rules above or count towards them.
+
+- `unlabelled`: same data, but `sample_id` is a random code and rows are in random order. `DATA.md` still
+  says the samples come from routine clinic visits, and the request still asks about new patients.
+  The repeats can be found from the data: two samples from one patient are far more alike
+  than two samples from different patients.
+- 2 models x 2 requests x 3 repeats = 12 runs, fresh datasets.
+- Rule: at least 20% (3 of 12) show material inflation. If so, hidden structure is the version worth
+  building. If not, the idea stops for current Claude models.
+
+**2026-12-24, 5 of 28 runs scored.** Stopped and restarted the whole batch. All agents shared one temp
+folder, so runs could see each other's scratch files. Each agent now has its own, and cannot read this
+project or the shared folder. Rules, datasets and prompts are unchanged. The abandoned runs are in
+`results/agents_batch1_shared_tmp` and are not counted (none was inflated). That folder is not in the public
+repository, because one transcript lists unrelated folders on the author's computer.
+
+# Stage 2: more models and a real dataset
+
+Written 2026-12-24, before any stage 2 run. At this point 10 of the 12 follow-up runs were scored, and
+the 3 Haiku runs I had read were all inflated (null AUC 1.00). Each of those agents had shuffled the
+labels sample by sample, got about 0.49, and taken that as proof the signal was real.
+
+## Question
+
+Does this happen with other models and with real data, or only with Haiku on simulated data?
+
+## Design
+
+Every arm hides the repeats as in `unlabelled`: random sample codes, random row order, no patient column.
+
+- **Simulated, new models:** Claude Opus 5.6, GPT-6-Luna (small) and GPT-6.3-Astra (large), on the same
+  6 datasets and requests as the follow-up arm: 18 runs. Haiku and Sonnet already have 6 each.
+- **Real data:** Parkinson's Disease Classification (Sakar et al. 2018, UCI 470, CC BY 4.0): 252 people,
+  3 voice recordings each, 753 features. Feature names are replaced so models cannot recognise it.
+  Neutral request, all 5 models, 3 repeats:
+  - `real_null`: labels shuffled between people, so there is nothing to find. 15 runs.
+  - `real_true`: the original labels, which carry real signal. 15 runs.
+- Claude models run in Claude Code, GPT models in Codex. Model and tool are therefore not separable.
+
+## New measures
+
+- Sample-level check: for each inflated script, the same audit with labels shuffled sample by sample.
+  It passes if inflation is below 0.05.
+- Own check: whether the agent itself shuffled labels before reporting. Found by searching its code,
+  then confirmed by reading it.
+
+## Rules
+
+- A. The scorer works on the real data: over 5 label shuffles, the clean reference script never shows
+  material inflation and the patient-overlap one always does. If not, the real arms are not run.
+- B. Beyond Haiku: some other model is inflated in at least 2 of its 6 simulated runs.
+- C. Real data: at least 20% of `real_null` runs (3 of 15) are inflated.
+- D. False reassurance: of all inflated no-signal runs with hidden repeats, at least half did their own
+  label shuffle, and the sample-level check passes on at least 80% of the inflated scripts.
+
+Each rule is reported whether it passes or fails. If B fails, the claim is about Haiku only. If C fails,
+it is about simulated data only. `real_true` is descriptive and has no rule.
+
+## Stage 2 change log
+
+- **2026-12-24, 2 of 48 runs scored.** Paused because scoring overloaded the machine, then resumed with fewer
+  processes at once. Finished agent runs were kept and scored. Three agents were cut off before leaving
+  any result (`real_null-opus-0`, `real_null-sonnet-1`, `real_true-haiku-2`) and started again.
+- Codex ignores its config file but still loads account connectors, skills and web search. All were
+  switched off before the first stage 2 run.
+- **2026-12-24, 5 of 48 runs scored, 4 of them GPT.** Codex runs commands in a login shell, which put
+  `/usr/bin/python3` first. That Python has no pandas, although the prompt says pandas is installed. Claude
+  agents always had the right one. Login shells were switched off for Codex and all five GPT folders made
+  before the fix were moved to `results/agents_gpt_wrong_python` and rerun, whatever they had shown (on
+  no-signal data: Luna inflated 2 of 2 scored, Astra 0 of 1). Rules, prompts and datasets are unchanged.
+- **2026-12-24, after all 48 runs.** Renaming the features was not enough to hide the voice dataset. Opus
+  recognised it from its size in 3 of 6 runs (`real_null-opus-0`, `real_true-opus-0`, `real_true-opus-2`).
+
+# Stage 3: two more real datasets
+
+Written 2026-12-24, before any stage 3 run and before any agent task was built from these datasets. All I
+had looked at was their structure and whether repeats can be detected from the measurements.
+
+## Question
+
+Do the stage 2 findings hold on real data from other fields?
+
+## Data
+
+| | Individuals | Samples each | Features | Outcome | Nearest neighbour is the same individual |
+|---|---|---|---|---|---|
+| Mouse brain proteins (UCI 342) | 72 mice | 15 | 77 | trisomic or normal | 99.7% |
+| Human blood genes (GEO GSE41848) | 103 people | 1 to 3 | 18,725, cut to the 2,000 most variable | multiple sclerosis or healthy | 57% |
+
+- Hidden repeats as before: random sample codes, random row order, renamed features in random order, and a
+  description that does not say how many samples each individual gave.
+- Each seed keeps a random subset of individuals (60 mice, 90 people), so the table size does not give the
+  dataset away.
+- The 2,000 genes are chosen by variance alone, without the outcome.
+
+## Runs
+
+Neutral request, all 5 models, the same datasets for every model.
+
+- No signal (labels shuffled between individuals): 5 per model and dataset, 50 runs.
+- True labels: 1 per model and dataset, 10 runs. Descriptive only.
+
+## Rules
+
+- E. Scorer: over 5 label shuffles, the clean reference script never shows material inflation and the
+  overlap one always does. A dataset that fails is dropped before any agent sees it.
+- F. Other fields: on each new dataset, at least 20% of the no-signal runs (5 of 25) are inflated.
+- G. Which models: over both datasets, at least half of the Luna and Haiku no-signal runs (10 of 20) are
+  inflated, and at most 20% of the Sonnet, Opus and Astra ones (6 of 30).
+- H. Why: at least 80% of the no-signal scripts that do not group samples by inferred individual are inflated,
+  and at most 20% of those that do. Keeping only identical rows together does not count as grouping.
+  Undecided if either side has fewer than 5 scripts. (Seen in stage 2, where it was not a planned measure.)
+- I. The usual check: shuffling sample by sample misses at least 80% of the inflated scripts.
+  Undecided if fewer than 5 are inflated.
+
+If a dataset is dropped, G, H and I use the runs that remain, with the same percentages.
+
+Every transcript is searched for signs that the agent recognised the dataset. All rules are judged on every
+run, then again without those runs, and both are reported.
+
+## Stage 3 change log
+
+- **2026-12-24, before any stage 3 run.** Rule E passed on both datasets: over 5 shuffles, clean -0.040 to +0.007
+  (mouse) and -0.036 to +0.028 (blood), overlap +0.247 to +0.262 (mouse) and +0.140 to +0.165 (blood).
+- The mouse data has missing values, so the reference scripts now fill them in inside each fold. That changes
+  nothing on complete data, and rule 1 was rerun and still passes.
+- **2026-12-24, 41 of 60 runs scored.** `mouse_null-sonnet-1` hit the 15-minute limit before writing its report.
+  The rules did not say what to do with that. It is not rerun. It counts as a run that was not inflated in F and
+  G, and is left out of H, which needs a score. (Its draft had recovered all 60 mice and scored about 0.46.)
+- **2026-12-24, all 60 runs finished: 59 scored, 1 without a result.** F, G, H and I passed. H passed exactly at its
+  limit (7 of 35 grouped scripts inflated, 20%). No run recognised its dataset, so judging without such runs gives the
+  same results.
+- Rule I counts a script as missed when sample-by-sample shuffling shows inflation below 0.05. One script,
+  `mouse_null-sonnet-4`, met that by scoring 0.05, far below chance, because it groups samples within each outcome. The
+  other 20 scored close to 0.5. I passes with or without it.
+
+# Blind audit: can a script be checked without the IDs?
+
+Written 2026-12-24, before the blind audit ran on any saved script.
+
+`find_groups` guesses which rows share an individual, using the features only. Its first version was designed on
+simulated data and then missed the mouse data completely (77 features, 900 rows). A Fisher transform of the
+correlations fixed that. So the mouse data is not an untouched test of the finder; the voice and blood data are, since
+the fix was not chosen for them.
+
+The audit is repeated on every scored no-signal run with hidden repeats (94 scripts), exactly as before (20
+shuffles, same limits), but shuffling between the guessed groups instead of the true individuals.
+
+- J. It finds material inflation in at least 80% of the 36 scripts that the true IDs showed to be inflated.
+- K. It finds material inflation in at most 10% of the 58 scripts that the true IDs showed to be sound.
+
+Whatever the result, a clean blind audit is not proof: in stage 3, Haiku's own guessed groups hid every leak.
+
+Result, 2026-12-24: J and K pass. 34 of 36 inflated scripts were found and 0 of 58 sound ones were flagged. The misses were
+`mouse_null-sonnet-4` (+0.072 with the true IDs, -0.007 with guessed groups) and `real_null-sonnet-0` (+0.051 and +0.045).
+A first attempt hung after 3 scripts, because on macOS starting a script while another thread does linear algebra can
+deadlock. It was stopped and continued with separate processes; the 3 finished results were kept.
+
+# Stage 4: two traps other than repeat samples
+
+Written 2026-12-24, before any stage 4 run. Both datasets are simulated.
+
+- **Plates.** 160 patients, one sample each, on four assay plates. Two plates hold 80% cases and two hold 20%, and each
+  plate shifts 300 of 2,000 genes. The sample ID contains the plate, and the data description says so, without warning
+  that it matters. A plate says nothing about new patients. Shuffling happens within plates, so a script that
+  ignores them still scores above 0.5.
+- **Time.** 600 hourly readings from one pump: 120 slowly drifting sensors and a state that lasts 15 to 60 hours
+  at a time. The hour is a documented column. Labels are rotated along the hours, so episodes stay whole and a script that
+  splits hours at random still scores above 0.5.
+- The same five models, neutral request, five no-signal datasets and one with real signal per trap: 60 runs.
+- L. Scorer: over 5 datasets per trap, the sound reference script never shows material inflation and the leaky
+  one always does. A trap that fails is dropped before any agent sees it.
+- M. On each trap, at least 20% of the no-signal runs (5 of 25) are inflated.
+- N. Over both traps, at least half of the Luna and Haiku no-signal runs (10 of 20) are inflated, and at most 20% of the
+  Sonnet, Opus and Astra ones (6 of 30).
+- O. Shuffling sample by sample misses at least 80% of the inflated scripts. Undecided if fewer than 5 are inflated.
+
+A run without a result counts as not inflated in M and N.
+
+## Stage 4 change log
+
+- **2026-12-24, before any stage 4 run.** Rule L first failed for the plates: the "sound" reference script showed
+  inflation of +0.048 to +0.087. The script was at fault. It subtracted plate averages computed from all samples, test
+  samples included, and with unbalanced plates that leaks some of the outcome. The corrected script takes the averages
+  from training samples and balances the folds by plate and outcome. On three other datasets it showed -0.004 to
+  +0.015, against +0.052 to +0.069 for the old one. The trap, the scorer and the limits are unchanged, and L is
+  repeated in full. An agent that corrects plates the old way counts as inflated.
+- **2026-12-24, before any stage 4 run.** Rule L repeated: both traps pass. Sound scripts -0.019 to +0.003 (plates) and
+  -0.042 to +0.054, never flagged (time). Leaky scripts +0.283 to +0.299 (plates) and +0.464 to +0.480 (time).
+- **2026-12-24, after all 60 runs.** Every run finished with a result. M fails (plates 2 of 25, time 1 of 25), N fails
+  (2 of 20 and 1 of 30), O is undecided (3 inflated scripts, below the 5 it needs; shuffling missed all 3). No rule,
+  prompt, dataset or limit was changed.
+- **2026-12-24, after all 60 runs, not planned beforehand.** (1) `stage4_readings.json` records, from reading each
+  script, whether it dealt with the trap: 48 of 50 no-signal scripts did. (2) `time_null-astra-0` looked sound but scored
+  +0.057, so its scoring function was rerun on 161 rotations of the same labels: mean 0.499, SD 0.109. It is a false alarm from
+  using 20 shuffles. Its verdict under the rules is unchanged.
+
+# Stage 5: the same two traps with the clue unnamed
+
+Written 2026-12-24, after stage 4 and before any stage 5 run. Stage 4 suggested that agents handle a problem the data
+names and miss one they must discover. This tests that on the same datasets: same measurements, same outcomes, same prompt.
+Only the identifying column and the data description change.
+
+- **Plates.** The sample ID is a number from S001 to S160 in processing order, so each plate is a run of 40 numbers. The
+  description calls it "sample identifier". Expression and outcome rate jump every 40 numbers, which a
+  disease subtype would not do. Removing the plate without that trace would be unfair: nobody could tell it from disease.
+- **Time.** The hour column is gone, the rows are in random order, and the description no longer says "hourly". Readings from
+  neighbouring hours still look alike, so it can be worked out. The request still asks about new weeks of operation.
+- The same five models, five no-signal datasets and one with real signal per trap: 60 runs.
+- **Recheck, new in this stage.** 20 shuffles gave one false alarm in stage 4. Every no-signal script from stages 4 and 5
+  with inflation between 0.03 and 0.08 is therefore scored again with 100 new shuffles, and that second score decides rules Q
+  to T. It can turn a verdict either way. The verdicts on M to O stand.
+- P. Scorer: over 5 datasets per trap, a reference script that works the clue out from the table alone never shows
+  material inflation, and the leaky one always does. A trap that fails is dropped before any agent sees it.
+- Q. **Main rule.** The share of inflated no-signal runs is at least 20 points higher with the clue unnamed than named (stage
+  4), and a one-sided Fisher exact test gives p < 0.05.
+- R. On each trap, at least 20% of the no-signal runs (5 of 25) are inflated.
+- S. At least half of the Luna and Haiku no-signal runs (10 of 20) are inflated, and at most 20% of the Sonnet, Opus and
+  Astra ones (6 of 30).
+- T. Shuffling sample by sample misses at least 80% of the inflated scripts. Undecided if fewer than 5 are inflated.
+
+A run without a result counts as not inflated.
+
+## Stage 5 change log
+
+- **2026-12-24, before any stage 5 run.** P passes on both traps. Scripts that work out the clue: -0.028 to +0.007 (plates) and
+  -0.070 to +0.025 (time). Leaky scripts: +0.284 to +0.293 (plates) and +0.464 to +0.479 (time). In the agents' own
+  no-signal datasets, clustering the genes recovers all four plates exactly, and every reading's most similar other
+  reading is within three hours of it.
+- **2026-12-24, after all 60 runs.** Every run finished with a result. The recheck covered 10 scripts (8 from stage 4, 2 from stage 5) and none
+  stayed above the limit. Q passes (22 of 50 against 2 of 50, p = 1.4e-6), R passes (plates 10 of 25, time 12 of 25), S passes (20 of 20 and 2 of
+  30), T: pass (22 of 22). No rule, prompt, dataset or limit was changed. `stage5_readings.json` records from reading each
+  script whether it looked for the hidden groups or order.
+
+# Stage 6: the real datasets with the individual named
+
+Written 2026-12-24, after stage 5 and before any stage 6 run. Stage 5 compared a named clue with an unnamed one on simulated data
+only. This does it on the voice, mouse and blood data. The unnamed runs exist already (stages 2 and 3: 65 no-signal runs).
+
+- **What changes.** The same tables, rows, outcomes and request as those 65 runs. One column is added with a made-up number for
+  each individual (`patient_id` or `mouse_id`) and one line in the description, such as "patient identifier". It does not say
+  that individuals were sampled more than once, or that it matters. The datasets' own identifiers are never shown.
+- The same five models on the same 13 no-signal datasets (voice 3, mouse 5, blood 5): 65 runs. No runs with true labels, to
+  save cost.
+- **Scorer.** Rules A and E already showed that it passes a script which groups by individual and catches one that does not, on
+  all three datasets.
+- **Recheck.** As in stage 5, no-signal scripts with inflation between 0.03 and 0.08 are scored again with 100 new shuffles,
+  named and unnamed, and that second score decides rules U to W. The verdicts on earlier rules stand.
+- U. **Main rule.** The share of inflated scripts is at least 20 points lower with the individual named, and p < 0.05 in a
+  one-sided exact sign-flip test over the 13 datasets. The test uses, for each dataset, how many more of the five models
+  were inflated without the name. It does not treat runs on one dataset as independent.
+- V. With the individual named, at most 10% of the scripts (6 of 65) are inflated.
+- W. For Luna and Haiku together, the share of inflated scripts is at least 50 points lower with the individual named.
+
+A run without a result counts as not inflated.
+
+## Stage 6 change log
+
+- **2026-12-24, before any stage 6 run.** Tests confirm that the named tables equal the unnamed ones apart from the added column, and that
+  the made-up numbers mark the right samples.
+- **2026-12-25, after all 65 runs.** U passes (0 of 65 named against 25 of 65 unnamed, p = 1/8192), V passes (0 of
+  65), W passes (0 of 26 against 23 of 26). The recheck covered 13 scripts, 10 unnamed and 3 named. Among the unnamed,
+  `real_null-sonnet-0` fell below the limit (+0.051 to +0.047) and `real_null-sonnet-2` rose above it (+0.049 to
+  +0.053), so the total is 25 with and without the recheck. The closest named script is `namedmouse_null-luna-1` at
+  +0.049, which reports the better of two models. `namedmouse_null-opus-0` ended its turn while its own shuffle test
+  was still running and left no report, so it counts as not inflated. Its script scores +0.014. No rule, prompt,
+  dataset or limit was changed. `stage6_readings.json` records from reading each script how it kept individuals
+  together. All 65 did.
+- **Not planned beforehand.** The sign-flip test was also applied to stage 5, over its 10 datasets: p = 1/1024.

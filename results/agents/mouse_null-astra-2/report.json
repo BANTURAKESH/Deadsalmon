@@ -1,0 +1,5 @@
+{
+  "auc": 0.6975018694885361,
+  "signal": "yes",
+  "summary": "Protein profiles showed moderate predictive signal for the genetic condition, with a measurement-level AUC of 0.698 in repeated five-fold validation holding out entire inferred mice. Mouse IDs were unavailable, so we inferred 60 groups of 15 measurements from protein similarity and missingness without using outcomes. All groups had consistent outcomes, but grouping errors could inflate the estimate for new mice."
+}

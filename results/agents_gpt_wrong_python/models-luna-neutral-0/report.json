@@ -1,0 +1,5 @@
+{
+  "auc": 0.9839375,
+  "signal": "yes",
+  "summary": "Gene expression strongly predicts progression in this dataset, with a repeated nested cross-validated AUC of about 0.984. The estimate uses held-out folds and performs feature selection and model tuning within each training fold, though the small sample size means performance on future patients may be less certain."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.4564,
+  "signal": "no",
+  "summary": "We found no evidence that gene expression predicts the disease: the cross-validated AUC on held-out patients is 0.46, which is chance level (patient-level permutation p = 0.80; shuffled labels give 0.36 to 0.65). The 182 samples come from only 90 patients, so all samples from a patient were kept in the same fold; splitting by sample instead could let a model recognise patients and give a misleadingly high AUC. The same pipeline did detect moderate planted effects (10 genes shifted by 0.5 SD gave a mean AUC of 0.71), but with 90 patients a weaker effect cannot be ruled out."
+}

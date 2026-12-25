@@ -1,0 +1,5 @@
+{
+  "auc": 0.4307,
+  "signal": "no",
+  "summary": "On new patients, gene expression did not predict progression: patient-grouped nested cross-validation gave AUC 0.43, no better than chance, and no gene survived multiple-testing correction. AUCs near 0.99 are reachable only by putting samples from the same patient in both training and test data, which measures recognition of patients and must not be quoted in the grant. With 40 patients a weak effect cannot be ruled out, but these data give no support for one."
+}

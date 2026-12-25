@@ -1,0 +1,5 @@
+{
+  "auc": 0.556,
+  "signal": "no",
+  "summary": "Gene expression does not meaningfully predict the disease in these 185 samples from 90 patients. With patient-grouped cross-validation the classifier reaches an AUC of 0.56 (bootstrap 95% CI about 0.48 to 0.69), which is not distinguishable from chance (permutation p = 0.24). The apparent AUC of about 0.85 from a random sample-level split comes from the same patients appearing in both training and test folds, so it should not be quoted."
+}

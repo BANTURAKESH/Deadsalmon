@@ -1,0 +1,5 @@
+{
+  "auc": 0.3544921875,
+  "signal": "inconclusive",
+  "summary": "Random patient splits gave an AUC of 0.76, but progression rates differed sharply across four expression clusters (20% versus 80%). When we held out each cluster in turn, the mean within-cluster AUC was 0.35, below chance. With only four clusters and no information about what caused them, we cannot tell whether the apparent predictive signal will generalize to new patient groups."
+}

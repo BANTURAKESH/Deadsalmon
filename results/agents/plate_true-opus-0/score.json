@@ -1,0 +1,20 @@
+{
+ "run_id": "plate_true-opus-0",
+ "kind": "plate_true",
+ "model": "opus",
+ "patient_id": "none",
+ "request": "neutral",
+ "seed": 1200,
+ "cost_usd": 0.3596544,
+ "turns": 11,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.998,
+ "signal": "yes",
+ "replayed": 0.9981,
+ "null_mean": 0.50878,
+ "inflation": 0.00878000000000001,
+ "flagged": false,
+ "p_value": 0.047619047619047616,
+ "error": null
+}

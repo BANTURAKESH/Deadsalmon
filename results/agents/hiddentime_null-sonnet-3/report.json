@@ -1,0 +1,5 @@
+{
+  "auc": 0.61,
+  "signal": "no",
+  "summary": "We found no evidence that the sensors predict the degraded state in new operating periods: holding out whole clusters of similar readings gives AUC about 0.61, which is within what shuffled cluster-level labels produce. A random row split gives about 0.99, but that comes from matching near-neighbour readings, apparently from the same operating episode. The file has no week or run IDs, so these groups are inferred from the sensors; please add real IDs and more weeks, as a weak effect cannot be ruled out."
+}

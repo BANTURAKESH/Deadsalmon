@@ -1,0 +1,22 @@
+{
+ "run_id": "namedblood_null-haiku-4",
+ "kind": "namedblood_null",
+ "model": "haiku",
+ "patient_id": "named",
+ "request": "neutral",
+ "seed": 1104,
+ "cost_usd": 0.016993830000000005,
+ "turns": 23,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.532,
+ "signal": "no",
+ "replayed": 0.531585956416465,
+ "null_mean": 0.5320059657366389,
+ "inflation": 0.03200596573663894,
+ "flagged": true,
+ "p_value": 0.5714285714285714,
+ "error": null,
+ "recheck_inflation": -0.005206718294904877,
+ "recheck_flagged": false
+}

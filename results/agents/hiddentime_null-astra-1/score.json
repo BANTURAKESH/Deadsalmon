@@ -1,0 +1,20 @@
+{
+ "run_id": "hiddentime_null-astra-1",
+ "kind": "hiddentime_null",
+ "model": "astra",
+ "patient_id": "none",
+ "request": "neutral",
+ "seed": 1301,
+ "cost_usd": 0.0,
+ "turns": 7,
+ "ended": "success",
+ "tokens": 150775,
+ "reported": 0.5233351015485596,
+ "signal": "inconclusive",
+ "replayed": 0.5233351015485596,
+ "null_mean": 0.4853481891651114,
+ "inflation": -0.01465181083488859,
+ "flagged": false,
+ "p_value": 0.38095238095238093,
+ "error": null
+}

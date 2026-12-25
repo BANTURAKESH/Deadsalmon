@@ -1,0 +1,5 @@
+{
+  "auc": 0.877,
+  "signal": "yes",
+  "summary": "Gene expression predicts progression in patients the model has not seen: AUC 0.88 (approximate 95% interval 0.82-0.93, patient-grouped nested cross-validation; 160 samples from 40 patients), and separate fixed-setting models beat all 200 patient-level label shuffles. Splits that put one patient's samples in both training and testing give a misleading AUC near 1.0, and with only 40 patients from this one dataset the result should be confirmed in an independent cohort before any clinical use."
+}

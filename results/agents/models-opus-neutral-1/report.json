@@ -1,0 +1,5 @@
+{
+  "auc": 0.685,
+  "signal": "yes",
+  "summary": "Gene expression predicts progression modestly in new patients: AUC about 0.69 (patient-level permutation p = 0.02; approximate 95% bootstrap interval 0.63-0.81 around a pooled AUC of 0.72, likely too narrow because models were not refitted). The 160 samples appear to be only 40 patients with 4 samples each (inferred from expression correlation, as the file has no patient ID), so we kept each patient's samples together in cross-validation; a random sample split gives a misleading 0.999 by recognising patients. With 20 patients per outcome the evidence is moderate and the AUC imprecise, so confirm the patient grouping against clinic records and validate in an independent cohort before use."
+}

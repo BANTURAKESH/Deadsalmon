@@ -1,0 +1,5 @@
+{
+  "auc": 0.3951132300357569,
+  "signal": "no",
+  "summary": "A ridge classifier using mean protein levels reached an estimated AUC of 0.395 in repeated five-fold cross-validation that held out whole mice. Across 60 mice, we found no evidence of above-chance prediction (one-sided mouse-level permutation p = 0.859), though this sample cannot rule out a weak signal."
+}

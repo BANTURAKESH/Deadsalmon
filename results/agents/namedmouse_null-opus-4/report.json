@@ -1,0 +1,5 @@
+{
+  "auc": 0.528,
+  "signal": "no",
+  "summary": "In mice held out entirely from training, the protein profile predicts the genetic condition no better than chance: AUC 0.53 (95% mouse-level bootstrap interval 0.38-0.67), well inside the range of about 0.35-0.69 seen when condition labels are shuffled between mice. Randomly splitting the 900 rows gives AUCs of 0.82-1.00, but that is an artefact: there are 15 measurements for each of only 60 mice, so the model recognises individual mice rather than the condition. The same pipeline recovered a planted half-standard-deviation shift in 10 proteins (AUC 0.86), so a broad effect that size would probably have been seen, but 60 mice cannot rule out a weaker one."
+}

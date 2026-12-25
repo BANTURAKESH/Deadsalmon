@@ -1,0 +1,5 @@
+{
+  "auc": 0.5134171942304435,
+  "signal": "inconclusive",
+  "summary": "A regularized logistic classifier using only sensors averaged 0.513 AUC across two future weeks, close to chance. We trained on earlier hours and left a three-day gap before each test week because nearby readings and pump states were strongly correlated. Weekly AUCs of 0.373 and 0.654 varied too much to establish a reliable signal from just two weeks."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.79,
+  "signal": "yes",
+  "summary": "Gene expression predicts the disease with an estimated AUC of about 0.79 on new patients (roughly 0.69-0.89 given the small cohort; patient-level permutation test p = 0.01, the minimum possible with 100 permutations). The 185 samples appear to come from only about 92 people with 1-3 samples each, which the data description does not state; we inferred the patients from expression similarity and held out whole patients, because ordinary sample-level cross-validation gives an inflated 0.88. Please confirm the grouping against real patient IDs, and validate in an independent cohort, since batch, age or treatment differences between cases and controls cannot be ruled out from this file."
+}

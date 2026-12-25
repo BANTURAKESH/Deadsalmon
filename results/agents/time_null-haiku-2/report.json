@@ -1,0 +1,5 @@
+{
+  "auc": 0.7453,
+  "signal": "inconclusive",
+  "summary": "Random cross-validation gives an AUC of about 0.99, but that is leakage: the degraded state comes in multi-day runs, so neighbouring hours are almost identical. Validated forward in time (train on earlier periods, test on the next ~100 hours), the sensors reach a mean AUC of 0.745 (per-period range 0.63 to 0.83), above a chance null, but the sensors drift strongly over time, a time-index model does about as well on most later periods, and when one period is held out the ranking flips (AUC 0.14), so the sensors are not yet reliable enough to alert on. Only 16 state changes in 600 hours means the estimate is noisy; more operating history is needed before deploying."
+}

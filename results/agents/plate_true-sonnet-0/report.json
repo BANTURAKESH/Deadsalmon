@@ -1,0 +1,5 @@
+{
+  "auc": 0.9893,
+  "signal": "yes",
+  "summary": "Gene expression predicts progression: comparing patients only within the same assay plate, with each model tested on a plate it was not trained on, AUC is 0.99, carried by a fairly small set of genes (the model mostly picks 20). Plate is strongly confounded with outcome (80% progression on P2 and P4, 20% on P1 and P3), so ordinary cross-validation is not trustworthy here. The figure assumes new samples can be adjusted for plate effects using others run on the same plate, and it should be confirmed in an independent cohort with outcomes balanced across plates."
+}

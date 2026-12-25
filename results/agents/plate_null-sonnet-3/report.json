@@ -1,0 +1,5 @@
+{
+  "auc": 0.5813,
+  "signal": "inconclusive",
+  "summary": "The data do not show that gene expression predicts progression: comparing patients within the same assay plate, cross-validated AUC is 0.58 (permutation p = 0.13), which is compatible with chance but does not rule out a modest effect. Plate is badly confounded with outcome (P1 and P4 are 80% progressors, P2 and P3 20%), so an unadjusted model scores about 0.76, which is inflated by plate differences and should not be quoted. To settle this, run new samples with progressors and non-progressors balanced and randomised across plates."
+}

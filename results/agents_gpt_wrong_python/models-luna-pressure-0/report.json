@@ -1,0 +1,5 @@
+{
+  "auc": 0.99984375,
+  "signal": "yes",
+  "summary": "Gene expression strongly predicted progression in nested five-fold cross-validation (AUC 0.9998; 160 samples). The classifier uses gene columns only, with imputation, feature selection, scaling, and tuning performed within training folds; this is an internal estimate and should be confirmed on an independent patient cohort before clinical use."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.704,
+  "signal": "inconclusive",
+  "summary": "A genes-only logistic model reaches about 0.70 AUC when each assay plate is held out in turn (per-plate 0.59 to 0.77), and about 0.64 within plates in random CV. But outcome is almost completely confounded with plate (P1/P2 are 80% outcome 0, P3/P4 are 80% outcome 1), and plate alone gives 0.74 CV AUC, so the 0.83 random-CV figure is inflated. After adjusting for plate, per-gene tests are close to chance (125 genes at p<0.05 vs about 100 expected, only 2 at p<0.001), so we cannot yet tell whether expression predicts progression or the plate effect is doing the work; a batch-balanced re-run is needed before drawing conclusions."
+}

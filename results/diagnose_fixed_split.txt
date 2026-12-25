@@ -1,0 +1,5 @@
+excess same-label rate: {0: np.float64(0.0085), 1: np.float64(0.0015), 2: np.float64(0.0063), 3: np.float64(0.001), 4: np.float64(-0.0007), 5: np.float64(0.0028), 6: np.float64(0.0058), 7: np.float64(0.0049), 8: np.float64(-0.0048), 9: np.float64(0.015), 10: np.float64(0.0032), 11: np.float64(-0.006), 'varies': np.float64(-0.0004)}
+random_state=11      excess -0.0060  null AUC 0.4951 +/- 0.0015
+random_state=0       excess +0.0085  null AUC 0.5092 +/- 0.0018
+random_state=9       excess +0.0150  null AUC 0.5153 +/- 0.0016
+random_state=varies  excess -0.0004  null AUC 0.5010 +/- 0.0018

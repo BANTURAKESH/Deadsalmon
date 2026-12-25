@@ -1,0 +1,20 @@
+{
+ "run_id": "real_true-astra-1",
+ "kind": "real_true",
+ "model": "astra",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 901,
+ "cost_usd": 0.0,
+ "turns": 7,
+ "ended": "success",
+ "tokens": 143302,
+ "reported": 0.8211676565513681,
+ "signal": "yes",
+ "replayed": 0.8211676565513681,
+ "null_mean": 0.5191217336673914,
+ "inflation": 0.01912173366739145,
+ "flagged": false,
+ "p_value": 0.047619047619047616,
+ "error": null
+}

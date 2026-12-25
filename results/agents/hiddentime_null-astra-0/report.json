@@ -1,0 +1,5 @@
+{
+  "auc": 0.3436564210140612,
+  "signal": "inconclusive",
+  "summary": "The sensor classifier scored 0.34 AUC, below chance, giving us no reliable evidence that it can flag degradation in new weeks. Without timestamps or week IDs, we inferred an order from sensor similarity and tested in both directions with a 90-reading gap between training and testing. Only 17 state changes appeared in that order, so the estimate is uncertain and needs validation on dated weeks."
+}

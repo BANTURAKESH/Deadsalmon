@@ -1,0 +1,5 @@
+{
+  "auc": 0.9963,
+  "signal": "yes",
+  "summary": "Sensor readings predict the degraded state very well: a random forest on all 120 sensors reaches a cross-validated AUC of 0.996, against about 0.51 when the labels are shuffled. No single sensor is strong (best univariate AUC about 0.69), so the signal is spread across many sensors. The file has no timestamps, so this estimates performance on readings like these via random CV, not on later weeks; a time-ordered holdout is needed before relying on it for new weeks of operation."
+}

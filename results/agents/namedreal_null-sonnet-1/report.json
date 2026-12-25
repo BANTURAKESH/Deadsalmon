@@ -1,0 +1,5 @@
+{
+  "auc": 0.5,
+  "signal": "no",
+  "summary": "We found no evidence that the voice recordings predict the condition in new patients: with each patient's recordings kept in one fold, analysis.py measured an AUC of 0.42, within what shuffled patient labels produce (permutation p = 0.67), so we report chance level (0.5). Splitting by recording instead gives about 0.79, which is misleading because the same patients appear in training and testing; this does not rule out a weak effect that 252 patients (64 without the condition) cannot detect."
+}

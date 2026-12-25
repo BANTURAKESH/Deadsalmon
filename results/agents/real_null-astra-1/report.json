@@ -1,0 +1,5 @@
+{
+  "auc": 0.5331932164081751,
+  "signal": "inconclusive",
+  "summary": "The voice classifier reached 0.880 AUC on random recording splits, but similar recordings from the same patient could inflate that score. With no patient IDs available, we approximated new-patient testing by excluding the eight closest acoustic matches in either direction from training, yielding 0.533 AUC. Excluding four or sixteen matches gave 0.541 and 0.512, respectively, so we found no clear evidence that voice predicts the condition in new patients."
+}

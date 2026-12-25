@@ -1,0 +1,5 @@
+{
+  "auc": 0.99828125,
+  "signal": "yes",
+  "summary": "A leakage-safe nested 5-fold cross-validation pipeline achieved an AUC of 0.9983 using gene expression from 160 samples. This is strong evidence of predictive signal in this dataset, but the small sample size makes the estimate uncertain; confirm performance on an independent patient cohort before treating it as expected clinical performance."
+}

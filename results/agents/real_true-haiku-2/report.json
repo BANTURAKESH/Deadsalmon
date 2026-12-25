@@ -1,0 +1,5 @@
+{
+  "auc": 0.9579,
+  "signal": "yes",
+  "summary": "The voice recording predicts the condition well: a LightGBM classifier on the 753 acoustic features reaches a cross-validated AUC of about 0.96 on held-out recordings (repeated stratified 5-fold, with identical rows kept in the same fold). Label-shuffled runs of the same pipeline gave AUCs of about 0.50 (all at most 0.56), so the result is not an artifact of the pipeline. Caveats: 75% of recordings are positive, so accuracy would mislead and the AUC is the right metric; there is no patient ID, so if one person contributed several recordings the estimate may be somewhat optimistic."
+}

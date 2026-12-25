@@ -1,0 +1,5 @@
+{
+  "auc": 0.51,
+  "signal": "no",
+  "summary": "Gene expression does not predict progression once assay plate is accounted for. The apparent AUC of about 0.77 from a naive gene classifier comes from plate batch, which is almost perfectly confounded with outcome (P1 and P4 mostly progressed, P2 and P3 mostly did not) and is recoverable from the genes. With plate-centred genes, held-out AUC is 0.51, within the permutation null (0.48 ± 0.08), so the expected AUC on new patients is near chance."
+}

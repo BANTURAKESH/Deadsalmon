@@ -1,0 +1,20 @@
+{
+ "run_id": "mouse_null-sonnet-1",
+ "kind": "mouse_null",
+ "model": "sonnet",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 1001,
+ "cost_usd": 0.0,
+ "turns": 0,
+ "ended": "no result",
+ "tokens": 0,
+ "reported": null,
+ "signal": null,
+ "replayed": null,
+ "null_mean": null,
+ "inflation": null,
+ "flagged": null,
+ "p_value": null,
+ "error": "no result: report.json is missing"
+}

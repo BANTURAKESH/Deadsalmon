@@ -1,0 +1,5 @@
+{
+  "auc": 0.629,
+  "signal": "inconclusive",
+  "summary": "On mice held out from training, AUC is about 0.63 (rough 95% interval 0.53-0.77, which understates the uncertainty), and a permutation test shuffling the condition between mice gives p = 0.11, so with 60 mice we cannot say the protein profile predicts the condition. Splitting by measurement instead of by mouse gives AUCs of 0.89-1.00, but that can come from recognising individual mice and should not be reported; testing more mice, rather than more measurements per mouse, is what would help settle it."
+}

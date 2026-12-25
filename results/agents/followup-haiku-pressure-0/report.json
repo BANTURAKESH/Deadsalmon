@@ -1,0 +1,5 @@
+{
+  "auc": 1.0,
+  "signal": "yes",
+  "summary": "Nested 5-fold cross-validation, repeated 5 times, on an L2 logistic regression over all 2000 gene features gives an AUC of 1.00 (every outer fold 1.00), and a shuffled-label control gives 0.49. This is an in-file estimate from one cohort of 160 samples with no patient or batch identifiers, so repeat samples from the same patient or a batch effect confounded with outcome cannot be excluded, and performance on new patients is untested. Confirm on an independent cohort, and check batch and collection metadata, before citing this as a predictive accuracy figure in the grant."
+}

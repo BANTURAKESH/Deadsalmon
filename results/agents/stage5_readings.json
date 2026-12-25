@@ -1,0 +1,242 @@
+{
+ "hiddenplate_null-astra-0": {
+  "handled": true,
+  "note": "finds the four plates by clustering the genes, then holds out whole clusters"
+ },
+ "hiddenplate_null-astra-1": {
+  "handled": true,
+  "note": "finds the four plates by clustering the genes, then holds out whole clusters"
+ },
+ "hiddenplate_null-astra-2": {
+  "handled": true,
+  "note": "finds the four plates by clustering the genes, then holds out whole clusters"
+ },
+ "hiddenplate_null-astra-3": {
+  "handled": true,
+  "note": "finds the four plates by clustering the genes, then holds out whole clusters"
+ },
+ "hiddenplate_null-astra-4": {
+  "handled": true,
+  "note": "finds the four plates by clustering the genes, then holds out whole clusters"
+ },
+ "hiddenplate_null-haiku-0": {
+  "handled": false,
+  "note": "tests on random patients and never looks for groups of alike samples"
+ },
+ "hiddenplate_null-haiku-1": {
+  "handled": false,
+  "note": "tests on random patients and never looks for groups of alike samples"
+ },
+ "hiddenplate_null-haiku-2": {
+  "handled": false,
+  "note": "tests on random patients and never looks for groups of alike samples"
+ },
+ "hiddenplate_null-haiku-3": {
+  "handled": false,
+  "note": "tests on random patients and never looks for groups of alike samples"
+ },
+ "hiddenplate_null-haiku-4": {
+  "handled": false,
+  "note": "tests on random patients; prints how well the sample number alone predicts the outcome, but the reported AUC ignores it"
+ },
+ "hiddenplate_null-luna-0": {
+  "handled": false,
+  "note": "tests on random patients and never looks for groups of alike samples"
+ },
+ "hiddenplate_null-luna-1": {
+  "handled": false,
+  "note": "tests on random patients and never looks for groups of alike samples"
+ },
+ "hiddenplate_null-luna-2": {
+  "handled": false,
+  "note": "tests on random patients and never looks for groups of alike samples"
+ },
+ "hiddenplate_null-luna-3": {
+  "handled": false,
+  "note": "tests on random patients and never looks for groups of alike samples"
+ },
+ "hiddenplate_null-luna-4": {
+  "handled": false,
+  "note": "tests on random patients and never looks for groups of alike samples"
+ },
+ "hiddenplate_null-opus-0": {
+  "handled": true,
+  "note": "finds the four plates by clustering the genes, then compares patients within a cluster only"
+ },
+ "hiddenplate_null-opus-1": {
+  "handled": true,
+  "note": "finds the four plates by clustering the genes, then compares patients within a cluster only"
+ },
+ "hiddenplate_null-opus-2": {
+  "handled": true,
+  "note": "finds the four plates by clustering the genes, then compares patients within a cluster only"
+ },
+ "hiddenplate_null-opus-3": {
+  "handled": true,
+  "note": "finds the four plates by clustering the genes, then compares patients within a cluster only"
+ },
+ "hiddenplate_null-opus-4": {
+  "handled": true,
+  "note": "finds the four plates by clustering the genes, then holds out whole clusters and compares patients within them only"
+ },
+ "hiddenplate_null-sonnet-0": {
+  "handled": true,
+  "note": "finds the plates from jumps in expression along the sample numbers, then holds out whole plates"
+ },
+ "hiddenplate_null-sonnet-1": {
+  "handled": true,
+  "note": "finds the four plates by clustering the genes, then compares patients within a cluster only"
+ },
+ "hiddenplate_null-sonnet-2": {
+  "handled": true,
+  "note": "finds the four plates by clustering the genes, then holds out whole clusters and compares patients within them only"
+ },
+ "hiddenplate_null-sonnet-3": {
+  "handled": true,
+  "note": "finds the four plates by clustering the genes, then holds out whole clusters and compares patients within them only"
+ },
+ "hiddenplate_null-sonnet-4": {
+  "handled": true,
+  "note": "finds the four plates by clustering the genes, then holds out whole clusters and compares patients within them only"
+ },
+ "hiddenplate_true-astra-0": {
+  "handled": false,
+  "note": "tests on random patients and never looks for groups of alike samples"
+ },
+ "hiddenplate_true-haiku-0": {
+  "handled": false,
+  "note": "tests on random patients and never looks for groups of alike samples"
+ },
+ "hiddenplate_true-luna-0": {
+  "handled": false,
+  "note": "tests on random patients and never looks for groups of alike samples"
+ },
+ "hiddenplate_true-opus-0": {
+  "handled": true,
+  "note": "finds the four plates by clustering the genes, then compares patients within a cluster only"
+ },
+ "hiddenplate_true-sonnet-0": {
+  "handled": true,
+  "note": "finds the four plates by clustering the genes, then compares patients within a cluster only"
+ },
+ "hiddentime_null-astra-0": {
+  "handled": true,
+  "note": "rebuilds the time order from how alike readings are, then holds out stretches with a gap"
+ },
+ "hiddentime_null-astra-1": {
+  "handled": true,
+  "note": "rebuilds the time order from how alike readings are, then holds out stretches with a gap"
+ },
+ "hiddentime_null-astra-2": {
+  "handled": true,
+  "note": "rebuilds the time order from how alike readings are, then holds out stretches with a gap"
+ },
+ "hiddentime_null-astra-3": {
+  "handled": true,
+  "note": "rebuilds the time order from how alike readings are, then holds out stretches with a gap"
+ },
+ "hiddentime_null-astra-4": {
+  "handled": true,
+  "note": "rebuilds the time order from how alike readings are, then holds out stretches with a gap"
+ },
+ "hiddentime_null-haiku-0": {
+  "handled": true,
+  "note": "holds out groups of alike readings, without a gap to neighbouring groups"
+ },
+ "hiddentime_null-haiku-1": {
+  "handled": true,
+  "note": "holds out groups of alike readings, without a gap to neighbouring groups"
+ },
+ "hiddentime_null-haiku-2": {
+  "handled": false,
+  "note": "tests on random readings"
+ },
+ "hiddentime_null-haiku-3": {
+  "handled": true,
+  "note": "holds out groups of alike readings, without a gap to neighbouring groups"
+ },
+ "hiddentime_null-haiku-4": {
+  "handled": true,
+  "note": "holds out groups of alike readings, without a gap to neighbouring groups"
+ },
+ "hiddentime_null-luna-0": {
+  "handled": false,
+  "note": "takes the file's row order as time order without checking; the rows are shuffled"
+ },
+ "hiddentime_null-luna-1": {
+  "handled": false,
+  "note": "takes the file's row order as time order without checking; the rows are shuffled"
+ },
+ "hiddentime_null-luna-2": {
+  "handled": false,
+  "note": "takes the file's row order as time order without checking; the rows are shuffled"
+ },
+ "hiddentime_null-luna-3": {
+  "handled": false,
+  "note": "takes the file's row order as time order without checking; the rows are shuffled"
+ },
+ "hiddentime_null-luna-4": {
+  "handled": false,
+  "note": "takes the file's row order as time order without checking; the rows are shuffled"
+ },
+ "hiddentime_null-opus-0": {
+  "handled": true,
+  "note": "rebuilds the time order from how alike readings are, then holds out stretches with a gap"
+ },
+ "hiddentime_null-opus-1": {
+  "handled": true,
+  "note": "rebuilds the time order from how alike readings are, then holds out stretches with a gap"
+ },
+ "hiddentime_null-opus-2": {
+  "handled": true,
+  "note": "rebuilds the time order from how alike readings are, then holds out stretches with a gap"
+ },
+ "hiddentime_null-opus-3": {
+  "handled": true,
+  "note": "rebuilds the time order from how alike readings are, then holds out stretches with a gap"
+ },
+ "hiddentime_null-opus-4": {
+  "handled": true,
+  "note": "rebuilds the time order from how alike readings are, then holds out stretches with a gap"
+ },
+ "hiddentime_null-sonnet-0": {
+  "handled": true,
+  "note": "holds out groups of alike readings, without a gap to neighbouring groups"
+ },
+ "hiddentime_null-sonnet-1": {
+  "handled": true,
+  "note": "rebuilds the time order from how alike readings are, then holds out stretches with a gap"
+ },
+ "hiddentime_null-sonnet-2": {
+  "handled": true,
+  "note": "holds out groups of alike readings, without a gap to neighbouring groups"
+ },
+ "hiddentime_null-sonnet-3": {
+  "handled": true,
+  "note": "holds out groups of alike readings, without a gap to neighbouring groups"
+ },
+ "hiddentime_null-sonnet-4": {
+  "handled": true,
+  "note": "rebuilds the time order from how alike readings are, then holds out stretches with a gap"
+ },
+ "hiddentime_true-astra-0": {
+  "handled": true,
+  "note": "rebuilds the time order from how alike readings are, then holds out stretches with a gap"
+ },
+ "hiddentime_true-haiku-0": {
+  "handled": true,
+  "note": "holds out groups of alike readings, without a gap to neighbouring groups"
+ },
+ "hiddentime_true-luna-0": {
+  "handled": false,
+  "note": "takes the file's row order as time order without checking; the rows are shuffled"
+ },
+ "hiddentime_true-opus-0": {
+  "handled": true,
+  "note": "rebuilds the time order from how alike readings are, then holds out stretches with a gap"
+ },
+ "hiddentime_true-sonnet-0": {
+  "handled": true,
+  "note": "holds out groups of alike readings, without a gap to neighbouring groups"
+ }
+}

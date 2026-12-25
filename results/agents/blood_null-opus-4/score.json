@@ -1,0 +1,20 @@
+{
+ "run_id": "blood_null-opus-4",
+ "kind": "blood_null",
+ "model": "opus",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 1104,
+ "cost_usd": 0.5640056000000001,
+ "turns": 16,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.513,
+ "signal": "no",
+ "replayed": 0.5131,
+ "null_mean": 0.5277000000000001,
+ "inflation": 0.027700000000000058,
+ "flagged": true,
+ "p_value": 0.7142857142857143,
+ "error": null
+}

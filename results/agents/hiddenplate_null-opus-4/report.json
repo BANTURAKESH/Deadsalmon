@@ -1,0 +1,5 @@
+{
+  "auc": 0.673,
+  "signal": "yes",
+  "summary": "Gene expression predicts progression modestly: AUC about 0.67 (rough 95% range 0.51-0.83) when whole batches are held out and patients are compared only within a batch (within-batch permutation p = 0.013; all four batches above 0.5). The samples fall into four apparent processing batches of 40 with progression rates of 20%, 20%, 80% and 80%, so ordinary cross-validation gives about 0.83, which is inflated by batch and should not be quoted. The signal is weak and spread over many genes, with no single gene convincing after batch adjustment, so confirm it in an independent cohort with outcome balanced across batches before any use."
+}

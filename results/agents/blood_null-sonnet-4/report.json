@@ -1,0 +1,5 @@
+{
+  "auc": 0.5487,
+  "signal": "no",
+  "summary": "We found no reliable evidence that gene expression predicts the disease in new patients: AUC is 0.55 (95% interval about 0.45-0.65, permutation p = 0.30), so a weak effect cannot be ruled out. Random cross-validation gives about 0.85, but that is inflated because the 188 samples appear to come from only about 94 people (inferred from expression similarity, as there is no patient ID), letting the model recognise people it was trained on. Please confirm with the real patient IDs."
+}

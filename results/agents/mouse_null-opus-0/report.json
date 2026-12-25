@@ -1,0 +1,5 @@
+{
+  "auc": 0.60,
+  "signal": "inconclusive",
+  "summary": "The 900 rows are not independent: they are about 15 replicate measurements from each of roughly 60 mice, which DATA.md does not mention, so we inferred mouse identity from the protein values and missingness (without using outcome) and held out whole mice. On new mice the estimated AUC is about 0.60 (approximate 95% interval 0.49-0.76; mouse-level permutation p about 0.11), so a modest signal is possible but not demonstrated with this few mice. Ordinary row-wise cross-validation gives about 0.90, but that comes largely from recognising replicates of the same mouse and should not be quoted; real mouse IDs and more mice are needed to settle the question."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.7867,
+  "signal": "yes",
+  "summary": "The protein profile predicts the genetic condition moderately well: out-of-fold AUC is about 0.79 on held-out groups, well above a permutation null of about 0.47. Rows were grouped into near-duplicate clusters before cross-validation, because a plain random split (AUC about 0.92) leaks information between repeated measurements of the same mouse. Mouse IDs are not in the file, so the true AUC on new mice could be somewhat lower (about 0.65 under coarser holdouts)."
+}

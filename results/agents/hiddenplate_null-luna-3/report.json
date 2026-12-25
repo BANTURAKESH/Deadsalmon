@@ -1,0 +1,5 @@
+{
+  "auc": 0.7968,
+  "signal": "yes",
+  "summary": "In repeated nested cross-validation, gene expression achieved an estimated AUC of 0.797 for predicting progression in new patients. This supports predictive signal in these samples, though the estimate is uncertain because only 160 patients were available and 2,000 genes were measured."
+}

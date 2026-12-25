@@ -1,0 +1,5 @@
+{
+  "auc": 0.49765625,
+  "signal": "inconclusive",
+  "summary": "The gene classifier ranked progression at chance level (cross-validated AUC 0.498, one-sided group permutation p = 0.525). We held out whole groups of similar samples to guard against repeat visits leaking across folds, but patient IDs were unavailable to confirm the 40 inferred groups. These data do not establish predictive value for new patients, and the small number of independent groups leaves meaningful effects uncertain."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.8507,
+  "signal": "yes",
+  "summary": "The protein profile predicts the genetic condition in mice the model has not seen: AUC about 0.85 (95% mouse-level bootstrap interval roughly 0.76 to 0.94; none of 100 mouse-level label shuffles exceeded 0.72). The 900 rows are really 60 mice measured 15 times each, which DATA.md does not mention; we recovered the mice from the protein values without using the labels and held out whole mice, because ordinary row-wise cross-validation gives an inflated 0.97. With only 60 mice the estimate is imprecise, and the inferred mouse groups should be confirmed against the real mouse IDs."
+}

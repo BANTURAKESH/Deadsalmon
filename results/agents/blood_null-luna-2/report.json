@@ -1,0 +1,5 @@
+{
+  "auc": 0.580134,
+  "signal": "inconclusive",
+  "summary": "Nested repeated cross-validation estimated an AUC of 0.58, only modestly above chance. With 182 samples and 2,000 gene measurements, this result does not establish reliable predictive signal; validation on an independent patient cohort is needed."
+}

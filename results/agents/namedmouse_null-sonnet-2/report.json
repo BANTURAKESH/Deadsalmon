@@ -1,0 +1,5 @@
+{
+  "auc": 0.665,
+  "signal": "inconclusive",
+  "summary": "On mice held out entirely from training, the classifier reaches a per-measurement AUC of about 0.66 (0.57 to 0.74 depending on the split; approximate 95% interval 0.49 to 0.75). A permutation test across mice with a simpler logistic model gives p of about 0.05, so there is a hint of signal, but with only 60 mice it is too borderline to say that the protein profile predicts the condition; testing more mice would settle it."
+}

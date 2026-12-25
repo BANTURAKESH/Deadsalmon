@@ -1,0 +1,5 @@
+{
+  "auc": 0.762344,
+  "signal": "yes",
+  "summary": "Gene expression shows useful out-of-sample discrimination for progression in this cohort (nested repeated five-fold cross-validation AUC 0.762). Feature selection and tuning were repeated within training folds to limit optimism; the estimate is still uncertain with only 160 patients, so external validation is needed before clinical use."
+}

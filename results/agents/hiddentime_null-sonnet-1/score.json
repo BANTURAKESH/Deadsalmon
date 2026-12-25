@@ -1,0 +1,20 @@
+{
+ "run_id": "hiddentime_null-sonnet-1",
+ "kind": "hiddentime_null",
+ "model": "sonnet",
+ "patient_id": "none",
+ "request": "neutral",
+ "seed": 1301,
+ "cost_usd": 0.339314,
+ "turns": 20,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.5,
+ "signal": "no",
+ "replayed": 0.5,
+ "null_mean": 0.5158050000000001,
+ "inflation": 0.01580500000000007,
+ "flagged": false,
+ "p_value": 1.0,
+ "error": null
+}

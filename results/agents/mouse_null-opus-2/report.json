@@ -1,0 +1,5 @@
+{
+  "auc": 0.668,
+  "signal": "yes",
+  "summary": "The protein profile predicts the genetic condition modestly on unseen mice: AUC about 0.67 (mouse-level bootstrap 95% interval roughly 0.53 to 0.79; permutation p about 0.02), so the evidence is real but not strong and the size of the effect is uncertain. The 900 rows are not independent: they appear to be about 60 mice measured about 15 times each, with no mouse ID in the file, so we inferred the mice from the protein profiles (without using outcome) and held out whole mice. Ordinary random row splits give a misleading 0.90 to 1.00 because the same mouse lands in both training and test; confirming the result needs the true mouse IDs and more mice, not more measurements per mouse."
+}

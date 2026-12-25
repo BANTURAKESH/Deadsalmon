@@ -1,0 +1,5 @@
+{
+  "auc": 0.5465539332922378,
+  "signal": "inconclusive",
+  "summary": "A sensor-only ridge classifier averaged 0.547 AUC, weighted by hours across two full weeks and a final four-day period, with a 48-hour gap after training. AUC varied from 0.414 to 0.727 and fell below chance in two of the three periods. With only 16 state changes in 600 hours, we cannot tell whether the sensors reliably predict degradation on new weeks."
+}

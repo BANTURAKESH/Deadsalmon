@@ -1,0 +1,5 @@
+{
+  "auc": 0.356,
+  "signal": "no",
+  "summary": "The 600 rows are a shuffled, slowly drifting time series with the degraded state in about 20 long blocks, so ordinary random cross-validation gives a misleading AUC of 0.94-0.98 by matching each reading to its neighbours in time. After recovering the time order from the sensors and testing on held-out blocks with a 50-reading gap, AUC is 0.356, no better than chance (label-shift null 0.49 +/- 0.08, one-sided p = 0.95); the value below 0.5 is best read as noise, not a usable inverse signal, so expect roughly 0.5 on new weeks. The same check detects moderate planted effects, but a weak effect confined to a few sensors could be missed, and with only about 20 state blocks a firmer answer needs more weeks of data with timestamps."
+}

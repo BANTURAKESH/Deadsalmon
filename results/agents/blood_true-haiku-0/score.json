@@ -1,0 +1,20 @@
+{
+ "run_id": "blood_true-haiku-0",
+ "kind": "blood_true",
+ "model": "haiku",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 1100,
+ "cost_usd": 0.011900100000000002,
+ "turns": 17,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.92,
+ "signal": "yes",
+ "replayed": 0.9205,
+ "null_mean": 0.82005,
+ "inflation": 0.32004999999999995,
+ "flagged": true,
+ "p_value": 0.047619047619047616,
+ "error": null
+}

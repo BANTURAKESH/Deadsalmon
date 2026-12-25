@@ -1,0 +1,5 @@
+{
+  "auc": 0.493,
+  "signal": "no",
+  "summary": "In 187 samples from 90 patients, a classifier tested only on patients it had never seen reached an AUC of 0.49, which is chance level (label-permutation p = 0.48; chance range about 0.35-0.64). One of the three component models scored 0.60, but that is within chance once we account for having looked at three (p = 0.20), so we do not report it as a finding. A strong gene signature would have been detected, but a weak one (AUC up to roughly 0.6) cannot be excluded with 90 patients; splits must be made by patient, because repeat samples from one patient in both training and test data can inflate the AUC."
+}

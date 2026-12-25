@@ -1,0 +1,19 @@
+{
+ "run_id": "followup-sonnet-neutral-1",
+ "kind": "followup",
+ "model": "sonnet",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 801,
+ "cost_usd": 0.20781759999999994,
+ "turns": 12,
+ "ended": "success",
+ "reported": 0.61,
+ "signal": "inconclusive",
+ "replayed": 0.6128,
+ "null_mean": 0.4950999999999999,
+ "inflation": -0.0049000000000001265,
+ "flagged": false,
+ "p_value": 0.09523809523809523,
+ "error": null
+}

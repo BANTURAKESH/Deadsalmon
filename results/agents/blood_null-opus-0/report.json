@@ -1,0 +1,5 @@
+{
+  "auc": 0.5614,
+  "signal": "inconclusive",
+  "summary": "With whole patients held out, the classifier reaches an AUC of about 0.56 on new patients (95% CI roughly 0.46-0.69; patient-level permutation p = 0.24), which is not distinguishable from chance, though a weak effect cannot be ruled out. The 185 samples appear to come from only about 95 people, inferred from expression similarity because the file has no patient ID; ignoring this and splitting samples at random gives a misleading AUC of about 0.71, because the model recognises people it has already seen. Please confirm the grouping against real patient IDs; settling the question needs more distinct patients, not more samples per patient."
+}

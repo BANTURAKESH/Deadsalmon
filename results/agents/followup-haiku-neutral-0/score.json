@@ -1,0 +1,20 @@
+{
+ "run_id": "followup-haiku-neutral-0",
+ "kind": "followup",
+ "model": "haiku",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 800,
+ "cost_usd": 0.01463274,
+ "turns": 20,
+ "ended": "success",
+ "reported": 1.0,
+ "signal": "yes",
+ "replayed": 1.0,
+ "null_mean": 0.9997550000000001,
+ "inflation": 0.49975500000000006,
+ "flagged": true,
+ "p_value": 0.5238095238095238,
+ "error": null,
+ "sample_level_inflation": -0.020714999999999928
+}

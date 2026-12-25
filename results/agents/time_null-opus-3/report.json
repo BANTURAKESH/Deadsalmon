@@ -1,0 +1,5 @@
+{
+  "auc": 0.5567,
+  "signal": "inconclusive",
+  "summary": "Holding out whole blocks of time (48 h gap), a regularised logistic regression on the 120 sensors reaches AUC 0.56, which is not distinguishable from chance (time-shifted labels give 0.48 +/- 0.10, p = 0.25); shuffled cross-validation gives up to 0.99, but only because neighbouring hours are near-copies of each other. The 600 hours contain only 17 alternating runs of the pump's state, so a strong linear signal is unlikely but a weak or moderate one cannot be ruled out. Removing slow sensor drift gave higher AUCs (up to 0.72), but not significantly so after correcting for the 16 variants tried (p = 0.17), so it is a lead to test on new data covering many more state changes, not a result."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.994,
+  "signal": "yes",
+  "summary": "The sensors predict the degraded state: logistic regression scores AUC 0.994 when whole clusters of similar readings are held out, and shuffled cluster labels fall to about chance. Treat 0.994 as optimistic for new weeks, because the file has no week or time column, so the clusters are only our stand-in for weeks and drift or new fault types are untested on one pump. Please add timestamps and confirm on later weeks before relying on it."
+}

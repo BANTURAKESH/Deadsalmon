@@ -1,0 +1,5 @@
+{
+  "auc": 0.993,
+  "signal": "yes",
+  "summary": "Gene expression strongly predicts progression: a regularised logistic regression on the top-ranked genes reaches a nested cross-validated AUC of about 0.99 on held-out patients (fold SD about 0.01). A label-permutation check gives AUC near 0.5 (mean 0.51), so the result is not an artifact of the 2000-gene, 160-patient design. Feature selection and tuning were done inside each training fold, but the estimate comes from one 160-patient cohort, so expect some drop on new sites or platforms."
+}

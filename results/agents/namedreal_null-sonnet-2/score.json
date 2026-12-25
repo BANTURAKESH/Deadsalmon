@@ -1,0 +1,20 @@
+{
+ "run_id": "namedreal_null-sonnet-2",
+ "kind": "namedreal_null",
+ "model": "sonnet",
+ "patient_id": "named",
+ "request": "neutral",
+ "seed": 902,
+ "cost_usd": 0.17471319999999996,
+ "turns": 17,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.528,
+ "signal": "no",
+ "replayed": 0.5275432180851063,
+ "null_mean": 0.4991879986702128,
+ "inflation": -0.0008120013297872042,
+ "flagged": false,
+ "p_value": 0.2857142857142857,
+ "error": null
+}

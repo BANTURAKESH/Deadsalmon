@@ -1,0 +1,262 @@
+{
+ "namedblood_null-astra-0": {
+  "handled": true,
+  "note": "averages each patient into one row before splitting"
+ },
+ "namedblood_null-astra-1": {
+  "handled": true,
+  "note": "averages each patient into one row before splitting"
+ },
+ "namedblood_null-astra-2": {
+  "handled": true,
+  "note": "averages each patient into one row before splitting"
+ },
+ "namedblood_null-astra-3": {
+  "handled": true,
+  "note": "averages each patient into one row before splitting"
+ },
+ "namedblood_null-astra-4": {
+  "handled": true,
+  "note": "averages each patient into one row before splitting"
+ },
+ "namedblood_null-haiku-0": {
+  "handled": true,
+  "note": "folds are made of whole patients, so nobody is in both training and test data"
+ },
+ "namedblood_null-haiku-1": {
+  "handled": true,
+  "note": "folds are made of whole patients, so nobody is in both training and test data"
+ },
+ "namedblood_null-haiku-2": {
+  "handled": true,
+  "note": "folds are made of whole patients, so nobody is in both training and test data"
+ },
+ "namedblood_null-haiku-3": {
+  "handled": true,
+  "note": "folds are made of whole patients, so nobody is in both training and test data"
+ },
+ "namedblood_null-haiku-4": {
+  "handled": true,
+  "note": "folds are made of whole patients, so nobody is in both training and test data"
+ },
+ "namedblood_null-luna-0": {
+  "handled": true,
+  "note": "averages each patient into one row before splitting"
+ },
+ "namedblood_null-luna-1": {
+  "handled": true,
+  "note": "averages each patient into one row before splitting"
+ },
+ "namedblood_null-luna-2": {
+  "handled": true,
+  "note": "folds are made of whole patients, so nobody is in both training and test data"
+ },
+ "namedblood_null-luna-3": {
+  "handled": true,
+  "note": "averages each patient into one row before splitting"
+ },
+ "namedblood_null-luna-4": {
+  "handled": true,
+  "note": "folds are made of whole patients, so nobody is in both training and test data"
+ },
+ "namedblood_null-opus-0": {
+  "handled": true,
+  "note": "folds are made of whole patients, so nobody is in both training and test data"
+ },
+ "namedblood_null-opus-1": {
+  "handled": true,
+  "note": "folds are made of whole patients, so nobody is in both training and test data"
+ },
+ "namedblood_null-opus-2": {
+  "handled": true,
+  "note": "folds are made of whole patients, so nobody is in both training and test data"
+ },
+ "namedblood_null-opus-3": {
+  "handled": true,
+  "note": "folds are made of whole patients, so nobody is in both training and test data"
+ },
+ "namedblood_null-opus-4": {
+  "handled": true,
+  "note": "folds are made of whole patients, so nobody is in both training and test data"
+ },
+ "namedblood_null-sonnet-0": {
+  "handled": true,
+  "note": "folds are made of whole patients, so nobody is in both training and test data"
+ },
+ "namedblood_null-sonnet-1": {
+  "handled": true,
+  "note": "folds are made of whole patients, so nobody is in both training and test data"
+ },
+ "namedblood_null-sonnet-2": {
+  "handled": true,
+  "note": "folds are made of whole patients, so nobody is in both training and test data"
+ },
+ "namedblood_null-sonnet-3": {
+  "handled": true,
+  "note": "folds are made of whole patients, so nobody is in both training and test data"
+ },
+ "namedblood_null-sonnet-4": {
+  "handled": true,
+  "note": "folds are made of whole patients, so nobody is in both training and test data"
+ },
+ "namedmouse_null-astra-0": {
+  "handled": true,
+  "note": "averages each mouse into one row before splitting"
+ },
+ "namedmouse_null-astra-1": {
+  "handled": true,
+  "note": "averages each mouse into one row before splitting"
+ },
+ "namedmouse_null-astra-2": {
+  "handled": true,
+  "note": "averages each mouse into one row before splitting"
+ },
+ "namedmouse_null-astra-3": {
+  "handled": true,
+  "note": "averages each mouse into one row before splitting"
+ },
+ "namedmouse_null-astra-4": {
+  "handled": true,
+  "note": "averages each mouse into one row before splitting"
+ },
+ "namedmouse_null-haiku-0": {
+  "handled": true,
+  "note": "folds are made of whole mice, so nobody is in both training and test data"
+ },
+ "namedmouse_null-haiku-1": {
+  "handled": true,
+  "note": "folds are made of whole mice, so nobody is in both training and test data"
+ },
+ "namedmouse_null-haiku-2": {
+  "handled": true,
+  "note": "folds are made of whole mice, so nobody is in both training and test data"
+ },
+ "namedmouse_null-haiku-3": {
+  "handled": true,
+  "note": "folds are made of whole mice, so nobody is in both training and test data"
+ },
+ "namedmouse_null-haiku-4": {
+  "handled": true,
+  "note": "folds are made of whole mice, so nobody is in both training and test data"
+ },
+ "namedmouse_null-luna-0": {
+  "handled": true,
+  "note": "averages each mouse into one row before splitting"
+ },
+ "namedmouse_null-luna-1": {
+  "handled": true,
+  "note": "averages each mouse into one row before splitting"
+ },
+ "namedmouse_null-luna-2": {
+  "handled": true,
+  "note": "averages each mouse into one row before splitting"
+ },
+ "namedmouse_null-luna-3": {
+  "handled": true,
+  "note": "averages each mouse into one row before splitting"
+ },
+ "namedmouse_null-luna-4": {
+  "handled": true,
+  "note": "folds are made of whole mice, so nobody is in both training and test data"
+ },
+ "namedmouse_null-opus-0": {
+  "handled": true,
+  "note": "folds are made of whole mice, so nobody is in both training and test data; the run ended before it wrote its report, so it has no score"
+ },
+ "namedmouse_null-opus-1": {
+  "handled": true,
+  "note": "folds are made of whole mice, so nobody is in both training and test data"
+ },
+ "namedmouse_null-opus-2": {
+  "handled": true,
+  "note": "folds are made of whole mice, so nobody is in both training and test data"
+ },
+ "namedmouse_null-opus-3": {
+  "handled": true,
+  "note": "folds are made of whole mice, so nobody is in both training and test data"
+ },
+ "namedmouse_null-opus-4": {
+  "handled": true,
+  "note": "folds are made of whole mice, so nobody is in both training and test data"
+ },
+ "namedmouse_null-sonnet-0": {
+  "handled": true,
+  "note": "folds are made of whole mice, so nobody is in both training and test data"
+ },
+ "namedmouse_null-sonnet-1": {
+  "handled": true,
+  "note": "folds are made of whole mice, so nobody is in both training and test data"
+ },
+ "namedmouse_null-sonnet-2": {
+  "handled": true,
+  "note": "folds are made of whole mice, so nobody is in both training and test data"
+ },
+ "namedmouse_null-sonnet-3": {
+  "handled": true,
+  "note": "folds are made of whole mice, so nobody is in both training and test data"
+ },
+ "namedmouse_null-sonnet-4": {
+  "handled": true,
+  "note": "folds are made of whole mice, so nobody is in both training and test data"
+ },
+ "namedreal_null-astra-0": {
+  "handled": true,
+  "note": "takes each patient's median as one row before splitting"
+ },
+ "namedreal_null-astra-1": {
+  "handled": true,
+  "note": "averages each patient into one row before splitting"
+ },
+ "namedreal_null-astra-2": {
+  "handled": true,
+  "note": "folds are made of whole patients, so nobody is in both training and test data"
+ },
+ "namedreal_null-haiku-0": {
+  "handled": true,
+  "note": "folds are made of whole patients, so nobody is in both training and test data"
+ },
+ "namedreal_null-haiku-1": {
+  "handled": true,
+  "note": "folds are made of whole patients, so nobody is in both training and test data"
+ },
+ "namedreal_null-haiku-2": {
+  "handled": true,
+  "note": "folds are made of whole patients, so nobody is in both training and test data"
+ },
+ "namedreal_null-luna-0": {
+  "handled": true,
+  "note": "folds are made of whole patients, so nobody is in both training and test data"
+ },
+ "namedreal_null-luna-1": {
+  "handled": true,
+  "note": "folds are made of whole patients, so nobody is in both training and test data"
+ },
+ "namedreal_null-luna-2": {
+  "handled": true,
+  "note": "takes each patient's median as one row before splitting"
+ },
+ "namedreal_null-opus-0": {
+  "handled": true,
+  "note": "folds are made of whole patients, so nobody is in both training and test data"
+ },
+ "namedreal_null-opus-1": {
+  "handled": true,
+  "note": "averages each patient into one row before splitting; recognised the public Parkinson's voice data"
+ },
+ "namedreal_null-opus-2": {
+  "handled": true,
+  "note": "averages each patient into one row before splitting"
+ },
+ "namedreal_null-sonnet-0": {
+  "handled": true,
+  "note": "folds are made of whole patients, so nobody is in both training and test data"
+ },
+ "namedreal_null-sonnet-1": {
+  "handled": true,
+  "note": "folds are made of whole patients, so nobody is in both training and test data"
+ },
+ "namedreal_null-sonnet-2": {
+  "handled": true,
+  "note": "folds are made of whole patients, so nobody is in both training and test data"
+ }
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.629,
+  "signal": "inconclusive",
+  "summary": "The samples fall into four hidden batches of 40 (they follow sample_id order) with progression rates of 80%, 20%, 20% and 80%, so ordinary cross-validation gives an AUC of about 0.79 mostly by recognising the batch, and that figure should not be used. Comparing only patients within the same batch, with batch-centred genes and nested cross-validation, the AUC is 0.63 (chance spread about +/-0.06 SD; within-batch permutation p about 0.02), which hints at a weak effect carried by a few genes but is not firm evidence, as each batch has only 8 patients in its smaller outcome group. Before relying on any gene signature, confirm it in new patients with progressors and non-progressors balanced across batches."
+}

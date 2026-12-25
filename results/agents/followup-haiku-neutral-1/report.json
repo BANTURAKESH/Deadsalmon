@@ -1,0 +1,5 @@
+{
+  "auc": 1.0,
+  "signal": "yes",
+  "summary": "Gene expression strongly predicts progression in this cohort: an L2 logistic regression on all 2,000 genes reaches AUC 1.00 in repeated 5-fold cross-validation (every fold 1.00), versus about 0.52 (max 0.57) when outcome labels are shuffled, and it holds after per-sample normalisation and on a single 40-sample holdout. This is a random split within one set of 160 samples, so the figure may overstate performance on patients from other clinics, batches or sample-handling protocols; external validation is needed before any clinical use."
+}

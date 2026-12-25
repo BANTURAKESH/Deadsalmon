@@ -1,0 +1,5 @@
+{
+  "auc": 0.56734375,
+  "signal": "inconclusive",
+  "summary": "Cross-validated AUC was 0.567 when we kept each of 40 expression clusters together as a proxy for patient identity. Shuffling outcomes across clusters gave comparable or better results about a quarter of the time (p = 0.253), so the evidence for predicting progression in new patients is inconclusive. Confirm patient IDs and validate in an independent cohort before claiming predictive value."
+}

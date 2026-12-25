@@ -1,0 +1,5 @@
+{
+  "auc": 0.638,
+  "signal": "inconclusive",
+  "summary": "Estimated AUC on unseen stretches of operation is about 0.64, but this is not distinguishable from chance: time-shifted copies of the outcome give 0.50 +/- 0.10 (p about 0.1), because the 600 readings contain only about 16 separate healthy/degraded runs. The rows behave like a shuffled, slowly drifting time series, so an ordinary random split gives a misleading AUC of 0.97-0.99; we inferred the time order from the sensors and tested on contiguous blocks with a 75-row gap instead (true week boundaries are not in the file). The sensors show no consistent jump when the state changes, but a weak slow relationship cannot be ruled out; timestamps and more independent degraded episodes are needed to settle it."
+}

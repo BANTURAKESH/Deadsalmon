@@ -1,0 +1,5 @@
+{
+  "auc": 0.66,
+  "signal": "no",
+  "summary": "The apparent gene-expression signal (random-CV AUC about 0.85) is almost entirely a plate batch effect: outcome is 80% progressors on plates P2/P4 and 20% on P1/P3, and about 280 genes differ by plate. After centring each gene within plate and holding out whole plates, the within-plate AUC averages 0.66 (per plate 0.44 to 0.87), which is only marginally above a permutation null (p about 0.03) and is not reproduced across plates, so gene expression does not reliably predict progression. Next steps: confirm on a new batch with balanced outcomes per plate, and check whether the plate split reflects a true clinical cohort difference or a processing artifact."
+}

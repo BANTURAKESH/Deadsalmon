@@ -1,0 +1,21 @@
+{
+ "run_id": "models-luna-neutral-0",
+ "kind": "models",
+ "model": "luna",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 800,
+ "cost_usd": 0.0,
+ "turns": 5,
+ "ended": "success",
+ "tokens": 207624,
+ "reported": 0.999125,
+ "signal": "yes",
+ "replayed": 0.999125,
+ "null_mean": 0.997965625,
+ "inflation": 0.49796562499999997,
+ "flagged": true,
+ "p_value": 0.23809523809523808,
+ "error": null,
+ "sample_level_inflation": -0.01271249999999996
+}

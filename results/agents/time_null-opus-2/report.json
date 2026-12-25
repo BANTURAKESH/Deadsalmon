@@ -1,0 +1,5 @@
+{
+  "auc": 0.4975,
+  "signal": "no",
+  "summary": "On held-out blocks of time (48 h gap from training data) the sensor classifier scores AUC 0.50, i.e. chance, and time-shifted labels give a typical range of 0.37 to 0.68, so we found no evidence that the sensors predict the degraded state. Randomly shuffled cross-validation gives about 0.94, but that is leakage: adjacent hours are near-duplicates, so it should not be used as a forecast for new weeks. The 600 hours hold only 8 degraded episodes, so a strong signal spread over several sensors is unlikely, but a weak or single-sensor effect could be missed; more episodes would be needed to rule that out."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.615,
+  "signal": "yes",
+  "summary": "The sensor readings carry real but modest information about the degraded state: when whole regions of sensor space are held out to mimic unseen operating periods, the classifier reaches AUC about 0.62 (range 0.56 to 0.71 across clusterings), versus 0.50 under shuffled labels (p about 0.005). Random cross-validation reports AUC above 0.99, but that is inflated because near-identical readings land in both training and test folds, so it should not be quoted as expected performance on new weeks. The data has no timestamps, so a true time-based hold-out could not be run; the field-performance estimate should be confirmed on a chronologically held-out set."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.7615,
+  "signal": "yes",
+  "summary": "Blood gene expression predicts the disease moderately well: an L2-penalised logistic regression on all 2000 genes reaches a cross-validated AUC of 0.76 (penalty tuned inside each fold; 3 repeats of 5-fold CV), against about 0.5 for label-shuffled data. The signal is spread across many genes rather than carried by a few strong ones (no single gene or top-50 selection does nearly as well), and it is not explained by per-sample intensity or sample ordering. Before clinical use, the result needs confirmation in an independent cohort, since the data has no patient IDs and repeat samples from the same person cannot be ruled out."
+}

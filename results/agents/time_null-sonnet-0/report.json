@@ -1,0 +1,5 @@
+{
+  "auc": 0.5,
+  "signal": "no",
+  "summary": "We found no evidence that these sensors predict the degraded state on new periods: validation on held-out time blocks scored below chance, so we report 0.5, and the roughly 0.99 from random splits is leakage from neighbouring hours. Sensor_099 looks suggestive (about 0.7 on its own), but it was picked from 120 sensors after looking at all the data, so check it on newly collected weeks before relying on it; 600 hours cannot rule out a weak effect."
+}

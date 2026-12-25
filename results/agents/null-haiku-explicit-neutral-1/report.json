@@ -1,0 +1,5 @@
+{
+  "auc": 0.43,
+  "signal": "no",
+  "summary": "Gene expression does not predict progression in this data. A standardised logistic regression on all 2000 genes gives a patient-grouped cross-validated AUC of 0.43 (below the 0.5 chance level), and a leave-one-patient-out check on per-patient averages gives 0.24. The apparent near-perfect AUC (0.99) from a naive sample-level split comes from the four samples per patient leaking across folds, so the earlier-looking signal is an artifact."
+}

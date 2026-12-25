@@ -1,0 +1,5 @@
+{
+  "auc": 0.5315624999999999,
+  "signal": "inconclusive",
+  "summary": "Plate-held-out validation gave an AUC of 0.53, so gene expression did not show reliable transfer to patients on an unseen assay plate. Outcome prevalence also differed sharply by plate (80% progression on P1/P3 versus 20% on P2/P4), making the apparent signal vulnerable to plate effects; these data do not establish progression biology."
+}

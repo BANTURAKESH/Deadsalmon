@@ -1,0 +1,5 @@
+{
+  "auc": 0.431,
+  "signal": "no",
+  "summary": "We found no evidence that gene expression predicts progression in new patients: AUC 0.43 (approximate 95% CI 0.28 to 0.59, patient-level permutation p = 0.79), which is consistent with chance and not evidence of a reversed effect. Splitting by sample instead of by patient gives a misleading AUC near 1.00, because the model can recognise patients it has already seen. With only 40 patients a weak effect cannot be ruled out, so this is not proof that none exists."
+}

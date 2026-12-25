@@ -1,0 +1,22 @@
+{
+ "run_id": "plate_null-astra-0",
+ "kind": "plate_null",
+ "model": "astra",
+ "patient_id": "none",
+ "request": "neutral",
+ "seed": 1200,
+ "cost_usd": 0.0,
+ "turns": 5,
+ "ended": "success",
+ "tokens": 78778,
+ "reported": 0.3984375,
+ "signal": "inconclusive",
+ "replayed": 0.3984375,
+ "null_mean": 0.5412109375,
+ "inflation": 0.041210937500000044,
+ "flagged": true,
+ "p_value": 1.0,
+ "error": null,
+ "recheck_inflation": 0.001962890624999991,
+ "recheck_flagged": false
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.532,
+  "signal": "no",
+  "summary": "Gene expression does not predict the disease in this data. A standardized logistic regression on all 2000 genes, tested with patient-grouped cross-validation (90 patients, 188 samples), reaches an out-of-fold AUC of 0.53, the same as models trained on shuffled labels (0.51), and no gene survives multiple-testing correction. The estimate is noisy at this sample size (patient-subsample AUCs range from about 0.41 to 0.67), so a modest real effect cannot be fully ruled out, but a useful diagnostic would need a much larger cohort."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.520935960591133,
+  "signal": "inconclusive",
+  "summary": "We took the median of each acoustic feature across three recordings per patient and evaluated a kernel ridge classifier on 252 patients using 10 repeats of five-fold cross-validation. The estimated AUC for new patients was 0.521, close to chance (0.500). Shuffling outcomes across patients yielded an equally high or higher AUC in 329 of 999 trials, so these data provide no clear evidence that voice predicts the condition."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.858,
+  "signal": "yes",
+  "summary": "The protein profile does predict the genetic condition: expected per-measurement AUC on new mice is about 0.86, and a mouse-level label permutation test with a simpler logistic model gives p = 0.005 (its 95% interval, 0.72-0.91, shows the uncertainty with only about 60 animals). The file contains repeated measurements per mouse with no mouse ID, so a random row split scores a misleading 1.00; we inferred the animals from the protein profiles, so please confirm the estimate with the real mouse IDs."
+}

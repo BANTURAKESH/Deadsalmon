@@ -1,0 +1,5 @@
+{
+  "auc": 0.5124,
+  "signal": "no",
+  "summary": "In this dataset, gene expression did not predict progression in new patients better than chance (patient-grouped nested cross-validated AUC 0.51). The 160 samples appear to come from 40 patients with four samples each, so sample-level cross-validation can score 0.97-1.00 by recognising patients it has already seen; those figures must not be reported. With only 40 patients a weak or moderate effect cannot be ruled out, and the patient grouping (inferred from expression correlation) should be confirmed against clinic records."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.6904296875,
+  "signal": "yes",
+  "summary": "Progression rates varied from 20% to 80% across assay plates, so we trained a linear gene classifier on three plates at a time and measured AUC within the fourth. Mean AUC was 0.690, providing evidence that expression predicts progression beyond plate effects (within-plate permutation test, p = 0.015). With only four plates, performance on future patients remains uncertain."
+}

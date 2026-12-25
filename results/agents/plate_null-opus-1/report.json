@@ -1,0 +1,5 @@
+{
+  "auc": 0.435,
+  "signal": "no",
+  "summary": "We found no evidence that gene expression predicts progression: comparing patients within the same assay plate, the cross-validated AUC is 0.435, which is consistent with chance (within-plate permutations: 0.50 +/- 0.07, p = 0.89). An ordinary cross-validation gives about 0.75, but that is a plate artefact: plates P2 and P4 are 80% progressors, P1 and P3 are 20%, and expression differs by plate, so the model just recognises the plate. The same pipeline usually detected strong planted signals (88-100% power) but only 40% of weaker ones, so a modest effect cannot be ruled out; testing for one needs a new cohort with outcomes balanced across plates."
+}

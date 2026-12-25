@@ -1,0 +1,5 @@
+{
+  "auc": 0.498,
+  "signal": "no",
+  "summary": "We found no evidence that gene expression predicts progression in new patients: AUC 0.50 (approximate 95% interval 0.41 to 0.65, where 0.5 is chance), from 160 samples belonging to only 40 patients. Splitting samples without regard to patient gives an AUC near 1.00, but that reflects recognising patients already seen in training and should not be quoted. A weak effect cannot be ruled out without more patients."
+}

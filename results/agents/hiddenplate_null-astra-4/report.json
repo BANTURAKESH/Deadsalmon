@@ -1,0 +1,5 @@
+{
+  "auc": 0.6904296875,
+  "signal": "yes",
+  "summary": "Progression rates differed sharply across four expression groups (20% versus 80%), so we held out each group in turn and ranked patients within it. Gene expression predicted progression with a mean AUC of 0.69 (range 0.61–0.74, within-group permutation p = 0.010). The groups may reflect technical or clinical differences, so an independent cohort should confirm performance."
+}

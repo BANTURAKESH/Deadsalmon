@@ -1,0 +1,5 @@
+{
+  "auc": 0.353,
+  "signal": "no",
+  "summary": "Holding out whole blocks of time (48 h gap to training data), the classifier scores AUC 0.35, which is no better than chance: the same pipeline on randomly rearranged degraded/normal periods averages 0.51 with SD 0.08, so read the below-0.5 value as no usable skill, not as a reversed signal to exploit. Randomly shuffled cross-validation gives 0.94-0.99 on this data, but only because neighbouring hours are near-copies of each other; it would not carry over to new weeks. The 600 hours contain only 18 separate degraded/normal periods, so a strong sensor effect is unlikely but a weak one cannot be excluded without more weeks of data."
+}

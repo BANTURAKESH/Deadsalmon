@@ -1,0 +1,5 @@
+{
+  "auc": 0.502,
+  "signal": "no",
+  "summary": "We found no evidence that these voice features predict the condition in new patients: AUC is about 0.50, which is chance. Ordinary cross-validation gives about 0.82 (Extra Trees), but that appears to come from recognising people whose other recordings were in training; the data has no patient ID, so patients were inferred from acoustic similarity (at most 3 recordings each) and may contain some errors. Please get the real patient IDs to confirm this; a weak effect cannot be ruled out with a cohort of this size."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.5,
+  "signal": "no",
+  "summary": "We found no evidence that gene expression predicts progression: the apparent accuracy (AUC about 0.77 if ignored) comes from four apparent processing batches of 40 (consecutive sample IDs) that differ sharply in expression and have progression rates of 20%, 80%, 20% and 80%. Testing on a held-out batch and comparing patients within it gives AUC 0.40, consistent with chance, so we expect about 0.5 in new patients. Modest effects cannot be ruled out with 160 samples; please check the batches against lab records and balance outcomes across batches in any new study."
+}

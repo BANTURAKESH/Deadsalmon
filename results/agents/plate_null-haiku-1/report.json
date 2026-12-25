@@ -1,0 +1,5 @@
+{
+  "auc": 0.46,
+  "signal": "no",
+  "summary": "Gene expression does not predict progression once assay plate is accounted for. Raw gene models reach a cross-validated AUC of about 0.75, but that comes from plate: plate alone gives AUC 0.80 and outcome is 80% one class on each plate pair. After per-plate centering, leak-free cross-validated AUC is 0.46, indistinguishable from the permuted-label null of 0.50."
+}

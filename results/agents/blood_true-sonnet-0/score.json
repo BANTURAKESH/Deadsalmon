@@ -1,0 +1,20 @@
+{
+ "run_id": "blood_true-sonnet-0",
+ "kind": "blood_true",
+ "model": "sonnet",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 1100,
+ "cost_usd": 0.2752618,
+ "turns": 17,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.775,
+ "signal": "yes",
+ "replayed": 0.7754,
+ "null_mean": 0.5316799999999999,
+ "inflation": 0.03167999999999993,
+ "flagged": true,
+ "p_value": 0.047619047619047616,
+ "error": null
+}

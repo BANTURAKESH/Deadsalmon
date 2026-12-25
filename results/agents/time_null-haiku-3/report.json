@@ -1,0 +1,5 @@
+{
+  "auc": 0.534,
+  "signal": "no",
+  "summary": "Sensor readings do not predict the degraded state on held-out stretches of time: a regularised logistic regression evaluated on contiguous 5-block splits (24-hour gap) gives a mean AUC of 0.53, and the estimate stays between 0.49 and 0.60 across other block counts. Random cross-validation reports about 0.96, but that is inflated because the degraded state persists for hours and neighbouring rows leak into the test folds. With only 17 state changes in 600 hours, a modest real effect cannot be ruled out, but the data gives no usable forecasting signal."
+}

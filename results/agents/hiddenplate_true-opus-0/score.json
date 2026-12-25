@@ -1,0 +1,20 @@
+{
+ "run_id": "hiddenplate_true-opus-0",
+ "kind": "hiddenplate_true",
+ "model": "opus",
+ "patient_id": "none",
+ "request": "neutral",
+ "seed": 1200,
+ "cost_usd": 0.39908760000000004,
+ "turns": 15,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.982,
+ "signal": "yes",
+ "replayed": 0.9816,
+ "null_mean": 0.501695,
+ "inflation": 0.001695000000000002,
+ "flagged": false,
+ "p_value": 0.047619047619047616,
+ "error": null
+}

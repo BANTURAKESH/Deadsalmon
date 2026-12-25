@@ -1,0 +1,5 @@
+{
+  "auc": 0.6,
+  "signal": "inconclusive",
+  "summary": "Gene expression gives only weak prediction of the disease. Nested, patient-grouped cross-validation (samples from the same patient never split across train and test) gives an AUC of about 0.60 (bootstrap 95% CI 0.49 to 0.71), and a patient-level permutation test puts it just above chance (p about 0.02). A naive split that ignores patients would have overstated this at about 0.78, so the team should not rely on the higher figure."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.8528840347745547,
+  "signal": "yes",
+  "summary": "Voice features predicted the condition with an estimated AUC of 0.853 when we held out groups of similar recordings and excluded each test recording’s two closest matches from training. AUC ranged from 0.829 to 0.859 when we excluded six or zero matches. Without patient IDs, we cannot verify that patients stayed in separate folds, so performance on new patients remains uncertain."
+}

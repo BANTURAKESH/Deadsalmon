@@ -1,0 +1,5 @@
+{
+  "auc": 0.5078,
+  "signal": "no",
+  "summary": "The 756 rows are not independent: they appear to be about 252 patients with 3 recordings each, which DATA.md does not mention and which we inferred from the features alone. Splitting by row gives an AUC near 0.89, but only because the model recognises patients it has already seen; with whole inferred patients held out the AUC is about 0.51, within the 0.43-0.58 range we get after shuffling labels between patients, so we find no evidence that the recording predicts the condition in new patients. Strong synthetic signals were detected by the same pipeline (AUC 0.69-0.81), but a weak effect cannot be excluded with this few patients, and the result should be confirmed using the clinic's real patient IDs."
+}

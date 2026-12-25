@@ -1,0 +1,5 @@
+{
+  "auc": 0.8363492063492065,
+  "signal": "yes",
+  "summary": "Protein profiles predicted genetic condition with an estimated AUC of 0.84 in repeated five-fold validation holding out entire inferred mice. In a separate single five-fold run, the observed AUC exceeded all 199 results with shuffled mouse labels. Mouse IDs were unavailable, so the estimate depends on the inferred grouping of 900 measurements into 60 mice with 15 measurements each."
+}

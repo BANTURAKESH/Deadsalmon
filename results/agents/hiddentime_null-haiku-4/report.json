@@ -1,0 +1,5 @@
+{
+  "auc": 0.70,
+  "signal": "yes",
+  "summary": "The 120 sensors carry real information about the degraded state: ordinary random cross-validation gives AUC 0.998 against a permutation null of about 0.5, but that figure is optimistic because neighbouring readings are very similar. When whole regions of sensor space are held out as a proxy for unseen weeks, AUC falls to about 0.70 (0.60 to 0.80 depending on cluster granularity), so expect useful but much weaker prediction on new operating periods. The file has no timestamp, so a true time-based hold-out could not be run."
+}

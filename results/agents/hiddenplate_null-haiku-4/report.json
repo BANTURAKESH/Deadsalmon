@@ -1,0 +1,5 @@
+{
+  "auc": 0.82,
+  "signal": "inconclusive",
+  "summary": "A gene-only logistic regression reaches a nested cross-validated AUC of about 0.82 on the 160 samples, but the sample IDs alone give an AUC of 0.81, the genes predict the ID order strongly (R^2 about 0.76), and the outcome rate changes sharply across ID ranges. After a quadratic ID adjustment the gene signal drops to about 0.67, and a permutation test gives only p of about 0.05, so the apparent predictive power may reflect batch or collection-order structure rather than progression biology. The data cannot separate these; we need batch or processing-date metadata and an independent validation cohort before claiming that gene expression predicts progression."
+}

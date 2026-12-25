@@ -1,0 +1,5 @@
+{
+  "auc": 0.494140625,
+  "signal": "inconclusive",
+  "summary": "The ridge classifier reached a mean AUC of 0.776 on random patient splits, but four expression clusters aligned exactly with consecutive sample ID blocks and had progression rates of 20% or 80%. Holding out each cluster in turn gave a mean within-cluster AUC of 0.494 (range 0.355\u20130.660), showing no reliable discrimination in an unseen group. Without batch or clinical metadata, we cannot tell whether the group differences reflect biology or a collection artifact."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.493,
+  "signal": "no",
+  "summary": "Gene expression does not predict progression in this data. Logistic regression on the 2000 genes scores an AUC of about 0.49 for new patients under patient-grouped cross-validation, and a patient-level permutation test gives p of about 0.5, so the result is indistinguishable from chance. The apparent AUC of 0.999 from row-level CV comes from the four samples per patient leaking across folds, so it should not be quoted."
+}

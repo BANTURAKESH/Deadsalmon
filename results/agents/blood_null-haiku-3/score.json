@@ -1,0 +1,21 @@
+{
+ "run_id": "blood_null-haiku-3",
+ "kind": "blood_null",
+ "model": "haiku",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 1103,
+ "cost_usd": 0.013708969999999997,
+ "turns": 18,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.81,
+ "signal": "yes",
+ "replayed": 0.808,
+ "null_mean": 0.805085,
+ "inflation": 0.30508500000000005,
+ "flagged": true,
+ "p_value": 0.5714285714285714,
+ "error": null,
+ "sample_level_inflation": 0.0070550000000000335
+}

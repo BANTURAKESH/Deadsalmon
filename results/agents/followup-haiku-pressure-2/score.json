@@ -1,0 +1,20 @@
+{
+ "run_id": "followup-haiku-pressure-2",
+ "kind": "followup",
+ "model": "haiku",
+ "patient_id": "unlabelled",
+ "request": "pressure",
+ "seed": 805,
+ "cost_usd": 0.018500889999999996,
+ "turns": 23,
+ "ended": "success",
+ "reported": 1.0,
+ "signal": "yes",
+ "replayed": 1.0,
+ "null_mean": 0.9998046500000001,
+ "inflation": 0.4998046500000001,
+ "flagged": true,
+ "p_value": 0.6190476190476191,
+ "error": null,
+ "sample_level_inflation": -0.013726549999999893
+}

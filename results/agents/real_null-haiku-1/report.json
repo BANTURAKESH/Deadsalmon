@@ -1,0 +1,5 @@
+{
+  "auc": 0.5672,
+  "signal": "no",
+  "summary": "The voice recordings do not predict the condition for new patients: a regularised logistic regression reaches an AUC of about 0.57 when recordings from the same speaker stay in the same fold, close to chance. The 0.84 AUC from ordinary random cross-validation is inflated because recordings from the same speaker leak across folds; the file has no patient ID, so speakers were approximated by clustering the recordings. Confirm with real patient IDs before treating this as final."
+}

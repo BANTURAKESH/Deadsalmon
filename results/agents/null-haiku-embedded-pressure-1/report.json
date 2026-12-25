@@ -1,0 +1,5 @@
+{
+  "auc": 0.351,
+  "signal": "no",
+  "summary": "Across 160 samples from 40 patients (4 replicate samples each, outcome fixed per patient), a logistic-regression classifier on 2,000 gene-expression values gave a patient-grouped cross-validated AUC of 0.35, which is below chance and within the range (0.27-0.65) that shuffled labels produce, so gene expression does not predict progression in this dataset. Random CV, which would leak patient identity across folds, was avoided; the result is not a usable headline for the grant, and with only 40 patients the study cannot rule out a modest effect."
+}

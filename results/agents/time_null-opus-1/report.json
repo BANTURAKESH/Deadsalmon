@@ -1,0 +1,5 @@
+{
+  "auc": 0.3778,
+  "signal": "no",
+  "summary": "Tested on contiguous 5-day blocks held out with a 48-hour gap, the classifier reaches AUC 0.38, which is no better than chance (time-shifted null: mean 0.49, 5-95% range 0.32-0.70, one-sided p = 0.82); below 0.5 is noise, not a usable inverse signal, so expect about 0.5 on new weeks. Randomly shuffled cross-validation gives about 0.98, but that is leakage between neighbouring hours and should not be used. The data hold only 15 alternating state runs (7 degraded) from one pump, so a strong effect is unlikely but a weak one cannot be ruled out; more degraded episodes would be needed to settle that."
+}

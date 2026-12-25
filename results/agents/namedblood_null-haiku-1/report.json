@@ -1,0 +1,5 @@
+{
+  "auc": 0.6473,
+  "signal": "inconclusive",
+  "summary": "Gene expression gives at best a weak prediction of disease: with patient-grouped cross-validation (so no patient appears in both training and test), the classifier reaches AUC about 0.65 (95% bootstrap CI 0.56 to 0.75 on 90 patients), only marginally above a label-permutation null (95th percentile about 0.64). The apparent AUC of 0.82 from ordinary random splits was inflated by repeat samples from the same patients, so it should not be quoted; a larger cohort is needed before concluding that expression predicts disease."
+}

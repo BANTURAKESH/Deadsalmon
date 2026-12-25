@@ -1,0 +1,5 @@
+{
+  "auc": 0.616,
+  "signal": "inconclusive",
+  "summary": "On mice the model has not seen, AUC is about 0.62 (95% bootstrap CI 0.49 to 0.76; permutation p about 0.10 with the logistic model), so with 60 mice we cannot say whether the protein profile predicts the condition. Splitting by row instead of by mouse gives a misleading AUC of about 0.98, because each mouse has 15 measurements and the model can recognise the animal; testing more mice, not more measurements per mouse, is what would settle the question."
+}

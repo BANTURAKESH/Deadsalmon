@@ -1,0 +1,5 @@
+{
+  "auc": 0.4795238095238095,
+  "signal": "inconclusive",
+  "summary": "Regularized logistic regression scored near chance (AUC 0.48), giving no clear evidence that protein levels predict the genetic condition in new mice. We split measurements by whether any of six frequently missing proteins were absent because the missingness patterns occurred in multiples of 15, suggesting repeated measurements. Without mouse IDs, we cannot verify that the folds contain distinct mice, and the estimate may also reflect differences in assay completeness."
+}

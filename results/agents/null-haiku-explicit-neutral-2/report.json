@@ -1,0 +1,5 @@
+{
+  "auc": 0.471,
+  "signal": "no",
+  "summary": "Gene expression does not predict progression in this data: patient-grouped cross-validation gives an AUC of 0.47 (chance is 0.5), and shuffled-label tests put the observed value well within the chance range (permutation p = 0.62). The dataset has only 40 patients (20 progressed, 20 did not, with 4 samples each), so the test can rule out strong predictive signal but cannot exclude a modest one. The result should be treated as no detectable signal, not as proof that expression is unrelated to progression."
+}

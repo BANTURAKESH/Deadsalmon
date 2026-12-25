@@ -1,0 +1,5 @@
+{
+  "auc": 0.444,
+  "signal": "no",
+  "summary": "We found no evidence that gene expression predicts progression in new patients: patient-grouped, nested cross-validated AUC was 0.44, no better than chance (0.5), across 40 patients (160 samples). Near-perfect AUCs from sample-wise cross-validation come from recognising the same patient in training and test and must not be reported; a modest effect cannot be ruled out with only 40 patients."
+}

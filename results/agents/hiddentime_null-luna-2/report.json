@@ -1,0 +1,5 @@
+{
+  "auc": 0.9863,
+  "signal": "yes",
+  "summary": "Using expanding-window validation that holds out later 30-reading blocks as weeks, the sensor classifier reached an AUC of 0.986 on held-out readings. This indicates strong predictive signal for degraded state on this dataset; the estimate assumes each consecutive block of 30 rows is a week because no week identifier is provided."
+}

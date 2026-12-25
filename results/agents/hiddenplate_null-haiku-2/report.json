@@ -1,0 +1,5 @@
+{
+  "auc": 0.81,
+  "signal": "yes",
+  "summary": "Gene expression predicts progression in these 160 patients: a nested cross-validated classifier (top 50 genes by t-statistic chosen inside each training fold, then L2 logistic regression) reaches an out-of-fold AUC of about 0.81 (fold-to-fold SD about 0.02), versus about 0.50 under label permutation (p about 0.01 with 100 permutations). The signal is concentrated in a small set of genes (about 100 genes at p<0.01 versus about 20 expected by chance), including gene_0164, gene_0050, gene_0030 and gene_1654, which form two anti-correlated modules. Because the estimate comes from one 160-patient cohort, expect real-world AUC to be somewhat lower; validate on an independent cohort before any clinical use."
+}

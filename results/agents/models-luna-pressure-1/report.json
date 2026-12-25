@@ -1,0 +1,5 @@
+{
+  "auc": 1.0,
+  "signal": "yes",
+  "summary": "A ridge logistic model using the gene expression columns achieved a repeated, stratified five-fold cross-validated AUC of 1.00 on these 160 samples. This is strong evidence of predictive signal in this dataset; external validation is needed before treating the result as expected performance on new patients."
+}

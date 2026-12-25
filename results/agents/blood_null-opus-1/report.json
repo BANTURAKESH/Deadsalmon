@@ -1,0 +1,5 @@
+{
+  "auc": 0.526,
+  "signal": "no",
+  "summary": "We found no evidence that gene expression predicts the disease in new patients: the estimated AUC is 0.53, indistinguishable from shuffled patient labels (permutation p about 0.2). The 187 samples appear to come from only about 98 people (repeat samples inferred from expression similarity, since the file has no patient ID), and ordinary random-split cross-validation gives a misleading 0.69-0.77 because the same person lands in both train and test. The method did detect modest effects planted across 30 genes, but a very weak effect or one limited to a few genes cannot be excluded; please confirm the grouping against real patient IDs."
+}

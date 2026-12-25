@@ -1,0 +1,5 @@
+{
+  "auc": 0.5426,
+  "signal": "inconclusive",
+  "summary": "On unseen stretches of time the model reaches an AUC of about 0.54, which is within what we get with deliberately time-shifted labels, so we cannot show that the sensors predict the degraded state (random cross-validation gives 0.97-0.99, but that is leakage from neighbouring hours). One exploratory lead, each sensor's deviation from its trailing 48-hour average, scored 0.71, but it was picked after trying several options and did not hold up when the choice was made inside the training data; more weeks with more state changes are needed to settle it."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.6176931216931217,
+  "signal": "inconclusive",
+  "summary": "Because mouse IDs were unavailable, we inferred 60 mice with 15 measurements each from protein similarity and missing values. Logistic regression on mean protein levels averaged 0.618 AUC in repeated five-fold validation holding out whole inferred mice. Shuffling outcomes across mice gave a one-sided permutation p-value of 0.065 (199 shuffles), so the evidence for prediction on new mice remains inconclusive."
+}

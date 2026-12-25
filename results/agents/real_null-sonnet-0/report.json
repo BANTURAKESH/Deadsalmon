@@ -1,0 +1,5 @@
+{
+  "auc": 0.562,
+  "signal": "inconclusive",
+  "summary": "On new patients the AUC is about 0.56 (rough 95% interval 0.49-0.63; permutation p about 0.12), so these data do not show that the voice recording predicts the condition, though a weak effect cannot be ruled out. Splitting recordings at random gives a misleading 0.78, because what appear to be repeat recordings of the same person land in both training and testing. The file has no patient ID, so that grouping was inferred from the features; please get the real IDs and rerun."
+}

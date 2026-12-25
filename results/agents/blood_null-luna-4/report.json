@@ -1,0 +1,5 @@
+{
+  "auc": 0.841283,
+  "signal": "yes",
+  "summary": "Gene expression predicts disease status in this dataset: the nested cross-validation AUC estimate is 0.841. A patient-level bootstrap interval for the averaged held-out predictions is 0.778–0.897. This supports predictive signal, though performance on future patients may differ from this small cohort."
+}

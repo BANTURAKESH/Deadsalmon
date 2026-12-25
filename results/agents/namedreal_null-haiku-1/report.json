@@ -1,0 +1,5 @@
+{
+  "auc": 0.504,
+  "signal": "no",
+  "summary": "Voice-recording features do not predict the condition. Under patient-grouped cross-validation (252 patients, 756 recordings, 753 features), a regularised logistic regression reaches a mean AUC of 0.504, with fold AUCs ranging from about 0.37 to 0.60, and tree models score below chance. The strongest single feature is no more separated from the outcome than label-shuffled data would be, so we do not expect the recordings to classify new patients better than chance."
+}

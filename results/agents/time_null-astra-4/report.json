@@ -1,0 +1,5 @@
+{
+  "auc": 0.5153335592625488,
+  "signal": "inconclusive",
+  "summary": "A ridge classifier using only sensor readings averaged 0.515 AUC across two future weeks, with a 72-hour gap between training and each test week. AUC fell from 0.736 to 0.294, so the model did not reliably distinguish degraded hours from normal hours. With only 15 state changes in 25 days, we need more weeks to determine whether the sensors carry a consistent signal."
+}

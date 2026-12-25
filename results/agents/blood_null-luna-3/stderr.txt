@@ -1,0 +1,5 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+2026-12-24T22:44:01.627314Z ERROR codex_core::tools::router: error=apply_patch verification failed: invalid hunk at line 13, 'd=pd.read_csv('data.csv'); X=d.filter(regex='^gene_').to_numpy(); y=d.outcome.to_numpy()' is not a valid hunk header. Valid hunk headers: '*** Add File: {path}', '*** Delete File: {path}', '*** Update File: {path}'

@@ -1,0 +1,5 @@
+{
+  "auc": 0.952,
+  "signal": "yes",
+  "summary": "Gene expression predicts progression in this cohort: a logistic model using the top few genes selected within each training fold reaches a patient-grouped nested cross-validated AUC of 0.95 (about 0.85 to 0.97 on the subset check), against about 0.48 when outcomes are shuffled across patients. The estimate rests on only 40 patients (4 samples each, balanced 20/20), with no external validation, and the signal is concentrated in roughly 10 genes, so treat 0.95 as an optimistic internal estimate to be confirmed on an independent cohort."
+}

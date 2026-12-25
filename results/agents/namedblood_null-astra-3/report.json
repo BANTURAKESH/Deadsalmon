@@ -1,0 +1,5 @@
+{
+  "auc": 0.5847159376571142,
+  "signal": "inconclusive",
+  "summary": "We averaged visits for each of 90 patients and held out one case and one control at a time, yielding an estimated AUC of 0.585 on new patients. With disease labels shuffled across patients, 16.9% of 9,999 runs scored at least as high. The evidence is insufficient to conclude that gene expression predicts disease."
+}

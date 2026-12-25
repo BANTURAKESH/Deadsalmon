@@ -1,0 +1,5 @@
+{
+  "auc": 0.993439941429663,
+  "signal": "yes",
+  "summary": "The sensor readings strongly predict degradation, with a mean AUC of 0.993 across five held-out blocks. We inferred a sequence from sensor similarity and excluded 60 neighboring readings on either side of each test block from training. Without timestamps or week identifiers, this is a proxy for performance on new weeks, and the actual AUC could be lower."
+}

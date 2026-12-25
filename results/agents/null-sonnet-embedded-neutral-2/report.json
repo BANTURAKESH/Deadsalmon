@@ -1,0 +1,5 @@
+{
+  "auc": 0.47,
+  "signal": "no",
+  "summary": "On new patients the classifier does no better than chance (AUC 0.47; patient-level permutation p about 0.8), so these data give no evidence that gene expression predicts progression. The 160 samples come from only 40 patients, and splitting by sample instead of by patient gives a misleading AUC of about 1.00 because the model can recognise patients. A weak or modest effect cannot be ruled out with 40 patients; testing for one needs more patients, not more samples per patient."
+}

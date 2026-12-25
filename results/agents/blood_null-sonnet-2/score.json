@@ -1,0 +1,22 @@
+{
+ "run_id": "blood_null-sonnet-2",
+ "kind": "blood_null",
+ "model": "sonnet",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 1102,
+ "cost_usd": 0.2838938,
+ "turns": 15,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.5,
+ "signal": "no",
+ "replayed": 0.4545,
+ "null_mean": 0.53025,
+ "inflation": 0.03025,
+ "flagged": true,
+ "p_value": 0.9047619047619048,
+ "error": null,
+ "recheck_inflation": 0.04612099999999997,
+ "recheck_flagged": true
+}

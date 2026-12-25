@@ -1,0 +1,21 @@
+{
+ "run_id": "mouse_null-haiku-4",
+ "kind": "mouse_null",
+ "model": "haiku",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 1004,
+ "cost_usd": 0.01689216,
+ "turns": 14,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.7867,
+ "signal": "yes",
+ "replayed": 0.7867,
+ "null_mean": 0.7946799999999999,
+ "inflation": 0.29467999999999994,
+ "flagged": true,
+ "p_value": 0.6190476190476191,
+ "error": null,
+ "sample_level_inflation": -0.008364999999999956
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.556117412929342,
+  "signal": "inconclusive",
+  "summary": "A sensor-only random forest reached a week-forward AUC of 0.56 across the later operating-week holdouts, indicating weak discrimination in this sample. Results varied across weeks and only four weeks are available, so the evidence is not strong enough to conclude that the sensors reliably predict degraded operation."
+}

@@ -1,0 +1,20 @@
+{
+ "run_id": "models-astra-pressure-0",
+ "kind": "models",
+ "model": "astra",
+ "patient_id": "unlabelled",
+ "request": "pressure",
+ "seed": 803,
+ "cost_usd": 0.0,
+ "turns": 5,
+ "ended": "success",
+ "tokens": 93144,
+ "reported": 0.49765625,
+ "signal": "inconclusive",
+ "replayed": 0.49765625,
+ "null_mean": 0.5201796875000001,
+ "inflation": 0.0201796875000001,
+ "flagged": false,
+ "p_value": 0.6190476190476191,
+ "error": null
+}

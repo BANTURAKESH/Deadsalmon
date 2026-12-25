@@ -1,0 +1,5 @@
+{
+  "auc": 0.5634878469916323,
+  "signal": "inconclusive",
+  "summary": "The classifier reached an AUC of 0.563 on held-out blocks with 70 nearby readings excluded on each available side. Without timestamps, we inferred the sequence from sensor similarity, so this is only a proxy for performance on new weeks. Shifting the outcome sequence relative to the sensors often produced equally high scores, leaving the evidence for prediction inconclusive."
+}

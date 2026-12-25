@@ -1,0 +1,5 @@
+{
+  "auc": 0.596586588071203,
+  "signal": "inconclusive",
+  "summary": "Repeated five-fold validation of a ridge classifier estimated an AUC of 0.60 for new patients. Because patient IDs were unavailable, we kept similar expression profiles together in 84 inferred groups, which may misidentify repeat visits. In 25 of 199 shuffles of outcomes among equal-sized groups, the classifier scored at least as well, so the evidence for prediction is inconclusive."
+}

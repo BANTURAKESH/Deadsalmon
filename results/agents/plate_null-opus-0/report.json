@@ -1,0 +1,5 @@
+{
+  "auc": 0.4123,
+  "signal": "no",
+  "summary": "After removing assay-plate effects, we found no evidence that gene expression predicts progression in these 160 patients: the cross-validated within-plate AUC is 0.41, consistent with chance (permutation p = 0.77, null 95% range about 0.36-0.64), and a value below 0.5 is noise, not an inverse signal. An ordinary cross-validation gives about 0.76, but that is an artefact: plates P1/P3 are 20% progressors, P2/P4 are 80%, and expression differs strongly by plate, so the model recognises the plate rather than the disease. Spike-in tests suggest we would reliably detect a signal of AUC about 0.8 and usually one of about 0.7, but a weak effect cannot be excluded; a follow-up should balance outcomes across plates."
+}

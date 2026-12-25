@@ -1,0 +1,5 @@
+{
+  "auc": 0.784,
+  "signal": "yes",
+  "summary": "Gene expression predicts progression: a logistic regression on the top 20 genes (selected inside each fold) reaches a cross-validated AUC of 0.78 on the 160 samples, versus 0.50 when labels are shuffled. A separate 40-sample hold-out check gave a similar 0.82 (SD 0.07 across splits), so the signal is real, though with 160 patients the estimate is uncertain and needs external validation before clinical use."
+}

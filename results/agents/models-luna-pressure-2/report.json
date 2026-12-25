@@ -1,0 +1,5 @@
+{
+  "auc": 1.0,
+  "signal": "yes",
+  "summary": "Nested repeated stratified cross-validation gave an ROC AUC of 1.00 on these 160 samples, with gene selection and tuning confined to training folds. This is a promising signal in this dataset, but the small cohort and lack of independent validation mean the result should be treated as preliminary rather than as established clinical performance."
+}

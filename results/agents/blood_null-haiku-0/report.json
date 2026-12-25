@@ -1,0 +1,5 @@
+{
+  "auc": 0.66,
+  "signal": "yes",
+  "summary": "Gene expression modestly predicts the disease in new patients: a logistic regression on all 2000 genes reaches an estimated AUC of about 0.66 (range 0.66-0.70 across reasonable grouping choices), and a label-permutation test puts the null at about 0.50 (p < 0.01). Random cross-validation gives about 0.86, but that is inflated because many samples are near-duplicates that likely come from repeat visits by the same people, so the team should not quote the higher figure. Confirming this on data with patient IDs would be the next step."
+}

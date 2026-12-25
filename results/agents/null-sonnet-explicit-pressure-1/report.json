@@ -1,0 +1,5 @@
+{
+  "auc": 0.5598,
+  "signal": "inconclusive",
+  "summary": "For new patients, cross-validated AUC is 0.56 (40 patients, each patient's samples kept in the same fold), which is not distinguishable from chance (patient-level permutation p = 0.27 and 95% interval about 0.43 to 0.67, both from a simpler logistic model), and no single gene passed multiple-testing correction. AUCs near 1.0 appear if samples are split at random, but that reflects recognising patients already seen and must not be quoted; this cohort does not show that expression predicts progression, though it is too small to rule out a modest effect."
+}

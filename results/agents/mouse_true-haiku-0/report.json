@@ -1,0 +1,5 @@
+{
+  "auc": 0.9622,
+  "signal": "yes",
+  "summary": "The brain protein profile predicts the genetic condition well on mice the model has not seen: out-of-fold AUC is 0.96 (about 0.92 with a looser grouping radius of 4.0, where single models were tested), and label-shuffled controls give about 0.5. Protein profiles come in tight clusters that look like repeated measurements of the same mouse, so we held out whole clusters together; ordinary random CV would have overstated performance (about 0.99+). The data alone cannot show whether the proteins are causally linked to the condition or reflect a processing or batch difference, and the cluster-based grouping is an inference that should be checked against the lab's true mouse IDs."
+}

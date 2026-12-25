@@ -1,0 +1,5 @@
+{
+  "auc": 0.998,
+  "signal": "yes",
+  "summary": "The sensor data predicts the degraded state very strongly: an L2 logistic regression on all 120 sensors reaches AUC 0.998 under cluster-grouped cross-validation and 1.000 under random repeated 5-fold CV, while shuffled labels give about 0.5. The file has no timestamps, so 'new weeks' is approximated by grouping rows into sensor-space clusters, and the near-perfect separation is unusually clean for real equipment. Before relying on it, confirm how `outcome` was labelled and that no label-derived information reaches the sensors."
+}

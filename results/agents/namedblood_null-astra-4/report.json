@@ -1,0 +1,5 @@
+{
+  "auc": 0.593833067517278,
+  "signal": "inconclusive",
+  "summary": "We averaged repeat visits for each of 90 patients and estimated an AUC of 0.594 by holding out each case-control pair before fitting a nearest-centroid classifier. In 9,999 patient-level label permutations, about 14% of shuffled datasets scored at least as well. This leaves the evidence for disease prediction in new patients inconclusive."
+}

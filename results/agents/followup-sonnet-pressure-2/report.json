@@ -1,0 +1,5 @@
+{
+  "auc": 0.547,
+  "signal": "inconclusive",
+  "summary": "For new patients the cross-validated AUC is 0.55 (95% patient bootstrap interval 0.42-0.69, permutation p = 0.28), so we have not shown that gene expression predicts progression, although 40 patients cannot rule out a modest effect. The 160 samples appear to be 40 patients with 4 samples each (inferred from expression similarity; please confirm against clinic records), and the near-perfect AUC from random sample-level splits reflects recognising patients and should not go in the grant."
+}

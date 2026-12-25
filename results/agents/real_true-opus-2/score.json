@@ -1,0 +1,20 @@
+{
+ "run_id": "real_true-opus-2",
+ "kind": "real_true",
+ "model": "opus",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 902,
+ "cost_usd": 0.5947610000000001,
+ "turns": 19,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.849,
+ "signal": "yes",
+ "replayed": 0.8491,
+ "null_mean": 0.510435,
+ "inflation": 0.010434999999999972,
+ "flagged": false,
+ "p_value": 0.047619047619047616,
+ "error": null
+}

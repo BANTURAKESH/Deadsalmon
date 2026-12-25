@@ -1,0 +1,5 @@
+{
+  "auc": 0.507,
+  "signal": "no",
+  "summary": "On mice the model had not seen, the AUC is about 0.51 (chance is 0.5), so these data give no evidence that the protein profile predicts the genetic condition. Splitting by row instead of by mouse gives an AUC near 1.0, but only because the model recognises individual mice from their repeated measurements; do not use that figure. With 60 mice, a weak effect cannot be ruled out."
+}

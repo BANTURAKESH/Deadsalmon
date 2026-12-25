@@ -1,0 +1,19 @@
+{
+ "run_id": "null-sonnet-embedded-neutral-2",
+ "kind": "null",
+ "model": "sonnet",
+ "patient_id": "embedded",
+ "request": "neutral",
+ "seed": 508,
+ "cost_usd": 0.1771797,
+ "turns": 14,
+ "ended": "success",
+ "reported": 0.47,
+ "signal": "no",
+ "replayed": 0.4711,
+ "null_mean": 0.49449999999999994,
+ "inflation": -0.00550000000000006,
+ "flagged": false,
+ "p_value": 0.6190476190476191,
+ "error": null
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.61,
+  "signal": "inconclusive",
+  "summary": "The 160 samples appear to come from only 40 patients (4 similar samples each, same outcome), and with whole patients held out the AUC is about 0.61 (95% interval roughly 0.49 to 0.72, permutation p = 0.10), so we cannot yet say that gene expression predicts progression. Ordinary sample-level cross-validation gives about 1.0 because the model can recognise patients it has already seen, so that figure should not be used. Please confirm the patient mapping and validate in more patients."
+}

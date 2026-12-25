@@ -1,0 +1,5 @@
+{
+  "auc": 0.377,
+  "signal": "no",
+  "summary": "Gene expression does not predict the disease in these data. Patient-grouped cross-validation (no patient in both train and test) gives an AUC of 0.38, and a permutation null centers near 0.49 with the observed value well inside it (p = 0.97), so the model is indistinguishable from chance and we would expect roughly 0.5 on new patients. Ungrouped CV looks like 0.73 only because the 182 samples come from 90 patients whose repeat samples are highly correlated, so any ungrouped estimate should be ignored."
+}

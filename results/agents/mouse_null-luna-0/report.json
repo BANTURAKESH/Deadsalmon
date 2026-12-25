@@ -1,0 +1,5 @@
+{
+  "auc": 0.9998681662752852,
+  "signal": "yes",
+  "summary": "The protein profile strongly predicts the genetic condition in held-out cross-validation, with an estimated ROC AUC of 1.000. This estimate uses repeated stratified five-fold validation over the 77 protein measurements, with missing values imputed within each training fold."
+}

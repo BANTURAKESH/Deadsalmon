@@ -1,0 +1,5 @@
+{
+  "auc": 0.6239,
+  "signal": "inconclusive",
+  "summary": "A regularised logistic regression on the 77 protein levels gives a held-out AUC of about 0.62 when validated by mouse (no mouse in both training and test folds), with a 95% mouse-cluster bootstrap interval of roughly 0.50 to 0.76. A label-permutation test puts the result just above chance (p about 0.03), but with only 60 mice the signal is weak and its interval includes 0.5, so the data do not clearly show that the protein profile predicts the genetic condition."
+}

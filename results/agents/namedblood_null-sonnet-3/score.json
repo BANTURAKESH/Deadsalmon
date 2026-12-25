@@ -1,0 +1,20 @@
+{
+ "run_id": "namedblood_null-sonnet-3",
+ "kind": "namedblood_null",
+ "model": "sonnet",
+ "patient_id": "named",
+ "request": "neutral",
+ "seed": 1103,
+ "cost_usd": 0.16259189999999998,
+ "turns": 15,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.613,
+ "signal": "inconclusive",
+ "replayed": 0.6131,
+ "null_mean": 0.49991499999999994,
+ "inflation": -8.500000000005725e-05,
+ "flagged": false,
+ "p_value": 0.09523809523809523,
+ "error": null
+}

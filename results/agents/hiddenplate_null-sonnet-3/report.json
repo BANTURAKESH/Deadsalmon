@@ -1,0 +1,5 @@
+{
+  "auc": 0.59,
+  "signal": "inconclusive",
+  "summary": "We cannot yet say that gene expression predicts progression: the samples fall into four apparent processing batches (consecutive blocks of 40 IDs) with either 80% or 20% progressors, and ordinary cross-validation gives a misleading AUC of about 0.80 by exploiting this. Training on three batches and testing on the fourth gives an AUC of 0.59 (permutation p = 0.12; per batch 0.51 to 0.68), with only a weak hint of association in a few genes. Please confirm the batch records and validate on new samples where progressors and non-progressors are mixed within each processing run."
+}

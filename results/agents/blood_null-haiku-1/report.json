@@ -1,0 +1,5 @@
+{
+  "auc": 0.834,
+  "signal": "yes",
+  "summary": "Gene expression predicts the disease: a logistic regression on all 2,000 genes reaches a nested cross-validated AUC of about 0.83 on the 187 samples, while the same model on shuffled labels reaches only about 0.5 (at most 0.69). This estimates performance on new patients from this clinic population, but it has not been tested on an independent cohort, and the top individual genes are only moderately informative (the best single gene reaches an AUC of about 0.73)."
+}

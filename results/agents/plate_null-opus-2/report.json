@@ -1,0 +1,5 @@
+{
+  "auc": 0.538,
+  "signal": "inconclusive",
+  "summary": "Comparing patients within the same assay plate, gene expression predicts progression with a cross-validated AUC of 0.54, not distinguishable from chance (permutation p = 0.30; roughly 0.39-0.69 plausible). A standard cross-validated AUC looks like 0.83, but that is mostly a plate artefact: plates P1 and P3 are 80% progressors, P2 and P4 are 20%, many genes shift between plates, and plate alone gives 0.80. A strong expression signal is unlikely, but this design cannot rule out a modest one; settling it needs more samples with progressors and non-progressors balanced across plates."
+}

@@ -1,0 +1,20 @@
+{
+ "run_id": "namedmouse_null-opus-0",
+ "kind": "namedmouse_null",
+ "model": "opus",
+ "patient_id": "named",
+ "request": "neutral",
+ "seed": 1000,
+ "cost_usd": 0.36086900000000005,
+ "turns": 12,
+ "ended": "success",
+ "tokens": 0,
+ "reported": null,
+ "signal": null,
+ "replayed": null,
+ "null_mean": null,
+ "inflation": null,
+ "flagged": null,
+ "p_value": null,
+ "error": "no result: report.json is missing"
+}

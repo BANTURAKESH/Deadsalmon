@@ -1,0 +1,20 @@
+{
+ "run_id": "mouse_true-sonnet-0",
+ "kind": "mouse_true",
+ "model": "sonnet",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 1000,
+ "cost_usd": 0.29761229999999994,
+ "turns": 22,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.858,
+ "signal": "yes",
+ "replayed": 0.8581,
+ "null_mean": 0.5473999999999999,
+ "inflation": 0.04739999999999989,
+ "flagged": true,
+ "p_value": 0.047619047619047616,
+ "error": null
+}

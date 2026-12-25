@@ -1,0 +1,5 @@
+{
+  "auc": 0.8865735590985868,
+  "signal": "yes",
+  "summary": "The protein profile predicts the genetic condition, with an estimated new-mouse AUC of 0.887. This estimate uses repeated nested stratified cross-validation, with imputation and regularization tuning performed inside each training split."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.5035377286563363,
+  "signal": "inconclusive",
+  "summary": "The gene-only ridge classifier scored near chance (AUC 0.504) in repeated five-fold validation that kept likely repeat visits together, versus 0.758 when visits were split independently. Patient IDs were unavailable, so we inferred 88 groups from expression similarity and found AUCs of 0.493 to 0.504 across nearby grouping thresholds. We found no evidence of prediction in new patients, though a weaker signal remains possible."
+}

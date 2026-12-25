@@ -1,0 +1,5 @@
+{
+  "auc": 0.943,
+  "signal": "yes",
+  "summary": "Gene expression predicts progression in this cohort: with whole patients held out and gene selection and tuning done only on training patients, the AUC is about 0.94 (0.90-0.98 across repeated splits), and a simpler 10-gene model beat all 500 patient-level label shuffles (p = 0.002). The evidence rests on only 40 patients from one dataset, so confirm it in an independent cohort and check that processing batch and sample timing relative to progression do not differ by outcome before relying on it."
+}

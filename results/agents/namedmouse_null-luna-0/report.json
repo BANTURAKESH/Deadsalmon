@@ -1,0 +1,5 @@
+{
+  "auc": 0.5850945494994437,
+  "signal": "inconclusive",
+  "summary": "Using mouse-level cross-validation, the protein profile achieved an estimated AUC of 0.585 on held-out mice. This is only modestly above chance and the dataset contains 60 independent mice, so the current evidence is not strong enough to conclude that the protein profile predicts the genetic condition."
+}

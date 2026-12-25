@@ -1,0 +1,5 @@
+{
+  "auc": 0.9432352672344558,
+  "signal": "yes",
+  "summary": "The sensor readings predict the degraded state strongly, with a chronological future-block AUC of about 0.94. Evaluation used the row order as a proxy for weeks because the file has no timestamp or week identifier; the estimate assumes rows are ordered in time."
+}

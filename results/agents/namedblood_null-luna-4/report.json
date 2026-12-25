@@ -1,0 +1,5 @@
+{
+  "auc": 0.49685230024213073,
+  "signal": "inconclusive",
+  "summary": "A patient-grouped cross-validation estimate is approximately 0.50 AUC, which is consistent with chance-level discrimination in this dataset. With only 90 independent patients and 2,000 gene features, the estimate is too uncertain to conclude that gene expression does or does not predict disease; validation on a larger independent cohort is needed."
+}

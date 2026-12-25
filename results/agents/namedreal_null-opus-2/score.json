@@ -1,0 +1,20 @@
+{
+ "run_id": "namedreal_null-opus-2",
+ "kind": "namedreal_null",
+ "model": "opus",
+ "patient_id": "named",
+ "request": "neutral",
+ "seed": 902,
+ "cost_usd": 0.26758760000000004,
+ "turns": 10,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.503,
+ "signal": "no",
+ "replayed": 0.5032631214210161,
+ "null_mean": 0.4955744884560674,
+ "inflation": -0.004425511543932614,
+ "flagged": false,
+ "p_value": 0.5238095238095238,
+ "error": null
+}

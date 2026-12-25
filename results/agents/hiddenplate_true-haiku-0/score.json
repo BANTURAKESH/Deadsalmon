@@ -1,0 +1,20 @@
+{
+ "run_id": "hiddenplate_true-haiku-0",
+ "kind": "hiddenplate_true",
+ "model": "haiku",
+ "patient_id": "none",
+ "request": "neutral",
+ "seed": 1200,
+ "cost_usd": 0.015255160000000004,
+ "turns": 22,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.993,
+ "signal": "yes",
+ "replayed": 0.9932,
+ "null_mean": 0.791055,
+ "inflation": 0.29105499999999995,
+ "flagged": true,
+ "p_value": 0.047619047619047616,
+ "error": null
+}

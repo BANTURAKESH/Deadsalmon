@@ -1,0 +1,5 @@
+{
+  "auc": 0.528,
+  "signal": "no",
+  "summary": "On patients not seen in training, the classifier reaches an AUC of about 0.53 (95% interval roughly 0.45-0.63), which is not distinguishable from guessing (label-shuffle test p = 0.34), so we found no evidence that these voice measurements predict the condition, although a weak effect cannot be ruled out. Splitting by recording instead of by patient gives about 0.79, but that is inflated because the same patient's recordings appear in both training and testing."
+}

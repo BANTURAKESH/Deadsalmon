@@ -1,0 +1,5 @@
+{
+  "auc": 0.775,
+  "signal": "yes",
+  "summary": "Gene expression does predict the disease: expected AUC on new patients is about 0.78 (95% CI roughly 0.69-0.85), and a patient-level permutation test on a simpler ridge model gives p = 0.001. The 185 samples appear to come from only about 98 people (inferred from expression similarity, as there is no patient ID), so random cross-validation is inflated (up to 0.91) by recognising individuals; please confirm the sample-to-patient mapping and validate on an independent cohort."
+}

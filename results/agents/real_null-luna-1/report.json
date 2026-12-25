@@ -1,0 +1,5 @@
+{
+  "auc": 0.5760086951551786,
+  "signal": "inconclusive",
+  "summary": "Repeated stratified cross validation estimates an AUC of about 0.58, only modestly above chance. The voice features may contain a weak predictive signal, but this dataset does not establish that the recording reliably predicts the condition in new patients."
+}

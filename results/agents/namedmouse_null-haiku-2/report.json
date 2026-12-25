@@ -1,0 +1,5 @@
+{
+  "auc": 0.69,
+  "signal": "yes",
+  "summary": "The protein profile predicts the genetic condition, but only weakly: a regularised logistic regression scored per mouse reaches a cross-validated AUC of about 0.69 (mean over 10 mouse-grouped CV repeats, so no mouse is in both training and test folds). A permutation test with shuffled mouse labels gives p ≈ 0.02, but with only 60 mice the uncertainty is large (a single-split bootstrap interval runs from about 0.48 to 0.77), so the estimate should be confirmed on an independent cohort before any use."
+}

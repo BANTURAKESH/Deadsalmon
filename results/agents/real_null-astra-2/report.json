@@ -1,0 +1,5 @@
+{
+  "auc": 0.4613837364762453,
+  "signal": "no",
+  "summary": "We found no evidence that voice predicts the condition in new patients. AUC fell from about 0.82 with random recording splits to 0.46 when we kept likely repeat recordings together, suggesting the classifier recognized speakers. Patient IDs were unavailable, so we inferred groups from acoustic similarity assuming three recordings per patient, making the new-patient estimate approximate."
+}

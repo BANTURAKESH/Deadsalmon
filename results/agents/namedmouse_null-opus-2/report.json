@@ -1,0 +1,5 @@
+{
+  "auc": 0.6492,
+  "signal": "inconclusive",
+  "summary": "With whole mice held out, a regularised logistic regression reaches an AUC of about 0.65 on unseen mice (95% mouse-bootstrap interval 0.54-0.76), but a permutation test shuffling labels between mice gives p = 0.07, so the evidence is suggestive of a weak signal, not conclusive. The 900 rows are 15 repeated measurements on each of only 60 mice (27 with the condition); splitting by row instead gives 0.90-1.00, which reflects recognising individual mice and should not be quoted. More mice, not more measurements per mouse, are needed to settle the question."
+}

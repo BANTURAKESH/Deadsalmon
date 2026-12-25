@@ -1,0 +1,5 @@
+{
+  "auc": 0.5885332252836305,
+  "signal": "inconclusive",
+  "summary": "Because mouse IDs were unavailable, we inferred 60 mice with 15 measurements each from missingness and protein similarity, so the estimate depends on correct grouping. A ridge classifier trained on each mouse’s mean log protein levels reached an estimated AUC of 0.589 in repeated five-fold validation holding out whole inferred mice. Shuffled mouse labels performed at least as well in about 20% of trials, leaving the evidence for prediction inconclusive."
+}

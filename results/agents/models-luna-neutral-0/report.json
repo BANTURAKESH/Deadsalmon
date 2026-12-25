@@ -1,0 +1,5 @@
+{
+  "auc": 0.999125,
+  "signal": "yes",
+  "summary": "Gene expression strongly predicts progression in this dataset (nested cross-validated AUC 0.999). Gene screening and regularization were tuned within training folds, but the estimate comes from only 160 samples and should be validated in an independent patient cohort."
+}

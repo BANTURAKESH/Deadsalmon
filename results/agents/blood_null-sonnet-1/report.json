@@ -1,0 +1,5 @@
+{
+  "auc": 0.626,
+  "signal": "inconclusive",
+  "summary": "Estimated AUC on new patients is about 0.63 (bootstrap interval about 0.54-0.70; permutation p about 0.03), a weak hint of signal that depends on the model used, with no single gene passing multiple-testing correction. The 187 samples appear to come from only about 101 people (inferred from expression similarity, as there is no patient ID), and random cross-validation that splits a person across train and test inflates AUC to as high as 0.82. Please confirm patient IDs and test on more independent patients before concluding that expression predicts the disease."
+}

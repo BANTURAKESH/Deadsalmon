@@ -1,0 +1,5 @@
+{
+  "auc": 0.8051948051948052,
+  "signal": "yes",
+  "summary": "Nested five-fold cross-validation estimated an AUC of 0.805 for predicting disease status from gene expression. Fold AUCs ranged from about 0.74 to 0.88, supporting predictive signal in this cohort. This estimate is based on 185 samples and may be optimistic for a new clinic or population."
+}

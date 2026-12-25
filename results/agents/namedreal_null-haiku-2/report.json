@@ -1,0 +1,5 @@
+{
+  "auc": 0.53,
+  "signal": "no",
+  "summary": "Across 252 patients (3 recordings each), a regularized logistic regression on the 753 acoustic features reaches a patient-grouped cross-validated AUC of about 0.53 (0.50 to 0.55 across repeats), which is close to chance. A label-permutation null gives 0.49 ± 0.03, and LightGBM scores about 0.49, so the voice recording does not reliably predict the condition. A row-level CV gives 0.68 only because the same patient lands in both train and test, so that figure should not be used."
+}

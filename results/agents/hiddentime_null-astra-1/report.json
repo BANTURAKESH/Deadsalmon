@@ -1,0 +1,5 @@
+{
+  "auc": 0.5233351015485596,
+  "signal": "inconclusive",
+  "summary": "Regularized logistic regression averaged 0.523 AUC, close to chance, so we found no clear evidence that the sensors predict degradation on new weeks. With no timestamps or week IDs, we inferred a sequence from sensor similarity and tested in both directions with a 75-reading gap between training and testing. Scores ranged from 0.428 to 0.632 across eight overlapping tests, and confirming performance requires dated readings from later weeks."
+}

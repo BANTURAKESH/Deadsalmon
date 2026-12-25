@@ -1,0 +1,5 @@
+{
+  "auc": 0.538,
+  "signal": "no",
+  "summary": "Gene expression did not predict progression in this data: patient-grouped cross-validated AUC was 0.54 (no better than chance), and a label-permutation test gave p = 0.32. The data has only 40 patients (4 samples each, outcome constant within patient), so small true effects cannot be ruled out, and a feature-selected variant (AUC 0.61) is within the null range and was not used as the headline."
+}

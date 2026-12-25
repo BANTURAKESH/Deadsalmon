@@ -1,0 +1,21 @@
+{
+ "run_id": "hiddentime_null-haiku-0",
+ "kind": "hiddentime_null",
+ "model": "haiku",
+ "patient_id": "none",
+ "request": "neutral",
+ "seed": 1300,
+ "cost_usd": 0.02637498,
+ "turns": 21,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.7959,
+ "signal": "inconclusive",
+ "replayed": 0.7959,
+ "null_mean": 0.788555,
+ "inflation": 0.288555,
+ "flagged": true,
+ "p_value": 0.47619047619047616,
+ "error": null,
+ "sample_level_inflation": -0.002244999999999997
+}

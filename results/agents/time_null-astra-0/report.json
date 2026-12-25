@@ -1,0 +1,5 @@
+{
+  "auc": 0.28997795418534394,
+  "signal": "inconclusive",
+  "summary": "A sensor-only logistic regression averaged 0.29 ROC AUC across the final two weeks (0.27 and 0.31), training on earlier readings with a three-day gap before each test week. The model ranked degraded hours below normal hours more often than above them, so we would not use it for alerts. With only 17 state changes and two test weeks, we cannot tell whether the sensors carry a reliable signal for future weeks."
+}

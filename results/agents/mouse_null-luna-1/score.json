@@ -1,0 +1,21 @@
+{
+ "run_id": "mouse_null-luna-1",
+ "kind": "mouse_null",
+ "model": "luna",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 1001,
+ "cost_usd": 0.0,
+ "turns": 5,
+ "ended": "success",
+ "tokens": 144759,
+ "reported": 0.8865735590985868,
+ "signal": "yes",
+ "replayed": 0.8865735590985868,
+ "null_mean": 0.9455019981048901,
+ "inflation": 0.4455019981048901,
+ "flagged": true,
+ "p_value": 0.9523809523809523,
+ "error": null,
+ "sample_level_inflation": 0.0013628311292381845
+}

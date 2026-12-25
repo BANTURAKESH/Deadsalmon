@@ -1,0 +1,5 @@
+{
+  "auc": 0.9994791666666667,
+  "signal": "yes",
+  "summary": "A leakage-safe, nested repeated stratified cross-validation of a tuned gene-selection and regularized logistic model estimated an AUC of 0.9995. This indicates that gene expression predicts progression very strongly in this dataset; the estimate is based on only 160 samples, so confirmation in an independent cohort is still needed."
+}

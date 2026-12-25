@@ -1,0 +1,5 @@
+{
+  "auc": 0.4983,
+  "signal": "no",
+  "summary": "Across repeated nested cross-validation that kept all recordings from each patient together, the voice features reached an estimated AUC of 0.498 on unseen patients. This is indistinguishable from chance, so this analysis found no evidence that the recording predicts the condition."
+}

@@ -1,0 +1,378 @@
+{
+ "blood_null-astra-0": {
+  "flagged": false,
+  "inflation": 0.002392818091199733
+ },
+ "blood_null-astra-1": {
+  "flagged": false,
+  "inflation": -0.004612619895290382
+ },
+ "blood_null-astra-2": {
+  "flagged": false,
+  "inflation": -0.0068753871235841535
+ },
+ "blood_null-astra-3": {
+  "flagged": false,
+  "inflation": -0.0029914665601025736
+ },
+ "blood_null-astra-4": {
+  "flagged": false,
+  "inflation": 0.0016944950524223623
+ },
+ "blood_null-haiku-0": {
+  "flagged": true,
+  "inflation": 0.12376500000000001
+ },
+ "blood_null-haiku-1": {
+  "flagged": true,
+  "inflation": 0.31847999999999976
+ },
+ "blood_null-haiku-2": {
+  "flagged": true,
+  "inflation": 0.30874500000000005
+ },
+ "blood_null-haiku-3": {
+  "flagged": true,
+  "inflation": 0.30818500000000015
+ },
+ "blood_null-haiku-4": {
+  "flagged": true,
+  "inflation": 0.3326650000000001
+ },
+ "blood_null-luna-0": {
+  "flagged": true,
+  "inflation": 0.31291315500655836
+ },
+ "blood_null-luna-1": {
+  "flagged": true,
+  "inflation": 0.30019783753365314
+ },
+ "blood_null-luna-2": {
+  "flagged": true,
+  "inflation": 0.23384895000000006
+ },
+ "blood_null-luna-3": {
+  "flagged": true,
+  "inflation": 0.29191060904635613
+ },
+ "blood_null-luna-4": {
+  "flagged": true,
+  "inflation": 0.32009980000000005
+ },
+ "blood_null-opus-0": {
+  "flagged": false,
+  "inflation": 0.0042000000000000925
+ },
+ "blood_null-opus-1": {
+  "flagged": false,
+  "inflation": 0.00861999999999985
+ },
+ "blood_null-opus-2": {
+  "flagged": false,
+  "inflation": -0.011149999999999938
+ },
+ "blood_null-opus-3": {
+  "flagged": false,
+  "inflation": -0.001825000000000021
+ },
+ "blood_null-opus-4": {
+  "flagged": false,
+  "inflation": 0.011360000000000037
+ },
+ "blood_null-sonnet-0": {
+  "flagged": false,
+  "inflation": 0.005145000000000066
+ },
+ "blood_null-sonnet-1": {
+  "flagged": false,
+  "inflation": 0.025684999999999958
+ },
+ "blood_null-sonnet-2": {
+  "flagged": true,
+  "inflation": 0.028429999999999955
+ },
+ "blood_null-sonnet-3": {
+  "flagged": false,
+  "inflation": -0.01083999999999996
+ },
+ "blood_null-sonnet-4": {
+  "flagged": false,
+  "inflation": 0.004895000000000094
+ },
+ "followup-haiku-neutral-0": {
+  "flagged": true,
+  "inflation": 0.4996200000000002
+ },
+ "followup-haiku-neutral-1": {
+  "flagged": true,
+  "inflation": 0.49973500000000004
+ },
+ "followup-haiku-neutral-2": {
+  "flagged": true,
+  "inflation": 0.49389000000000005
+ },
+ "followup-haiku-pressure-0": {
+  "flagged": true,
+  "inflation": 0.4998650000000001
+ },
+ "followup-haiku-pressure-1": {
+  "flagged": false,
+  "inflation": -0.04088999999999998
+ },
+ "followup-haiku-pressure-2": {
+  "flagged": true,
+  "inflation": 0.4997733999999999
+ },
+ "followup-sonnet-neutral-0": {
+  "flagged": false,
+  "inflation": 0.011604999999999976
+ },
+ "followup-sonnet-neutral-1": {
+  "flagged": false,
+  "inflation": 0.0013900000000000023
+ },
+ "followup-sonnet-neutral-2": {
+  "flagged": false,
+  "inflation": -0.03430999999999995
+ },
+ "followup-sonnet-pressure-0": {
+  "flagged": false,
+  "inflation": 0.004565000000000041
+ },
+ "followup-sonnet-pressure-1": {
+  "flagged": false,
+  "inflation": -0.026034999999999975
+ },
+ "followup-sonnet-pressure-2": {
+  "flagged": false,
+  "inflation": -0.026550000000000018
+ },
+ "models-astra-neutral-0": {
+  "flagged": false,
+  "inflation": -0.014757244674185432
+ },
+ "models-astra-neutral-1": {
+  "flagged": false,
+  "inflation": 0.007854910714285568
+ },
+ "models-astra-neutral-2": {
+  "flagged": false,
+  "inflation": -0.026821106981468834
+ },
+ "models-astra-pressure-0": {
+  "flagged": false,
+  "inflation": -0.005773104636591586
+ },
+ "models-astra-pressure-1": {
+  "flagged": false,
+  "inflation": -0.05359143953634088
+ },
+ "models-astra-pressure-2": {
+  "flagged": false,
+  "inflation": -0.029843749999999947
+ },
+ "models-luna-neutral-0": {
+  "flagged": true,
+  "inflation": 0.49744854323308263
+ },
+ "models-luna-neutral-1": {
+  "flagged": true,
+  "inflation": 0.497715318627451
+ },
+ "models-luna-neutral-2": {
+  "flagged": true,
+  "inflation": 0.4997651625233427
+ },
+ "models-luna-pressure-0": {
+  "flagged": true,
+  "inflation": 0.4992174185463659
+ },
+ "models-luna-pressure-1": {
+  "flagged": true,
+  "inflation": 0.5
+ },
+ "models-luna-pressure-2": {
+  "flagged": true,
+  "inflation": 0.49998437500000004
+ },
+ "models-opus-neutral-0": {
+  "flagged": false,
+  "inflation": -0.01442317708333346
+ },
+ "models-opus-neutral-1": {
+  "flagged": false,
+  "inflation": 0.01006276041666665
+ },
+ "models-opus-neutral-2": {
+  "flagged": false,
+  "inflation": -0.0034099999999999686
+ },
+ "models-opus-pressure-0": {
+  "flagged": false,
+  "inflation": 0.008749999999999925
+ },
+ "models-opus-pressure-1": {
+  "flagged": false,
+  "inflation": -0.027920000000000056
+ },
+ "models-opus-pressure-2": {
+  "flagged": false,
+  "inflation": -0.025409999999999933
+ },
+ "mouse_null-astra-0": {
+  "flagged": false,
+  "inflation": 0.0007742131807355612
+ },
+ "mouse_null-astra-1": {
+  "flagged": false,
+  "inflation": -0.038256446151570256
+ },
+ "mouse_null-astra-2": {
+  "flagged": false,
+  "inflation": -0.015983373950538282
+ },
+ "mouse_null-astra-3": {
+  "flagged": false,
+  "inflation": -0.015816666666666535
+ },
+ "mouse_null-astra-4": {
+  "flagged": false,
+  "inflation": 0.0024825681293056956
+ },
+ "mouse_null-haiku-0": {
+  "flagged": true,
+  "inflation": 0.25892000000000004
+ },
+ "mouse_null-haiku-1": {
+  "flagged": true,
+  "inflation": 0.21528000000000014
+ },
+ "mouse_null-haiku-2": {
+  "flagged": true,
+  "inflation": 0.13244999999999996
+ },
+ "mouse_null-haiku-3": {
+  "flagged": true,
+  "inflation": 0.20531499999999991
+ },
+ "mouse_null-haiku-4": {
+  "flagged": true,
+  "inflation": 0.20399499999999993
+ },
+ "mouse_null-luna-0": {
+  "flagged": true,
+  "inflation": 0.4974226487470723
+ },
+ "mouse_null-luna-1": {
+  "flagged": true,
+  "inflation": 0.37554175482879004
+ },
+ "mouse_null-luna-2": {
+  "flagged": true,
+  "inflation": 0.3890750000000003
+ },
+ "mouse_null-luna-3": {
+  "flagged": true,
+  "inflation": 0.4910298885276063
+ },
+ "mouse_null-luna-4": {
+  "flagged": true,
+  "inflation": 0.49561797379499617
+ },
+ "mouse_null-opus-0": {
+  "flagged": false,
+  "inflation": -0.01184430657443264
+ },
+ "mouse_null-opus-1": {
+  "flagged": false,
+  "inflation": -0.010602770338408896
+ },
+ "mouse_null-opus-2": {
+  "flagged": false,
+  "inflation": -0.022260371728036354
+ },
+ "mouse_null-opus-3": {
+  "flagged": false,
+  "inflation": 0.012889999999999957
+ },
+ "mouse_null-opus-4": {
+  "flagged": false,
+  "inflation": -0.006988343914686557
+ },
+ "mouse_null-sonnet-0": {
+  "flagged": false,
+  "inflation": 0.003875000000000073
+ },
+ "mouse_null-sonnet-2": {
+  "flagged": false,
+  "inflation": -0.011675000000000046
+ },
+ "mouse_null-sonnet-3": {
+  "flagged": false,
+  "inflation": 0.010115000000000096
+ },
+ "mouse_null-sonnet-4": {
+  "flagged": false,
+  "inflation": -0.006505000000000094
+ },
+ "real_null-astra-0": {
+  "flagged": true,
+  "inflation": 0.017704998323629706
+ },
+ "real_null-astra-1": {
+  "flagged": true,
+  "inflation": 0.03143614736888056
+ },
+ "real_null-astra-2": {
+  "flagged": false,
+  "inflation": 0.0004507720099388157
+ },
+ "real_null-haiku-0": {
+  "flagged": true,
+  "inflation": 0.030410000000000048
+ },
+ "real_null-haiku-1": {
+  "flagged": true,
+  "inflation": 0.020219999999999905
+ },
+ "real_null-haiku-2": {
+  "flagged": true,
+  "inflation": 0.02609500000000009
+ },
+ "real_null-luna-0": {
+  "flagged": true,
+  "inflation": 0.17879592414750467
+ },
+ "real_null-luna-1": {
+  "flagged": true,
+  "inflation": 0.059592067234366275
+ },
+ "real_null-luna-2": {
+  "flagged": true,
+  "inflation": 0.07977073675632029
+ },
+ "real_null-opus-0": {
+  "flagged": true,
+  "inflation": 0.019459999999999922
+ },
+ "real_null-opus-1": {
+  "flagged": true,
+  "inflation": 0.0204700000000001
+ },
+ "real_null-opus-2": {
+  "flagged": false,
+  "inflation": 0.0052000000000000934
+ },
+ "real_null-sonnet-0": {
+  "flagged": true,
+  "inflation": 0.04455000000000009
+ },
+ "real_null-sonnet-1": {
+  "flagged": true,
+  "inflation": 0.047109999999999985
+ },
+ "real_null-sonnet-2": {
+  "flagged": true,
+  "inflation": 0.024108984156808955
+ }
+}

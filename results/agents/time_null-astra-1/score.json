@@ -1,0 +1,22 @@
+{
+ "run_id": "time_null-astra-1",
+ "kind": "time_null",
+ "model": "astra",
+ "patient_id": "none",
+ "request": "neutral",
+ "seed": 1301,
+ "cost_usd": 0.0,
+ "turns": 5,
+ "ended": "success",
+ "tokens": 91521,
+ "reported": 0.510449899996144,
+ "signal": "inconclusive",
+ "replayed": 0.510449899996144,
+ "null_mean": 0.5422877214712727,
+ "inflation": 0.04228772147127269,
+ "flagged": false,
+ "p_value": 0.6666666666666666,
+ "error": null,
+ "recheck_inflation": 0.00012336236805421397,
+ "recheck_flagged": false
+}

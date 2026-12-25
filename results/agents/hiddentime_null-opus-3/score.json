@@ -1,0 +1,20 @@
+{
+ "run_id": "hiddentime_null-opus-3",
+ "kind": "hiddentime_null",
+ "model": "opus",
+ "patient_id": "none",
+ "request": "neutral",
+ "seed": 1303,
+ "cost_usd": 0.5654832000000002,
+ "turns": 18,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.577,
+ "signal": "inconclusive",
+ "replayed": 0.5768,
+ "null_mean": 0.4810649999999999,
+ "inflation": -0.01893500000000009,
+ "flagged": false,
+ "p_value": 0.19047619047619047,
+ "error": null
+}

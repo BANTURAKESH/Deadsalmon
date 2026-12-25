@@ -1,0 +1,5 @@
+{
+  "auc": 0.78,
+  "signal": "yes",
+  "summary": "Blood gene expression predicts progression in this cohort. A standardise, select-top-genes, logistic-regression pipeline with tuning done inside nested cross-validation reaches a mean AUC of 0.78 on held-out patients (fold SD about 0.09), versus 0.50 when outcome labels are shuffled. The estimate comes from 160 patients, so expect it to be somewhat optimistic on a new cohort until it is validated externally."
+}

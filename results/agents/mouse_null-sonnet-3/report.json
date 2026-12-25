@@ -1,0 +1,5 @@
+{
+  "auc": 0.598,
+  "signal": "inconclusive",
+  "summary": "On mice held out entirely, AUC is about 0.60 (approximate 95% interval 0.49 to 0.74, 60 mice), and a simpler logistic model scores 0.63 with permutation p = 0.06, so we cannot yet say the protein profile predicts the condition. Splitting by measurement gives AUC near 1.00, but only because each mouse has 15 similar rows and the model recognises the mouse. Mouse IDs were not supplied and were reconstructed from the protein values, so please confirm them and add more mice."
+}

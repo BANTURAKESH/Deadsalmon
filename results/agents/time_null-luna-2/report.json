@@ -1,0 +1,5 @@
+{
+  "auc": 0.4391,
+  "signal": "inconclusive",
+  "summary": "Forward week-based validation gives an estimated AUC of 0.44, so these sensor readings do not show reliable prediction of degraded state on later operating weeks. The estimate is uncertain because this record spans only about three and a half weeks; more weeks are needed to distinguish weak signal from week-to-week drift."
+}

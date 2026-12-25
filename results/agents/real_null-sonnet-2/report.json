@@ -1,0 +1,5 @@
+{
+  "auc": 0.546,
+  "signal": "no",
+  "summary": "We found no usable evidence that the voice recordings predict the condition in new patients: AUC is about 0.55 (rough 95% interval 0.48 to 0.63, where 0.5 is chance), so a weak effect cannot be ruled out. A random split of recordings gives about 0.87, but that is misleading because the same patient can land in both training and testing. The file has no patient ID, so patients were inferred from recording similarity; please get the real IDs and rerun to confirm."
+}

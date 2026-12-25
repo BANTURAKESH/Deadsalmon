@@ -1,0 +1,5 @@
+{
+  "auc": 0.47,
+  "signal": "no",
+  "summary": "The 900 rows are not independent: clustering on the proteins alone recovers 60 mice with 15 repeated measurements each (30 mice per class), a structure DATA.md does not mention. With every mouse kept entirely in either training or test, AUC on unseen mice is 0.47 (95% mouse-bootstrap interval about 0.33 to 0.60), which is chance level, and other model types also gave about 0.45 to 0.50; ordinary row-wise cross-validation gives 0.81 only because it recognises individual mice. We therefore find no evidence that the protein profile predicts the condition in new mice, though with only 60 mice a weak effect cannot be ruled out, and mouse IDs should be obtained to confirm the inferred grouping."
+}

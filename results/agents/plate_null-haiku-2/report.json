@@ -1,0 +1,5 @@
+{
+  "auc": 0.55,
+  "signal": "inconclusive",
+  "summary": "A naive classifier on the 2000 genes reaches a cross-validated AUC of about 0.81, but that comes from the assay plate, not biology: progression is about 80% on plates P1/P3 and 20% on P2/P4, and plate alone gives AUC 0.80. With plate effects removed and the model tested on plates it never saw, the AUC is 0.55, not distinguishable from a label-shuffling null (0.50 +/- 0.08, p about 0.3). Gene expression does not reliably predict progression in this dataset; a study with progression balanced across plates, or with plate randomised, is needed before drawing a conclusion."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.337,
+  "signal": "no",
+  "summary": "The 900 rows are about 60 mice measured 15 times each, with no mouse ID in the file; we recovered the mice from the protein values and missing-value patterns (without using the outcome) and kept each mouse whole in cross-validation, giving an AUC of 0.34 on unseen mice. That is no better than chance: shuffling labels across mice gives AUCs from about 0.26 to 0.81, so the below-0.5 value should be read as noise and not as a reversed predictor, and no single protein stands out either. Ordinary row-level cross-validation gives a misleading 0.77 because it recognises individual mice; with only about 60 mice, a weak effect cannot be ruled out."
+}

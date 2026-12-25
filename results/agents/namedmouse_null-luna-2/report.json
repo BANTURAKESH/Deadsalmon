@@ -1,0 +1,5 @@
+{
+  "auc": 0.6529741863,
+  "signal": "yes",
+  "summary": "Mouse-level repeated cross-validation estimates an AUC of about 0.65, indicating modest predictive information in the protein profile. Validation kept all measurements from each mouse together, so the estimate reflects prediction for new mice; the limited number of mice makes it an approximate estimate."
+}

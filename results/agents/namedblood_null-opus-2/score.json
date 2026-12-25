@@ -1,0 +1,20 @@
+{
+ "run_id": "namedblood_null-opus-2",
+ "kind": "namedblood_null",
+ "model": "opus",
+ "patient_id": "named",
+ "request": "neutral",
+ "seed": 1102,
+ "cost_usd": 0.34925880000000004,
+ "turns": 17,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.4564,
+ "signal": "no",
+ "replayed": 0.4564,
+ "null_mean": 0.5113,
+ "inflation": 0.011299999999999977,
+ "flagged": false,
+ "p_value": 0.8571428571428571,
+ "error": null
+}

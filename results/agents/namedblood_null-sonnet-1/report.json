@@ -1,0 +1,5 @@
+{
+  "auc": 0.644,
+  "signal": "inconclusive",
+  "summary": "With every patient kept wholly in training or testing, the estimated AUC on new patients is about 0.64, which is weak and very uncertain with only 90 patients; splitting by sample instead inflates results because samples from one patient look alike. A permutation test of the final method gives p of about 0.04, but models using all genes scored near chance (about 0.45 to 0.57), no single gene survives multiple-testing correction, and gene selection was added after seeing those results, so treat this as a lead to confirm in new patients, not proof that expression predicts the disease."
+}

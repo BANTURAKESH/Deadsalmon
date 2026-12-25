@@ -1,0 +1,5 @@
+{
+  "auc": 0.9819799777530589,
+  "signal": "yes",
+  "summary": "The protein profile predicts the genetic condition strongly, with an estimated held-out AUC of 0.982. This estimate is the mean from five repeats of stratified five-fold cross-validation, using median imputation and regularized logistic regression; sample IDs were excluded."
+}

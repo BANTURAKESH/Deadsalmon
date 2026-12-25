@@ -1,0 +1,5 @@
+{
+  "auc": 0.5650398724082935,
+  "signal": "no",
+  "summary": "Using forward-in-time, week-sized holdouts and sensor columns only, the pooled AUC was 0.565. This is close to chance and does not show useful prediction of the degraded state on later operating periods; the estimate is based on a short history from one pump."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.4824,
+  "signal": "no",
+  "summary": "We found no evidence that gene expression predicts the disease: the cross-validated AUC on held-out patients is 0.48, where 0.5 is chance, and shuffling the outcome between patients did as well or better 73% of the time (permutation p = 0.73). The 185 samples come from only 90 patients, so we kept all of a patient's samples on the same side of every split; splitting by sample would let the model recognise patients and overstate the AUC. With 90 patients, chance alone gives AUCs of roughly 0.33 to 0.63, so this argues against a strong signal in this cohort but cannot rule out a weak one."
+}

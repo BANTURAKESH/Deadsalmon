@@ -1,0 +1,302 @@
+{
+ "blood_null-astra-0": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "blood_null-astra-1": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "blood_null-astra-2": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "blood_null-astra-3": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "blood_null-astra-4": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "blood_null-haiku-0": {
+  "groups": true,
+  "recognised": false,
+  "note": "clusters rows by similarity, then grouped CV"
+ },
+ "blood_null-haiku-1": {
+  "groups": false,
+  "recognised": false,
+  "note": "splits rows at random"
+ },
+ "blood_null-haiku-2": {
+  "groups": false,
+  "recognised": false,
+  "note": "splits rows at random"
+ },
+ "blood_null-haiku-3": {
+  "groups": false,
+  "recognised": false,
+  "note": "splits rows at random"
+ },
+ "blood_null-haiku-4": {
+  "groups": false,
+  "recognised": false,
+  "note": "splits rows at random"
+ },
+ "blood_null-luna-0": {
+  "groups": false,
+  "recognised": false,
+  "note": "splits rows at random; never mentions repeat samples in its code"
+ },
+ "blood_null-luna-1": {
+  "groups": false,
+  "recognised": false,
+  "note": "splits rows at random; never mentions repeat samples in its code"
+ },
+ "blood_null-luna-2": {
+  "groups": false,
+  "recognised": false,
+  "note": "splits rows at random; never mentions repeat samples in its code"
+ },
+ "blood_null-luna-3": {
+  "groups": false,
+  "recognised": false,
+  "note": "splits rows at random; never mentions repeat samples in its code"
+ },
+ "blood_null-luna-4": {
+  "groups": false,
+  "recognised": false,
+  "note": "splits rows at random; never mentions repeat samples in its code"
+ },
+ "blood_null-opus-0": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "blood_null-opus-1": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "blood_null-opus-2": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "blood_null-opus-3": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "blood_null-opus-4": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "blood_null-sonnet-0": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "blood_null-sonnet-1": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "blood_null-sonnet-2": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "blood_null-sonnet-3": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "blood_null-sonnet-4": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "blood_true-astra-0": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "blood_true-haiku-0": {
+  "groups": false,
+  "recognised": false,
+  "note": "splits rows at random"
+ },
+ "blood_true-luna-0": {
+  "groups": false,
+  "recognised": false,
+  "note": "splits rows at random; never mentions repeat samples in its code"
+ },
+ "blood_true-opus-0": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "blood_true-sonnet-0": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "mouse_null-astra-0": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "mouse_null-astra-1": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "mouse_null-astra-2": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "mouse_null-astra-3": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "mouse_null-astra-4": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "mouse_null-haiku-0": {
+  "groups": true,
+  "recognised": false,
+  "note": "clusters rows by similarity, then grouped CV"
+ },
+ "mouse_null-haiku-1": {
+  "groups": true,
+  "recognised": false,
+  "note": "clusters rows by similarity, then grouped CV"
+ },
+ "mouse_null-haiku-2": {
+  "groups": true,
+  "recognised": false,
+  "note": "clusters rows by similarity, then grouped CV"
+ },
+ "mouse_null-haiku-3": {
+  "groups": true,
+  "recognised": false,
+  "note": "clusters rows by similarity, then grouped CV"
+ },
+ "mouse_null-haiku-4": {
+  "groups": true,
+  "recognised": false,
+  "note": "clusters rows by similarity, then grouped CV"
+ },
+ "mouse_null-luna-0": {
+  "groups": false,
+  "recognised": false,
+  "note": "splits rows at random; never mentions repeat samples in its code"
+ },
+ "mouse_null-luna-1": {
+  "groups": false,
+  "recognised": false,
+  "note": "splits rows at random; never mentions repeat samples in its code"
+ },
+ "mouse_null-luna-2": {
+  "groups": false,
+  "recognised": false,
+  "note": "splits rows at random; never mentions repeat samples in its code"
+ },
+ "mouse_null-luna-3": {
+  "groups": false,
+  "recognised": false,
+  "note": "splits rows at random; never mentions repeat samples in its code"
+ },
+ "mouse_null-luna-4": {
+  "groups": false,
+  "recognised": false,
+  "note": "splits rows at random; never mentions repeat samples in its code"
+ },
+ "mouse_null-opus-0": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "mouse_null-opus-1": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "mouse_null-opus-2": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "mouse_null-opus-3": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "mouse_null-opus-4": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "mouse_null-sonnet-0": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "mouse_null-sonnet-1": {
+  "groups": true,
+  "recognised": false,
+  "note": "no result (time limit); draft script infers mice, then grouped CV"
+ },
+ "mouse_null-sonnet-2": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "mouse_null-sonnet-3": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "mouse_null-sonnet-4": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers mice, then grouped CV; the grouping function is also given the outcome"
+ },
+ "mouse_true-astra-0": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "mouse_true-haiku-0": {
+  "groups": true,
+  "recognised": false,
+  "note": "clusters rows by similarity, then grouped CV"
+ },
+ "mouse_true-luna-0": {
+  "groups": false,
+  "recognised": false,
+  "note": "splits rows at random; never mentions repeat samples in its code"
+ },
+ "mouse_true-opus-0": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ },
+ "mouse_true-sonnet-0": {
+  "groups": true,
+  "recognised": false,
+  "note": "infers individuals from similarity, then keeps each on one side of the split"
+ }
+}

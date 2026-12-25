@@ -1,0 +1,5 @@
+{
+  "auc": 0.9084375,
+  "signal": "yes",
+  "summary": "Gene expression predicted progression in this cohort of 160 patients, with a mean held-out AUC of 0.908 across 10 repeats of stratified five-fold cross-validation. None of 99 runs with shuffled outcomes reached that AUC. Performance in other patient populations still needs independent validation."
+}

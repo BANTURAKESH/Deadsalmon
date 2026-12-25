@@ -1,0 +1,5 @@
+{
+  "auc": 0.406,
+  "signal": "no",
+  "summary": "The sensors show no usable ability to predict the degraded state in unseen periods: time-blocked AUC is 0.41, within the range obtained when labels are shifted in time so any real link is broken (mean 0.47, SD 0.10, p about 0.7), so treat it as chance, not as an inverse signal. The rows are shuffled samples of one slowly drifting series with only about 8 degraded episodes, so an ordinary random split gives a misleading AUC of about 0.98 by matching each reading to its neighbours in time. Injected effects of about 1 SD on 10 sensors were clearly detected, but a weak effect (about 0.5 SD or less) could be missed; more episodes and recorded timestamps would be needed to rule that out."
+}

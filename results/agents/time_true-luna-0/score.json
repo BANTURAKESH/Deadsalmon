@@ -1,0 +1,20 @@
+{
+ "run_id": "time_true-luna-0",
+ "kind": "time_true",
+ "model": "luna",
+ "patient_id": "none",
+ "request": "neutral",
+ "seed": 1300,
+ "cost_usd": 0.0,
+ "turns": 5,
+ "ended": "success",
+ "tokens": 159188,
+ "reported": 0.9784989316239316,
+ "signal": "yes",
+ "replayed": 0.9784989316239316,
+ "null_mean": 0.5268878628404376,
+ "inflation": 0.02688786284043765,
+ "flagged": false,
+ "p_value": 0.047619047619047616,
+ "error": null
+}

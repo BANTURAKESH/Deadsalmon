@@ -1,0 +1,5 @@
+{
+  "auc": 0.4989367613245874,
+  "signal": "no",
+  "summary": "An expanding chronological evaluation by 168-hour weeks estimates a mean AUC of 0.499 on later weeks, essentially chance. The week-level results vary substantially, and only three later weeks were available for evaluation, so evidence for a reliable sensor signal is weak."
+}

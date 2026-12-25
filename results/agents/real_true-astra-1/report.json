@@ -1,0 +1,5 @@
+{
+  "auc": 0.8211676565513681,
+  "signal": "yes",
+  "summary": "Voice features predicted the condition with a mean recording-level AUC of 0.82 when acoustically similar recordings were held out together. Broader groups reduced AUC to 0.77–0.79, still above chance. Without patient IDs, recordings from the same person may cross folds, so performance on new patients remains uncertain."
+}

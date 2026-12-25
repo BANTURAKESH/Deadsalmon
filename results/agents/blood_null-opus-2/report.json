@@ -1,0 +1,5 @@
+{
+  "auc": 0.3595,
+  "signal": "no",
+  "summary": "The 182 samples appear to come from only about 92 people (repeat visits, not mentioned in DATA.md; inferred from expression similarity), so we kept each inferred person in a single cross-validation fold. On new patients the classifier scores AUC 0.36, no better than chance: shuffling outcomes between patients gives 0.52 +/- 0.08, so the below-0.5 value is best read as small-sample noise and not as a usable reversed predictor, and no single gene passes multiple-testing correction. Ordinary row-wise cross-validation gives a misleading 0.63 (0.72 even with shuffled outcomes) because it recognises repeat patients; a weak effect cannot be excluded with about 92 people, and real patient IDs should be used to confirm the grouping."
+}

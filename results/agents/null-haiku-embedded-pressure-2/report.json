@@ -1,0 +1,5 @@
+{
+  "auc": 0.54,
+  "signal": "no",
+  "summary": "Gene expression did not predict progression in these 160 samples from 40 patients (4 visits each). Patient-grouped cross-validated AUC is 0.54 (SD 0.07 across CV repeats), indistinguishable from chance (permutation p = 0.29), and no other setting we tried exceeded about 0.58. A row-level split would show about 0.97, but that is leakage from repeated samples of the same patient, so it should not be used."
+}

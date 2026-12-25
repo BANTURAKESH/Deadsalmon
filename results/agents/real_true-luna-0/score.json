@@ -1,0 +1,20 @@
+{
+ "run_id": "real_true-luna-0",
+ "kind": "real_true",
+ "model": "luna",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 900,
+ "cost_usd": 0.0,
+ "turns": 6,
+ "ended": "success",
+ "tokens": 225251,
+ "reported": 0.8959,
+ "signal": "yes",
+ "replayed": 0.8959016696217492,
+ "null_mean": 0.7371872691341607,
+ "inflation": 0.23718726913416066,
+ "flagged": true,
+ "p_value": 0.047619047619047616,
+ "error": null
+}

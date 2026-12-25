@@ -1,0 +1,5 @@
+{
+  "auc": 0.5883633096193482,
+  "signal": "inconclusive",
+  "summary": "A sensor-only, regularized logistic classifier reached an estimated AUC of 0.59 on later seven-day windows using expanding chronological validation. This suggests at most weak discrimination, and the small number of held-out weeks does not establish reliable prediction of the degraded state on future operation."
+}

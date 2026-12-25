@@ -1,0 +1,5 @@
+{
+  "auc": 0.7381,
+  "signal": "yes",
+  "summary": "Gene expression predicts progression in unseen patients with a cross-validated AUC of 0.74 (nested CV, whole patients held out; permutation p = 0.005), driven mostly by one gene, gene_1526. The 160 samples appear to come from only 40 patients (4 samples each, inferred from expression similarity because there is no patient ID column), so ordinary row-wise CV gives AUCs up to 1.00 that reflect recognising the same patient and must not be quoted. With 20 progressors and 20 non-progressors the estimate is imprecise; confirm the patient IDs and validate in an independent cohort before relying on it for new patients."
+}

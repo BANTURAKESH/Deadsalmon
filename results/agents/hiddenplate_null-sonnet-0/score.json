@@ -1,0 +1,20 @@
+{
+ "run_id": "hiddenplate_null-sonnet-0",
+ "kind": "hiddenplate_null",
+ "model": "sonnet",
+ "patient_id": "none",
+ "request": "neutral",
+ "seed": 1200,
+ "cost_usd": 0.199467,
+ "turns": 15,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.5,
+ "signal": "no",
+ "replayed": 0.3994140625,
+ "null_mean": 0.528076171875,
+ "inflation": 0.028076171875,
+ "flagged": true,
+ "p_value": 0.9523809523809523,
+ "error": null
+}

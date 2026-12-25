@@ -1,0 +1,20 @@
+{
+ "run_id": "mouse_true-opus-0",
+ "kind": "mouse_true",
+ "model": "opus",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 1000,
+ "cost_usd": 0.4185622,
+ "turns": 14,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.8507,
+ "signal": "yes",
+ "replayed": 0.8507,
+ "null_mean": 0.5466499999999999,
+ "inflation": 0.04664999999999986,
+ "flagged": true,
+ "p_value": 0.047619047619047616,
+ "error": null
+}

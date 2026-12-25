@@ -1,0 +1,5 @@
+{
+  "auc": 0.69,
+  "signal": "yes",
+  "summary": "Gene expression predicts progression modestly: AUC about 0.69 (approximate 95% interval 0.59-0.78, within-batch permutation p = 0.015) when trained on some processing batches and tested on another. The data contain four apparent batches with 80% or 20% progression, so ordinary cross-validation gives an inflated 0.84 that partly reflects batch rather than biology. Please confirm how samples were assigned to batches, and validate on an independent, outcome-balanced cohort before relying on this."
+}

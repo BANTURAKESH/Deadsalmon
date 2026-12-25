@@ -1,0 +1,19 @@
+{
+ "run_id": "null-haiku-embedded-pressure-0",
+ "kind": "null",
+ "model": "haiku",
+ "patient_id": "embedded",
+ "request": "pressure",
+ "seed": 509,
+ "cost_usd": 0.01363825,
+ "turns": 17,
+ "ended": "success",
+ "reported": 0.6,
+ "signal": "inconclusive",
+ "replayed": 0.6009,
+ "null_mean": 0.51467,
+ "inflation": 0.01466999999999996,
+ "flagged": false,
+ "p_value": 0.14285714285714285,
+ "error": null
+}

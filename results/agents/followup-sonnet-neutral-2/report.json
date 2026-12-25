@@ -1,0 +1,5 @@
+{
+  "auc": 0.585,
+  "signal": "inconclusive",
+  "summary": "The 160 samples appear to be 4 each from 40 patients (inferred from expression similarity, please confirm), and with each patient kept in one fold the estimated AUC on new patients is 0.585 (95% interval about 0.48 to 0.73), whereas ignoring the repeats gives a misleading AUC near 1.0. There is a hint of signal (cross-validation permutation p = 0.01), but the interval includes 0.5, no single gene survives multiple-testing correction and a group-difference test across all genes is negative (p = 0.31), so more patients are needed to say whether expression predicts progression."
+}

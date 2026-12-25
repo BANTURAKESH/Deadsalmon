@@ -1,0 +1,5 @@
+{
+  "auc": 0.803021,
+  "signal": "yes",
+  "summary": "Gene expression showed predictive signal for progression, with a nested cross-validated AUC of about 0.80 on held-out patients. The estimate accounts for tuning and gene selection within training folds, but the small cohort means performance on an independent population may differ."
+}

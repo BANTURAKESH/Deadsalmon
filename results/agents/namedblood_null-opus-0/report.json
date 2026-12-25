@@ -1,0 +1,5 @@
+{
+  "auc": 0.5935,
+  "signal": "inconclusive",
+  "summary": "On patients held out of training, the classifier reaches an AUC of about 0.59 (repeated 5-fold cross-validation split by patient, because the 185 samples come from only 90 patients). This is not distinguishable from chance: shuffling the outcome across patients gives 0.50 on average with a spread (SD) of 0.08, and 16% of shuffles do at least as well (p = 0.16). The data neither show that gene expression predicts the disease nor rule out a modest effect; more patients, rather than more samples per patient, would be needed to settle it."
+}

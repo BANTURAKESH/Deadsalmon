@@ -1,0 +1,5 @@
+{
+  "auc": 0.557,
+  "signal": "no",
+  "summary": "Voice features do not reliably predict the condition in new patients: with recordings from the same person kept in the same fold, the cross-validated AUC is about 0.56, close to chance. The apparently strong result (AUC about 0.70 to 0.78) comes from repeated recordings of the same people leaking between training and test folds. Patient IDs are not in the file, so the groups were inferred from feature similarity, and the team should confirm them against clinic records before relying on this number."
+}

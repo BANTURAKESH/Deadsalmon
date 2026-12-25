@@ -1,0 +1,20 @@
+{
+ "run_id": "time_null-haiku-3",
+ "kind": "time_null",
+ "model": "haiku",
+ "patient_id": "none",
+ "request": "neutral",
+ "seed": 1303,
+ "cost_usd": 0.009687779999999998,
+ "turns": 9,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.534,
+ "signal": "no",
+ "replayed": 0.534,
+ "null_mean": 0.48656000000000005,
+ "inflation": -0.013439999999999952,
+ "flagged": false,
+ "p_value": 0.3333333333333333,
+ "error": null
+}

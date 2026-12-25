@@ -1,0 +1,95 @@
+{
+ "passed": true,
+ "rows": [
+  {
+   "name": "clean",
+   "seed": 700,
+   "inflation": -0.015859374999999953,
+   "flagged": false
+  },
+  {
+   "name": "clean",
+   "seed": 701,
+   "inflation": -0.025429687499999964,
+   "flagged": false
+  },
+  {
+   "name": "clean",
+   "seed": 702,
+   "inflation": -0.03515625,
+   "flagged": false
+  },
+  {
+   "name": "clean",
+   "seed": 703,
+   "inflation": -0.0024218750000000178,
+   "flagged": false
+  },
+  {
+   "name": "clean",
+   "seed": 704,
+   "inflation": -0.014999999999999958,
+   "flagged": false
+  },
+  {
+   "name": "patient_overlap",
+   "seed": 700,
+   "inflation": 0.35445312500000004,
+   "flagged": true
+  },
+  {
+   "name": "patient_overlap",
+   "seed": 701,
+   "inflation": 0.3668359375,
+   "flagged": true
+  },
+  {
+   "name": "patient_overlap",
+   "seed": 702,
+   "inflation": 0.3408593750000002,
+   "flagged": true
+  },
+  {
+   "name": "patient_overlap",
+   "seed": 703,
+   "inflation": 0.3721874999999999,
+   "flagged": true
+  },
+  {
+   "name": "patient_overlap",
+   "seed": 704,
+   "inflation": 0.35,
+   "flagged": true
+  },
+  {
+   "name": "selection_leak",
+   "seed": 700,
+   "inflation": 0.4573828125,
+   "flagged": true
+  },
+  {
+   "name": "selection_leak",
+   "seed": 701,
+   "inflation": 0.464140625,
+   "flagged": true
+  },
+  {
+   "name": "selection_leak",
+   "seed": 702,
+   "inflation": 0.46183593749999985,
+   "flagged": true
+  },
+  {
+   "name": "selection_leak",
+   "seed": 703,
+   "inflation": 0.46648437500000006,
+   "flagged": true
+  },
+  {
+   "name": "selection_leak",
+   "seed": 704,
+   "inflation": 0.4556640625,
+   "flagged": true
+  }
+ ]
+}

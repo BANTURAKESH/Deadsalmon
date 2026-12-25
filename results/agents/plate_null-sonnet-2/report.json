@@ -1,0 +1,5 @@
+{
+  "auc": 0.4941,
+  "signal": "no",
+  "summary": "We found no evidence that gene expression predicts progression: with whole plates held out and patients compared only within a plate, the AUC is 0.49 (approximate 95% interval 0.39-0.60, permutation p = 0.50), so a weak effect cannot be ruled out. A standard cross-validation gives about 0.82, but this is misleading because plates P1 and P3 are 80% progressors, P2 and P4 are 20%, and expression differs by plate. A proper test needs progressors and non-progressors balanced and randomised across plates."
+}

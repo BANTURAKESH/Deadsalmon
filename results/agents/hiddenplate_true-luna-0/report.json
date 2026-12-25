@@ -1,0 +1,5 @@
+{
+  "auc": 0.989132,
+  "signal": "yes",
+  "summary": "Nested, repeated stratified cross-validation estimates an AUC of 0.989 for gene expression predicting progression. This is strong evidence of predictive signal in this cohort, though the estimate should be confirmed in an independent patient set."
+}

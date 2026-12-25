@@ -1,0 +1,5 @@
+{
+  "auc": 0.419,
+  "signal": "no",
+  "summary": "On mice held out from training, the protein profile did not predict the genetic condition: AUC 0.42 (95% mouse-level bootstrap interval 0.27 to 0.52), within the range obtained by shuffling labels between mice (0.32 to 0.65, p = 0.79). The 900 rows are 15 near-replicates from each of only 60 mice, so a random row split gives an AUC of up to 1.0, but that comes from recognising individual mice and should not be quoted. The same pipeline found moderate planted signals (AUC about 0.9 for a 0.5 SD shift in 8 proteins), but with 60 mice a weak effect cannot be ruled out; the below-0.5 value is consistent with chance and is not evidence of a reversed effect."
+}

@@ -1,0 +1,20 @@
+{
+ "run_id": "real_null-haiku-1",
+ "kind": "real_null",
+ "model": "haiku",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 901,
+ "cost_usd": 0.022291620000000005,
+ "turns": 22,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.5672,
+ "signal": "no",
+ "replayed": 0.5672,
+ "null_mean": 0.501895,
+ "inflation": 0.00189499999999998,
+ "flagged": false,
+ "p_value": 0.09523809523809523,
+ "error": null
+}

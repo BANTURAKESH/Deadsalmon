@@ -1,0 +1,5 @@
+{
+  "auc": 0.606,
+  "signal": "inconclusive",
+  "summary": "Holding out whole mice (nested, mouse-grouped cross-validation), the classifier reaches an AUC of about 0.61 on unseen mice; shuffling the condition labels between mice gives 0.49 +/- 0.08, so the result is suggestive but not distinguishable from chance (permutation p = 0.09). The 900 rows come from only 60 mice (15 near-replicates each), and randomly splitting rows gives a misleading AUC of 0.89-1.00 because the model recognises individual mice rather than the condition. Any effect looks weak at best, and settling the question needs more mice, not more measurements per mouse."
+}

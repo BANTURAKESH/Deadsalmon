@@ -1,0 +1,5 @@
+{
+  "auc": 0.505,
+  "signal": "no",
+  "summary": "The protein profile does not predict the genetic condition. Across 60 mice (15 measurements each, 29 with the condition), an extra-trees classifier scored a mouse-level AUC of 0.505 under repeated mouse-grouped cross-validation, which matches a label-shuffled null (mean 0.48, SD 0.09), and logistic regression and random forest were also at or below chance. The only weak association is the number of missing protein values per mouse (AUC 0.66, 95% CI 0.51 to 0.79), which may reflect detection limits rather than biology and should be checked before drawing conclusions."
+}

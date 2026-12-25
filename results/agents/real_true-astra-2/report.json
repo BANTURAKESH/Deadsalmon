@@ -1,0 +1,5 @@
+{
+  "auc": 0.8397291710186325,
+  "signal": "yes",
+  "summary": "Voice measurements predicted the condition with an estimated new-patient AUC of 0.84 in five-fold validation. We kept likely speaker triples together and excluded each test recording’s two closest recordings from training. Patient IDs were unavailable, so some speakers may still overlap across folds and inflate the estimate."
+}

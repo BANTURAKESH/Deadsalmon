@@ -1,0 +1,5 @@
+{
+  "auc": 0.461,
+  "signal": "no",
+  "summary": "We found no evidence that gene expression predicts progression: comparing patients within the same apparent processing batch, cross-validated AUC is 0.46, consistent with chance (95% of shuffled-outcome runs fell between 0.34 and 0.63). A model ignoring batch scores about 0.74, but only because progression is 80% in two batches and 20% in the other two, so please confirm how samples were assigned to batches; a weak effect cannot be ruled out with 160 patients."
+}

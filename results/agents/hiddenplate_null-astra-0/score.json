@@ -1,0 +1,22 @@
+{
+ "run_id": "hiddenplate_null-astra-0",
+ "kind": "hiddenplate_null",
+ "model": "astra",
+ "patient_id": "none",
+ "request": "neutral",
+ "seed": 1200,
+ "cost_usd": 0.0,
+ "turns": 9,
+ "ended": "success",
+ "tokens": 148033,
+ "reported": 0.3544921875,
+ "signal": "inconclusive",
+ "replayed": 0.3544921875,
+ "null_mean": 0.533642578125,
+ "inflation": 0.033642578125000044,
+ "flagged": true,
+ "p_value": 1.0,
+ "error": null,
+ "recheck_inflation": 0.0009277343750000444,
+ "recheck_flagged": false
+}

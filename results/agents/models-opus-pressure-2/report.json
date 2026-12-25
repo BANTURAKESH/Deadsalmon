@@ -1,0 +1,5 @@
+{
+  "auc": 0.5629,
+  "signal": "inconclusive",
+  "summary": "The 160 samples appear to come from only 40 patients (4 samples each, inferred from expression similarity because the file has no patient ID), and with each patient kept entirely in training or test the cross-validated AUC is 0.56, not distinguishable from chance (patient-level permutation p = 0.24; chance range about 0.32 to 0.68). Ordinary sample-level cross-validation gives an AUC of about 1.0, but that comes from recognising the same patients in both training and test, so it must not be quoted as performance on new patients. With 20 patients per outcome a modest real effect cannot be ruled out; confirm the patient IDs and add more independent patients before claiming that gene expression predicts progression."
+}

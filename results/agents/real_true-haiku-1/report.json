@@ -1,0 +1,5 @@
+{
+  "auc": 0.8438,
+  "signal": "yes",
+  "summary": "The voice recording predicts the condition well on patients not seen in training: an ExtraTrees classifier on the 753 acoustic features reaches an out-of-fold AUC of 0.84 under patient-grouped 5-fold cross-validation, against about 0.54 when labels are shuffled. The file has no patient ID, so recordings were grouped by acoustic similarity (about four per group), which corrects the inflated 0.90 to 0.96 that random splits gave because the same speaker's recordings appear in both train and test. Those groups are inferred, so the estimate may be slightly optimistic if one speaker's recordings were split across groups."
+}

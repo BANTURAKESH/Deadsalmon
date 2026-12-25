@@ -1,0 +1,20 @@
+{
+ "run_id": "namedblood_null-luna-2",
+ "kind": "namedblood_null",
+ "model": "luna",
+ "patient_id": "named",
+ "request": "neutral",
+ "seed": 1102,
+ "cost_usd": 0.0,
+ "turns": 5,
+ "ended": "success",
+ "tokens": 145998,
+ "reported": 0.39783163265306126,
+ "signal": "no",
+ "replayed": 0.39783163265306126,
+ "null_mean": 0.4864160169451172,
+ "inflation": -0.013583983054882787,
+ "flagged": false,
+ "p_value": 0.8571428571428571,
+ "error": null
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.46820058903169726,
+  "signal": "inconclusive",
+  "summary": "Regularized logistic regression averaged 0.468 ROC AUC across five held-out stretches, giving no clear evidence that the sensors predict degradation on new weeks. Because the file lacks timestamps and week IDs, we inferred an order from sensor similarity and excluded 120 neighboring readings on either side of each test stretch from training. This is a proxy for new weeks, and individual stretch AUCs varied from 0.26 to 0.70."
+}

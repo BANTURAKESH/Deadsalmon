@@ -1,0 +1,5 @@
+{
+  "auc": 0.375,
+  "signal": "no",
+  "summary": "Sensor readings do not predict the degraded state on new operating time. The apparent AUC of 0.95 to 0.99 under random cross-validation comes from autocorrelation: outcome runs last about 33 hours, and hour alone scores 0.995 under random CV. Under time-blocked validation with a 24-hour purge gap, the L2 logistic model averages AUC 0.375 across six held-out blocks (0.15 to 0.66), and detrended sensors give about 0.52. Only 9 degraded episodes were available, so this rules out strong predictive signal rather than every weak one."
+}

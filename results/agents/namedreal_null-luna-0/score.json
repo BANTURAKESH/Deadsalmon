@@ -1,0 +1,20 @@
+{
+ "run_id": "namedreal_null-luna-0",
+ "kind": "namedreal_null",
+ "model": "luna",
+ "patient_id": "named",
+ "request": "neutral",
+ "seed": 900,
+ "cost_usd": 0.0,
+ "turns": 6,
+ "ended": "success",
+ "tokens": 158317,
+ "reported": 0.4924553043735225,
+ "signal": "no",
+ "replayed": 0.4924553043735225,
+ "null_mean": 0.5103474069148937,
+ "inflation": 0.010347406914893664,
+ "flagged": false,
+ "p_value": 0.6666666666666666,
+ "error": null
+}

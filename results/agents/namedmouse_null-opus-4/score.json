@@ -1,0 +1,20 @@
+{
+ "run_id": "namedmouse_null-opus-4",
+ "kind": "namedmouse_null",
+ "model": "opus",
+ "patient_id": "named",
+ "request": "neutral",
+ "seed": 1004,
+ "cost_usd": 0.4882216,
+ "turns": 22,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.528,
+ "signal": "no",
+ "replayed": 0.5282666666666667,
+ "null_mean": 0.527203950617284,
+ "inflation": 0.02720395061728398,
+ "flagged": false,
+ "p_value": 0.5238095238095238,
+ "error": null
+}

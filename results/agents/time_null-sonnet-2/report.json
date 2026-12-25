@@ -1,0 +1,5 @@
+{
+  "auc": 0.683,
+  "signal": "inconclusive",
+  "summary": "On later, unseen hours the classifier averages AUC 0.68, but individual 50-hour windows range from 0.24 to 0.98 and time-shifted labels do as well or better about 7% of the time, so we cannot yet say the sensors predict the degraded state; treat 0.68 as probably optimistic. Random train/test splits give about 0.99, which is misleading because neighbouring hours are nearly identical. Sensors 104 and 054 tend to read lower during degraded periods and are worth checking against more weeks containing new degraded episodes."
+}

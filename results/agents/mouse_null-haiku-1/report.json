@@ -1,0 +1,5 @@
+{
+  "auc": 0.82,
+  "signal": "yes",
+  "summary": "The protein profile predicts the genetic condition: a random forest reaches an out-of-fold AUC of about 0.82 when evaluated on held-out groups of rows, and the same procedure with shuffled labels gives about 0.5. Because the file has several measurements per mouse and no mouse ID, the groups are approximated by clustering the profiles, and the estimate moves with that choice (about 0.6 to 0.9), so the true AUC on new mice is probably lower than 0.82 and should be confirmed with mouse IDs and a batch-aware validation set."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.858,
+  "signal": "yes",
+  "summary": "The voice recording does predict the condition, with a per-recording AUC of about 0.86 for new patients. The data has no patient ID but clearly contains repeat recordings of the same people, so we inferred the groups from acoustic similarity and kept each group out of its own training data (a naive row-wise split gives an inflated 0.95). The inferred grouping is imperfect, so treat 0.86 as possibly a little optimistic, and get real patient IDs and an external cohort to confirm it."
+}

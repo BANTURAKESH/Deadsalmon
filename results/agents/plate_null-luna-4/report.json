@@ -1,0 +1,5 @@
+{
+  "auc": 0.31796875,
+  "signal": "inconclusive",
+  "summary": "Using assay plate held-out validation, gene expression reached an AUC of 0.318 on these 160 patients. Random patient splits look much stronger (about 0.78), but progression is imbalanced across plates and performance collapses when an entire plate is held out, indicating strong batch or distribution effects. These data do not establish that expression predicts progression in new patients; independent validation with balanced plates is needed."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.998,
+  "signal": "yes",
+  "summary": "Gene expression predicts progression: comparing only patients from the same assay plate, the cross-validated AUC is 0.998 (0.991 when whole plates are held out, bootstrap 95% CI about 0.98-1.00), driven by about 10 genes, while shuffling outcomes within plates gives about 0.5. Plate was strongly confounded with outcome (20% progressed on P1 and P3, 80% on P2 and P4; plate alone gives AUC 0.80) and shifts many genes, so plate was adjusted for in training and excluded from the score. All patients come from this one four-plate cohort, so confirm in an independent cohort, ideally with outcomes balanced across plates."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.854,
+  "signal": "yes",
+  "summary": "The voice features predict the condition, with an estimated AUC of about 0.85 on new patients (approximate 95% interval 0.82 to 0.91). The data has no patient ID but appears to hold about 3 recordings per patient, so we inferred the groups from the features and kept each group on one side of every split; splitting by recording gives a misleading 0.94. Please confirm with real patient IDs, since imperfect grouping could leave the estimate somewhat optimistic."
+}

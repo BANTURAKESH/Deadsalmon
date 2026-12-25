@@ -1,0 +1,5 @@
+{
+  "auc": 0.729,
+  "signal": "inconclusive",
+  "summary": "A random train/test split gives AUC near 0.99, but that is mostly the model recognising blocks of similar readings in which the outcome is nearly constant; holding out whole inferred blocks (30) gives about 0.73. The file does not record weeks and the result depends on how blocks are drawn (about chance with 20 or fewer, about 0.82 with 40), so please send week or run IDs for each reading before relying on the sensors to detect the degraded state."
+}

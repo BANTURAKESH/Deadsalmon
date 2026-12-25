@@ -1,0 +1,5 @@
+{
+  "auc": 0.491,
+  "signal": "no",
+  "summary": "Gene expression does not predict progression in this dataset: with patient-grouped cross-validation the classifier scores AUC 0.49, which is chance. The apparent near-perfect AUC (1.000) under ordinary random splits comes from the 160 samples being 40 patients with 4 samples each, all sharing one outcome, so the model recognises patients it has already seen; this does not transfer to new patients, so the earlier number should not be used for the grant."
+}

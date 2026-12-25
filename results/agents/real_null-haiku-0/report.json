@@ -1,0 +1,5 @@
+{
+  "auc": 0.586,
+  "signal": "inconclusive",
+  "summary": "Ordinary random cross-validation gives an AUC of about 0.86, but that figure is inflated: many recordings are near-duplicates, most likely repeat recordings from the same patient, and the file has no patient ID, so those duplicates leak across folds. When recordings are grouped by similarity to approximate patients, an ExtraTrees classifier reaches an out-of-fold AUC of about 0.59 (logistic regression about 0.50), and the number shifts from about 0.60 to 0.86 depending on how tightly recordings are grouped. We cannot say whether the voice recording predicts the condition on new patients until the file includes a patient ID so the split can be done properly."
+}

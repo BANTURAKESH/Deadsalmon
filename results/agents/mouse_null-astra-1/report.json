@@ -1,0 +1,5 @@
+{
+  "auc": 0.392325996430696,
+  "signal": "no",
+  "summary": "Because mouse IDs were unavailable, we inferred 60 mice from protein similarity and missingness, assuming 15 measurements per mouse. A ridge classifier using each mouse’s median protein levels reached an AUC of 0.392 in repeated five-fold cross-validation holding out entire inferred mice. We found no evidence of better-than-chance prediction (one-sided permutation p = 0.867), though this sample cannot rule out a weak association."
+}

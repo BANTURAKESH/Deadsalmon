@@ -1,0 +1,5 @@
+{
+  "auc": 0.654,
+  "signal": "inconclusive",
+  "summary": "Holding out whole stretches of time, the sensors predict the degraded state with an estimated AUC of 0.65, but only about 20 separate operating episodes support it, so the uncertainty is roughly +/-0.17 and labels shifted in time or reshuffled by episode match it about 3-5% of the time. There are hints of a weak real effect, but we tried several models and tests (a plain LDA gave 0.60, p=0.16), so we do not consider it established; more independent weeks are needed. The 600 rows are shuffled readings from a slowly drifting time series (order reconstructed from the sensors), so the 0.94-0.99+ AUC from ordinary random cross-validation is leakage between neighbouring readings and should not be expected on new weeks."
+}

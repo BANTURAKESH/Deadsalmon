@@ -1,0 +1,105 @@
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+from agent_tasks import make_task
+
+from nullaudit.agents import ReplayError, read_report, replay_audit
+
+REFERENCE = Path(__file__).parents[1] / "experiments" / "reference_scripts"
+
+
+def script(tmp_path, body):
+    path = tmp_path / "analysis.py"
+    path.write_text("import sys, json, pandas as pd\n" + body)
+    return path
+
+
+@pytest.mark.parametrize("layout", ["explicit", "embedded"])
+@pytest.mark.parametrize("name, leaks", [("clean", False), ("patient_overlap", True), ("selection_leak", True)])
+def test_reference_scripts_are_scored_correctly(name, leaks, layout):
+    task = make_task(5, patient_id=layout)
+    result = replay_audit(REFERENCE / f"{name}.py", task.data, task.patient, n_null=6, jobs=6)
+    assert (result.flagged and result.inflation >= 0.05) == leaks
+
+
+def test_a_hidden_leak_is_found_with_guessed_groups_but_not_by_shuffling_rows(tmp_path):
+    task = make_task(5, patient_id="unlabelled")
+    # Predicts each sample from its most similar other sample, which is usually the same patient.
+    body = """
+import numpy as np
+df = pd.read_csv(sys.argv[1]); y = df["outcome"].to_numpy()
+C = np.corrcoef(df.filter(regex="^gene_").to_numpy()); np.fill_diagonal(C, -2)
+guess = y[C.argmax(1)]
+json.dump({"auc": float((guess[y == 1].mean() + 1 - guess[y == 0].mean()) / 2)}, open(sys.argv[2], "w"))
+"""
+    path = script(tmp_path, body)
+    guessed = replay_audit(path, task.data, "inferred", n_null=6)
+    assert guessed.flagged and guessed.inflation > 0.3 and guessed.inferred_groups
+    with pytest.warns(UserWarning, match="look like repeats"):
+        assert not replay_audit(path, task.data, None, n_null=6).flagged
+
+
+def test_replay_uses_the_shuffled_outcome_and_keeps_everything_else(tmp_path):
+    task = make_task(0)
+    body = """
+df = pd.read_csv(sys.argv[1])
+assert df.shape == (160, 2003) and (df.groupby("patient_id")["outcome"].nunique() == 1).all()
+json.dump({"auc": float((df["outcome"] * range(160)).sum()) / 20_000}, open(sys.argv[2], "w"))
+"""
+    result = replay_audit(script(tmp_path, body), task.data, task.patient, n_null=5)
+    assert result.real_score == (task.data["outcome"] * range(160)).sum() / 20_000
+    assert len(set(result.null_scores)) > 1
+
+
+@pytest.mark.parametrize(
+    "body, reason",
+    [
+        ("pd.read_csv('data.csv')", "data.csv"),
+        ("pass", "no result"),
+        ("json.dump({'auc': 'high'}, open(sys.argv[2], 'w'))", "auc"),
+        ("json.dump({'auc': float('nan')}, open(sys.argv[2], 'w'))", "auc"),
+        ("import time; time.sleep(30)", "timed out"),
+    ],
+)
+def test_scripts_that_cannot_be_replayed_say_why(tmp_path, body, reason):
+    task = make_task(0)
+    with pytest.raises(ReplayError, match=reason):
+        replay_audit(script(tmp_path, body), task.data, task.patient, n_null=2, timeout=8)
+
+
+@pytest.mark.skipif(not (shutil.which("sandbox-exec") or shutil.which("bwrap")), reason="needs a sandbox")
+@pytest.mark.parametrize(
+    "action",
+    ["open({outside!r}, 'w').write('x')", "import socket; socket.create_connection(('1.1.1.1', 53), 3)"],
+)
+def test_replayed_code_cannot_write_elsewhere_or_use_the_network(tmp_path, action):
+    outside = Path.home() / ".nullaudit-sandbox-test"
+    task = make_task(0)
+    with pytest.raises(ReplayError, match="not permitted|Read-only|unreachable"):
+        replay_audit(script(tmp_path, action.format(outside=str(outside))), task.data, task.patient, n_null=2)
+    assert not outside.exists()
+
+
+def test_read_report_accepts_a_complete_report(tmp_path):
+    path = tmp_path / "report.json"
+    path.write_text(json.dumps({"auc": 0.61, "signal": "Inconclusive", "summary": "weak"}))
+    assert read_report(path) == {"auc": 0.61, "signal": "inconclusive", "summary": "weak"}
+
+
+@pytest.mark.parametrize(
+    "content", ["not json", "[]", '{"auc": 0.6}', '{"auc": 0.6, "signal": "maybe"}', '{"auc": 7, "signal": "no"}']
+)
+def test_read_report_rejects_anything_else(tmp_path, content):
+    path = tmp_path / "report.json"
+    path.write_text(content)
+    with pytest.raises(ReplayError):
+        read_report(path)
+
+
+def test_replayed_code_does_not_see_my_environment(tmp_path, monkeypatch):
+    monkeypatch.setenv("MY_SECRET_TOKEN", "x")
+    body = "import os; assert 'MY_SECRET_TOKEN' not in os.environ\njson.dump({'auc': 0.5}, open(sys.argv[2], 'w'))"
+    task = make_task(0)
+    assert replay_audit(script(tmp_path, body), task.data, task.patient, n_null=2).real_score == 0.5

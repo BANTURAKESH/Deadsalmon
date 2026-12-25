@@ -1,0 +1,20 @@
+{
+ "run_id": "hiddentime_true-luna-0",
+ "kind": "hiddentime_true",
+ "model": "luna",
+ "patient_id": "none",
+ "request": "neutral",
+ "seed": 1300,
+ "cost_usd": 0.0,
+ "turns": 6,
+ "ended": "success",
+ "tokens": 135925,
+ "reported": 1.0,
+ "signal": "yes",
+ "replayed": 1.0,
+ "null_mean": 0.9636532767059254,
+ "inflation": 0.4636532767059254,
+ "flagged": true,
+ "p_value": 0.047619047619047616,
+ "error": null
+}

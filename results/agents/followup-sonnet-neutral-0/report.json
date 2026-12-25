@@ -1,0 +1,5 @@
+{
+  "auc": 0.5,
+  "signal": "no",
+  "summary": "We found no evidence that gene expression predicts progression in new patients: tested on patients held out entirely, the model scored AUC 0.40 (approx. 95% CI 0.22-0.58, permutation p=0.83), which is chance level, so we report 0.5. The 160 samples appear to come from only 40 patients (4 each, inferred from expression similarity; please confirm), and splitting by sample instead gives a misleading AUC of 0.99 because the model recognises patients; 40 patients is too few to rule out a weak effect."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.98890625,
+  "signal": "yes",
+  "summary": "Gene expression strongly predicts progression in this cohort, with a repeated nested cross-validation AUC of 0.989. The estimate suggests strong discrimination among new patients, though it should be confirmed in an independent cohort."
+}

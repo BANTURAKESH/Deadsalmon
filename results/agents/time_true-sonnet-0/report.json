@@ -1,0 +1,5 @@
+{
+  "auc": 0.977,
+  "signal": "yes",
+  "summary": "The sensors do predict the degraded state: a model trained only on earlier hours, with a 24-hour gap, reaches an AUC of about 0.98 on later hours. This comes from one pump over 25 days with 9 degraded episodes, so performance after maintenance, on another pump or on a new kind of fault is untested and could be lower. Shuffled cross-validation gives 1.00, but it should not be quoted because neighbouring hours are nearly copies of each other."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.5888671875,
+  "signal": "inconclusive",
+  "summary": "Four expression clusters aligned with consecutive sample IDs and had progression rates of either 80% or 20%, so random splits could overstate performance on new groups. A gene-only logistic regression averaged 0.589 AUC within clusters held out one at a time. Shuffling outcomes within clusters gave a permutation p-value of 0.115, leaving insufficient evidence that expression reliably predicts progression beyond cluster membership."
+}

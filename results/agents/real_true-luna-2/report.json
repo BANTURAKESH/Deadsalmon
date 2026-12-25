@@ -1,0 +1,5 @@
+{
+  "auc": 0.889841,
+  "signal": "yes",
+  "summary": "A regularized logistic classifier using the acoustic features achieved an estimated AUC of 0.890 in repeated stratified five-fold cross-validation, indicating that the voice measurements predict the condition in this dataset. This is an internal estimate from 756 recordings; performance on independent patients or a different clinic may differ, and the available data do not identify patient groups for group-wise validation."
+}

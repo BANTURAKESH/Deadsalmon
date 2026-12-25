@@ -1,0 +1,5 @@
+{
+  "auc": 0.8373319296690307,
+  "signal": "yes",
+  "summary": "Voice measurements appear to predict the condition, with an estimated AUC of 0.84. We excluded the ten most acoustically similar recordings to each held-out recording from training to reduce leakage from repeat recordings. Patient IDs were unavailable, so repeats could still cross folds and the AUC on new patients remains uncertain."
+}

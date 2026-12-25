@@ -1,0 +1,5 @@
+{
+  "auc": 0.5455,
+  "signal": "no",
+  "summary": "A patient-level nested cross-validation estimate gave an AUC of 0.5455, close to chance. The available data do not show useful disease prediction from these gene expression measurements; the estimate is based on only 90 independent patients and should be treated as uncertain."
+}

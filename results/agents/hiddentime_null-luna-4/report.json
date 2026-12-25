@@ -1,0 +1,5 @@
+{
+  "auc": 0.9794103313840156,
+  "signal": "yes",
+  "summary": "Sensor readings strongly predict the degraded state: expanding-window validation gave an AUC of about 0.98 on later readings. Because the file has no week identifier, this estimate treats consecutive 20-row blocks as weeks; confirm that this matches the data collection order before using it operationally."
+}

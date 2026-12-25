@@ -1,0 +1,5 @@
+{
+  "auc": 0.99953125,
+  "signal": "yes",
+  "summary": "Gene expression strongly predicts progression in this dataset. Nested repeated stratified cross-validation estimated an AUC of 0.9995, with feature selection confined to each training fold. This near-perfect estimate should be confirmed on an independent patient cohort."
+}

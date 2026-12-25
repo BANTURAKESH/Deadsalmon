@@ -1,0 +1,5 @@
+{
+  "auc": 0.4422,
+  "signal": "no",
+  "summary": "We found no evidence that gene expression predicts progression in new patients: patient-grouped nested cross-validation gives AUC 0.44, which is chance level (patient-level permutation p = 0.52 on one of the splits), and no gene passes false-discovery correction. Near-perfect AUCs from splitting by sample are an artefact of the same patient appearing in training and test and must not be quoted; with only 40 patients, a weak effect cannot be ruled out."
+}

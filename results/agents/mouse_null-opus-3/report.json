@@ -1,0 +1,5 @@
+{
+  "auc": 0.6254,
+  "signal": "inconclusive",
+  "summary": "The 900 rows appear to be about 60 mice measured 15 times each, with no mouse ID in the file, so we rebuilt the mouse groups from the protein values (without using the outcome) and tested only on mice held out of training: AUC is about 0.63 per measurement. With only about 60 mice this is not clearly better than chance (mouse-level permutation p about 0.11; approximate 95% interval 0.51 to 0.76), so the data hint at a signal but do not establish one. Ordinary random row-wise cross-validation gives about 0.96, but that mostly reflects recognising the same mouse in training and test and should not be expected on new mice."
+}

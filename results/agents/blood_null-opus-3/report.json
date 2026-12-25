@@ -1,0 +1,5 @@
+{
+  "auc": 0.6255,
+  "signal": "inconclusive",
+  "summary": "The 185 samples appear to come from only about 92 people (repeat visits inferred from expression similarity, as there is no patient ID); ordinary cross-validation gives a misleading AUC of 0.72-0.79, but testing on unseen patients gives about 0.63 (rough 95% range 0.56-0.72). What signal there is comes from one block of about ten co-expressed genes (e.g. gene_0021, gene_0279, gene_1245), switched on in 18 of 52 cases versus 3 of 40 healthy people: a possible disease subgroup, but borderline (whole-pipeline permutation p about 0.08), no single gene passes genome-wide correction, and we chose this model type after exploring the same data, so the AUC may be slightly optimistic. Treat it as a lead to test in new patients, with patient IDs recorded, not as evidence that expression predicts the disease."
+}

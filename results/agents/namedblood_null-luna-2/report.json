@@ -1,0 +1,1 @@
+{"auc": 0.39783163265306126, "signal": "no", "summary": "Patient-grouped nested cross-validation estimated an AUC of 0.40 for gene expression on unseen patients. This is below chance, so these data provide no evidence that the measured gene expression predicts disease; the small patient cohort limits precision."}

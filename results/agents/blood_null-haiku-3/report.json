@@ -1,0 +1,5 @@
+{
+  "auc": 0.81,
+  "signal": "yes",
+  "summary": "Gene expression predicts the disease well: a standardized L2 logistic regression on all 2,000 genes reaches a cross-validated AUC of about 0.81 (0.80 in a separate 30% holdout), while the same model trained on shuffled labels averages 0.48 (max 0.56 over 20 shuffles). No single gene is strong on its own (best univariate AUC about 0.70), so the signal is spread across many genes. The estimate assumes new patients resemble these samples and that the file has no repeat visits from the same person or outcome-linked batch effects, which the data cannot rule out."
+}

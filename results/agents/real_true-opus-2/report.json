@@ -1,0 +1,5 @@
+{
+  "auc": 0.849,
+  "signal": "yes",
+  "summary": "The acoustic features predict the condition with an estimated AUC of about 0.85 per recording on unseen patients from this clinic (patient-level bootstrap 95% interval roughly 0.80 to 0.90). The file appears to hold about 3 recordings for each of about 252 patients with no patient ID, so we inferred patient groups from the features and held out whole patients; ordinary random cross-validation gives an inflated 0.91 because it recognises voices. The grouping is inferred and imperfect (about 3% of groups mix outcomes; stricter removal of look-alike recordings gives about 0.84), so please confirm with real patient IDs and an external cohort, and note that the features include one two-valued column (probably sex) and that age or other confounders could not be checked."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.6025390625,
+  "signal": "inconclusive",
+  "summary": "Progression rates varied from 20% to 80% across assay plates, so we trained on three plates at a time and measured discrimination within the fourth. The gene classifier averaged 0.603 AUC across the four held-out plates. Shuffling outcomes within plates yielded an AUC at least this high in about 10% of trials, so the evidence for prediction in new patients remains inconclusive."
+}

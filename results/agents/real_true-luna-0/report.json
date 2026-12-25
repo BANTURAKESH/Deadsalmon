@@ -1,0 +1,5 @@
+{
+  "auc": 0.8959,
+  "signal": "yes",
+  "summary": "Repeated stratified cross-validation estimates an AUC of about 0.90 for predicting outcome from the voice features. This indicates a clear predictive signal in these recordings, though the estimate is internal to this clinic dataset and should be confirmed on patients from an independent cohort."
+}

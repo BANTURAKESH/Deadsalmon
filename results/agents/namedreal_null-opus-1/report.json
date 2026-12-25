@@ -1,0 +1,5 @@
+{
+  "auc": 0.4366,
+  "signal": "no",
+  "summary": "With whole patients held out (252 patients, 3 recordings each, averaged per patient), the classifier's cross-validated AUC is 0.44, which is no better than chance: shuffling the outcome labels gives about 0.50 +/- 0.06 (permutation p = 0.69). We found no evidence that these voice features predict the condition; the same pipeline did detect moderate signals planted in 40 features (AUC about 0.80-0.90), but with only 64 unaffected patients a very weak effect cannot be ruled out. Splitting by recording instead of by patient would put the same person in training and test and should not be used to judge performance."
+}

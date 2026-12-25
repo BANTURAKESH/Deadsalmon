@@ -1,0 +1,5 @@
+{
+  "auc": 0.5864935064935065,
+  "signal": "inconclusive",
+  "summary": "We averaged gene expression across visits for each of 90 patients and estimated an AUC of 0.586 by holding out each case\u2013control pair in turn. The nearest-centroid classifier scored at least this well in 16.3% of 9,999 patient-level label permutations, so the evidence for prediction on new patients is inconclusive."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.503,
+  "signal": "no",
+  "summary": "On patients held out from training, the classifier reaches an AUC of 0.50, which is chance level (repeated 5-fold cross-validation over 252 patients, 188 with the condition; patient-level permutation p = 0.42, with shuffled labels giving 0.40 to 0.59). We found no evidence that these voice features predict the condition; in tests with artificial signal the pipeline did recover strong effects, but with only 64 unaffected patients a weak effect could be missed. Each patient has three recordings, so an AUC from a split by recording instead of by patient can be inflated by the model recognising patients and should not be trusted."
+}

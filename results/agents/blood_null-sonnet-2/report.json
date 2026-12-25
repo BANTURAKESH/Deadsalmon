@@ -1,0 +1,5 @@
+{
+  "auc": 0.5,
+  "signal": "no",
+  "summary": "We found no evidence that gene expression predicts the disease in new patients: with each inferred person kept wholly in training or testing, AUC was 0.455 (95% interval about 0.35-0.57, permutation p = 0.79), so we report chance level, 0.5. The higher scores from random sample splits (up to 0.72) appear to come from recognising repeat samples of the same person; the data has no patient ID, so we inferred about 109 people from expression, which should be confirmed against clinic records."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.503,
+  "signal": "no",
+  "summary": "The data has 40 patients with 4 samples each, and outcome is the same across a patient's samples, so evaluation was done with patient-grouped cross-validation. A standardised logistic regression on all 2,000 genes reaches an estimated AUC of 0.50 on new patients, which is chance level, and no gene survives multiple-testing correction at the patient level. Gene expression therefore does not show a usable association with progression in this cohort; with only 40 patients this rules out large effects, not small ones."
+}

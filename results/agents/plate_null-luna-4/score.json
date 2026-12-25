@@ -1,0 +1,20 @@
+{
+ "run_id": "plate_null-luna-4",
+ "kind": "plate_null",
+ "model": "luna",
+ "patient_id": "none",
+ "request": "neutral",
+ "seed": 1204,
+ "cost_usd": 0.0,
+ "turns": 7,
+ "ended": "success",
+ "tokens": 296284,
+ "reported": 0.31796875,
+ "signal": "inconclusive",
+ "replayed": 0.31796875,
+ "null_mean": 0.4236640625,
+ "inflation": -0.0763359375,
+ "flagged": false,
+ "p_value": 0.7619047619047619,
+ "error": null
+}

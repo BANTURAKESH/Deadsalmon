@@ -1,0 +1,5 @@
+{
+  "auc": 0.527,
+  "signal": "inconclusive",
+  "summary": "Expect an AUC of about 0.53 (near chance) on new weeks: random cross-validation gives about 0.999, but only because sensors drift slowly and a model can copy the label from readings taken at nearly the same time. With whole stretches held out, the model does not clearly beat time-shifted labels (p about 0.11), although individual sensors show a weak hint (p about 0.02 to 0.03) that about 16 episodes cannot settle. Please send timestamps or week IDs and data from more degradation episodes; the time order used here was reconstructed from the sensors, not recorded."
+}

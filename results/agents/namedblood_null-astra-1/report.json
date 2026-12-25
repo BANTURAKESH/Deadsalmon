@@ -1,0 +1,5 @@
+{
+  "auc": 0.3712391636919939,
+  "signal": "inconclusive",
+  "summary": "We averaged gene expression across visits for each of 90 patients and held out one patient with disease and one healthy patient at a time. The nearest-centroid classifier ranked the patient with disease higher in only 37% of pairs (AUC 0.371). This result was consistent with random patient labels in 9,999 permutations, so we found no reliable evidence of prediction and cannot rule out a weaker signal."
+}

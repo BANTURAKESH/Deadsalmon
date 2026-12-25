@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nullaudit"
+version = "0.0.1"
+description = "Test whether a whole ML pipeline finds signal in data that has none."
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Rakesh" }]
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy"]
+
+[project.scripts]
+nullaudit = "nullaudit.cli:main"
+
+[project.optional-dependencies]
+replay = ["pandas"]
+experiments = ["scikit-learn", "joblib", "pandas"]
+test = ["pytest", "scikit-learn", "joblib", "pandas"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "experiments"]
+testpaths = ["tests"]

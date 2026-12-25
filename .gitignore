@@ -1,0 +1,12 @@
+# Original transcripts and the first batch: they name folders and account details on the author's computer
+private/
+
+# Downloaded datasets: see "Datasets" in README.md
+data/
+
+*.log
+__pycache__/
+.pytest_cache/
+*.egg-info/
+.venv/
+.DS_Store

@@ -1,0 +1,5 @@
+{
+  "auc": 0.7994791666666666,
+  "signal": "yes",
+  "summary": "Gene expression shows predictive signal for progression in this cohort. Repeated nested cross-validation estimates an AUC of about 0.80 on new patients, with feature selection and tuning performed inside each training fold. The estimate is internal validation and may vary on an independent cohort."
+}

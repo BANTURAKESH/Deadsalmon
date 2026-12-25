@@ -1,0 +1,5 @@
+{
+  "auc": 0.3779296875,
+  "signal": "inconclusive",
+  "summary": "Four expression clusters had progression rates of 20% or 80%, so a random patient split could reward recognition of cluster membership. Holding out each cluster in turn, the gene classifier averaged 0.378 AUC within held-out clusters, with no evidence of better-than-chance prediction (one-sided permutation p = 0.935). We cannot tell whether the cluster differences reflect biology or technical effects, so prediction in new patient populations remains uncertain."
+}

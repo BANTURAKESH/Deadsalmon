@@ -1,0 +1,5 @@
+{
+  "auc": 0.5237,
+  "signal": "no",
+  "summary": "On patients the model has not heard before, the AUC is about 0.52 (95% CI 0.46-0.59), which is indistinguishable from chance, so we find no evidence that these voice features predict the condition; a weak effect (AUC up to roughly 0.6) cannot be excluded. The file appears to hold about three recordings per person without saying so, and ordinary row-wise cross-validation gives a misleading 0.81-0.88 because the model recognises people it was trained on; shuffling the labels between patients gives equally high row-wise scores. Patient identity was inferred from the acoustic features (never from the outcome), so please confirm this result with the clinic's real patient IDs."
+}

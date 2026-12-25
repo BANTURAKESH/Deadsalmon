@@ -1,0 +1,5 @@
+{
+  "auc": 0.555,
+  "signal": "inconclusive",
+  "summary": "On patients the model has not seen, cross-validated AUC is about 0.56 (0.47 to 0.63 across fold assignments), too weak for use on new patients; a separate fixed-model check gave 0.61 with patient-level permutation p = 0.08. With only 40 patients we can neither claim nor rule out a modest signal. The AUC of 1.0 from random sample-level cross-validation is an artefact of the same patient appearing in both training and test, and should not be quoted."
+}

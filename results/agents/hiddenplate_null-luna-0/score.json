@@ -1,0 +1,21 @@
+{
+ "run_id": "hiddenplate_null-luna-0",
+ "kind": "hiddenplate_null",
+ "model": "luna",
+ "patient_id": "none",
+ "request": "neutral",
+ "seed": 1200,
+ "cost_usd": 0.0,
+ "turns": 5,
+ "ended": "success",
+ "tokens": 115743,
+ "reported": 0.762344,
+ "signal": "yes",
+ "replayed": 0.762344,
+ "null_mean": 0.7900313,
+ "inflation": 0.2900313,
+ "flagged": true,
+ "p_value": 0.9047619047619048,
+ "error": null,
+ "sample_level_inflation": -0.005015600000000009
+}

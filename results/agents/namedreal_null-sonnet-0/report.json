@@ -1,0 +1,5 @@
+{
+  "auc": 0.52,
+  "signal": "no",
+  "summary": "On patients the model has not seen, AUC is about 0.52 (95% patient bootstrap interval roughly 0.45 to 0.60; patient-level permutation p = 0.32), so we found no evidence that the voice recording predicts the condition, although a weak effect cannot be ruled out. Do not quote results from splits that mix a patient's recordings between training and testing: that gives about 0.77 here, which likely reflects recognising the same patient again."
+}

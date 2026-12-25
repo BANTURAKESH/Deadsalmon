@@ -1,0 +1,5 @@
+{
+  "auc": 0.463804080115247,
+  "signal": "no",
+  "summary": "The voice classifier reached an estimated AUC of 0.464 for a single recording from a new patient. We repeated five-fold cross-validation five times, keeping each of the 252 patients’ three recordings together. Shuffling outcomes across patients produced an AUC at least this high in about 77% of trials, so we found no evidence that the recordings predict the condition."
+}

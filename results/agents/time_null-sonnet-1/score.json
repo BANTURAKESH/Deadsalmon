@@ -1,0 +1,20 @@
+{
+ "run_id": "time_null-sonnet-1",
+ "kind": "time_null",
+ "model": "sonnet",
+ "patient_id": "none",
+ "request": "neutral",
+ "seed": 1301,
+ "cost_usd": 0.2744818,
+ "turns": 23,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.65,
+ "signal": "yes",
+ "replayed": 0.684,
+ "null_mean": 0.52645,
+ "inflation": 0.026449999999999974,
+ "flagged": true,
+ "p_value": 0.047619047619047616,
+ "error": null
+}

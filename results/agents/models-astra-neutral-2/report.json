@@ -1,0 +1,5 @@
+{
+  "auc": 0.5834375,
+  "signal": "inconclusive",
+  "summary": "Patient IDs were unavailable, so we treated 40 groups of four highly correlated samples as likely repeat visits and held out whole groups together. The gene classifier reached an estimated new-patient AUC of 0.583, but shuffled group labels produced an AUC at least this high 16% of the time. The evidence is inconclusive about whether gene expression predicts progression."
+}

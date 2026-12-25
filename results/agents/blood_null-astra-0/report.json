@@ -1,0 +1,5 @@
+{
+  "auc": 0.5659373524319219,
+  "signal": "inconclusive",
+  "summary": "The gene-based ridge classifier reached an estimated AUC of 0.566 in repeated five-fold validation that kept likely repeat visits together, compared with 0.808 when visits were split independently. Patient IDs were unavailable, so we inferred 86 groups from expression similarity and could not verify them. The modest advantage over chance leaves disease prediction in new patients uncertain."
+}

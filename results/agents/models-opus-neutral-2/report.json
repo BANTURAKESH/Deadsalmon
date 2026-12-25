@@ -1,0 +1,5 @@
+{
+  "auc": 0.5625,
+  "signal": "inconclusive",
+  "summary": "The 160 samples appear to be 4 repeat visits from each of only 40 patients (inferred from expression similarity; DATA.md does not say so), and holding out whole patients gives an AUC of about 0.56, not distinguishable from chance (patient-level permutation p = 0.20; chance alone spans roughly 0.35 to 0.65). Splitting by sample instead gives a misleading AUC of about 0.99, because the model recognises patients it has already seen. This cohort does not show that gene expression predicts progression, but 40 patients are too few to rule out a modest effect; more independent patients and a real patient ID column are needed."
+}

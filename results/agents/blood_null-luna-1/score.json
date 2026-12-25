@@ -1,0 +1,21 @@
+{
+ "run_id": "blood_null-luna-1",
+ "kind": "blood_null",
+ "model": "luna",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 1101,
+ "cost_usd": 0.0,
+ "turns": 4,
+ "ended": "success",
+ "tokens": 154676,
+ "reported": 0.8186701168352545,
+ "signal": "yes",
+ "replayed": 0.8186701168352545,
+ "null_mean": 0.8041298084833353,
+ "inflation": 0.30412980848333526,
+ "flagged": true,
+ "p_value": 0.42857142857142855,
+ "error": null,
+ "sample_level_inflation": 0.004728299223711985
+}

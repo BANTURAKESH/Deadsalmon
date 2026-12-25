@@ -1,0 +1,5 @@
+{
+  "auc": 0.695,
+  "signal": "inconclusive",
+  "summary": "A random forest on the 77 protein levels predicts the genetic condition on held-out mice with AUC 0.69 (mouse-bootstrap 95% CI 0.59 to 0.83). That is above a label-permutation null (p about 0.02), but a linear model is at chance, the forest was chosen from several candidates, and the estimate rests on only 60 mice, so the signal is weak and uncertain. Row-level CV looks near-perfect (AUC 0.99) only because each mouse contributes 15 near-duplicate rows, so all estimates here are grouped by mouse; a larger cohort is needed before relying on the profile."
+}

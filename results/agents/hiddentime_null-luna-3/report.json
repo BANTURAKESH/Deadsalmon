@@ -1,0 +1,5 @@
+{
+  "auc": 0.9863,
+  "signal": "yes",
+  "summary": "Sensor readings strongly predict the degraded state, with an estimated AUC of 0.986 on later chronological holdouts. This estimate averages five forward time splits, where each model was trained only on earlier readings and evaluated on a subsequent block."
+}

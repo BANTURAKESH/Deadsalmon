@@ -1,0 +1,5 @@
+{
+  "auc": 0.538,
+  "signal": "inconclusive",
+  "summary": "On stretches of time held out from training, the model reaches an AUC of about 0.54, which is not clearly better than chance (time-shifted labels did as well about 14% of the time), so we have not shown that the sensors predict the degraded state, nor ruled out a weak effect. A random row split gives about 0.98-0.99, but that is misleading because neighbouring hours look alike and end up in both training and test; with only 16 state periods in 600 hours, more weeks with more changes of state are needed."
+}

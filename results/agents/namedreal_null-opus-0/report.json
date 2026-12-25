@@ -1,0 +1,5 @@
+{
+  "auc": 0.5411,
+  "signal": "no",
+  "summary": "In 252 patients (188 with the condition, 64 without; 3 recordings each), cross-validation that keeps each patient's recordings together gives an AUC of 0.54, which is indistinguishable from chance (patient-level label permutation p = 0.23; approximate 95% range 0.43 to 0.65). No single feature beats chance after accounting for the 753 tested (best AUC 0.62, permutation p = 0.63), and a recording-level boosted-tree check gave 0.50. These recordings show no evidence of predicting the condition; a strong effect is unlikely, but with only 64 unaffected patients a weak one cannot be excluded."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.9813,
+  "signal": "yes",
+  "summary": "Forward validation on later contiguous operating blocks gives an estimated AUC of 0.981. Sensor readings strongly predict degraded state on unseen future periods in this dataset."
+}

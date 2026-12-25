@@ -1,0 +1,5 @@
+{
+  "auc": 0.8023265700349035,
+  "signal": "yes",
+  "summary": "Gene expression appears to predict disease, with an estimated AUC of 0.80 in repeated five-fold validation of a ridge classifier. Because patient IDs were unavailable, we inferred 86 likely patient groups from expression similarity and sampled one visit per group per repeat. Alternative grouping thresholds gave AUCs of 0.78 to 0.80, but missed repeat visits could inflate the estimate for new patients."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.99,
+  "signal": "yes",
+  "summary": "Gene expression predicts progression: within-batch, nested cross-validated AUC is about 0.99, from a small set of genes. The samples fall into four expression clusters that look like processing batches, with progression rates of 20% or 80%, so please confirm this with the lab; the model needs each new batch normalised (using several samples from it) and the AUC compares only patients in the same batch. This is internal validation on 160 patients, so expect it may be lower on an independent cohort and validate there before any clinical use."
+}

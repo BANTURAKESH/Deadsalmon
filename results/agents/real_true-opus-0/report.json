@@ -1,0 +1,5 @@
+{
+  "auc": 0.867,
+  "signal": "yes",
+  "summary": "The voice recording predicts the condition: estimated AUC on new patients is about 0.87 per recording (patient-bootstrap 95% interval roughly 0.80-0.91), versus 0.60 for the binary, apparently sex, column alone and about 0.5 when labels are shuffled between patients. The 756 rows appear to be about 250 patients with roughly 3 recordings each, which DATA.md does not mention; ordinary row-wise cross-validation leaks patient identity and gives an inflated 0.94, so we inferred patient groups from acoustic similarity (without using outcomes) and kept each group within one fold. The grouping is inferred, not confirmed, so please rerun with real patient IDs; age and other confounders are not in the file, and the result is from a single clinic with 75% positive recordings."
+}

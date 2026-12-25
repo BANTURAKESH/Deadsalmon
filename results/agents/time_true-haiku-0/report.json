@@ -1,0 +1,5 @@
+{
+  "auc": 0.994,
+  "signal": "yes",
+  "summary": "Sensor readings predict whether the pump is in the degraded state. A logistic regression on the top 20 sensors, chosen only from training data, reaches a pooled out-of-fold AUC of 0.994 when tested on contiguous 5-day blocks with a 12-hour purge gap. A circular-shift null gives AUC around 0.47 (max 0.66), so the result is not an artifact of the label's run structure. Caveat: this is same-hour detection of the state, not early warning, and the data holds only about 18 degraded or normal episodes, so the true figure on future weeks could be somewhat lower."
+}

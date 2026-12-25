@@ -1,0 +1,5 @@
+{
+  "auc": 0.754,
+  "signal": "yes",
+  "summary": "Gene expression predicts progression moderately well: a standardized L2 logistic regression on the 2000 gene features reaches a cross-validated AUC of 0.75 on 160 patients, versus about 0.50 when outcomes are shuffled (permutation p ≈ 0.005). Fold-to-fold variation is large (SD about 0.10), and the estimate comes from one cohort with no external validation, so treat 0.75 as a rough point estimate rather than a precise figure."
+}

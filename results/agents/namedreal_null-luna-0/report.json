@@ -1,0 +1,5 @@
+{
+  "auc": 0.4924553043735225,
+  "signal": "no",
+  "summary": "A regularized logistic classifier using the acoustic feature columns reached an out-of-patient AUC of 0.492 with five-fold stratified patient-grouped validation. This is essentially chance-level performance, so these recordings show no predictive signal for the condition in this dataset."
+}

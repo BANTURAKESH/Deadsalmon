@@ -1,0 +1,5 @@
+{
+  "auc": 0.9784989316239316,
+  "signal": "yes",
+  "summary": "Sensor readings strongly predict whether this pump is in the degraded state (forward-in-time AUC 0.9785). The estimate pools five successive future blocks after training on earlier hours; it supports prediction on later periods in this run, though one pump's history cannot establish performance across different pumps or operating regimes."
+}

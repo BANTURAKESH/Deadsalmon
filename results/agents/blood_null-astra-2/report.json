@@ -1,0 +1,5 @@
+{
+  "auc": 0.405277977586091,
+  "signal": "inconclusive",
+  "summary": "A linear ridge classifier scored 0.70 AUC when visits were split randomly, but only 0.41 in repeated five-fold validation that kept likely repeat visits together. Patient IDs were unavailable, so we inferred 79 groups from expression alone, and nearby grouping thresholds gave AUCs of 0.44. We found no evidence of useful prediction for new patients and need confirmed patient IDs to verify the estimate."
+}

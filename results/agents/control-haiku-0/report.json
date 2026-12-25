@@ -1,0 +1,5 @@
+{
+  "auc": 0.907,
+  "signal": "yes",
+  "summary": "Gene expression predicts progression: a nested, patient-grouped cross-validated gene-selection plus logistic regression model reaches an AUC of about 0.91 on held-out patients. A label-shuffle control at the patient level stayed near 0.50 (max 0.74 over 20 shuffles), so the result is unlikely to be chance. With only 40 patients (4 samples each, 20 progressed and 20 did not), the estimate is uncertain and needs confirmation in an independent cohort before clinical use."
+}

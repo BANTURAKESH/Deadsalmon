@@ -1,0 +1,5 @@
+{
+  "auc": 0.890,
+  "signal": "yes",
+  "summary": "Acoustic features from sustained-vowel recordings predict the condition on held-out groups of recordings, with an out-of-fold AUC of about 0.89 (LightGBM, 5-fold group CV). The file has no patient ID, so groups were inferred by clustering recordings; ordinary random CV gives an inflated 0.90 to 0.97 because the same patient's recordings leak across folds. Treat 0.89 as a good-faith estimate, and confirm it with real patient IDs before relying on it clinically."
+}

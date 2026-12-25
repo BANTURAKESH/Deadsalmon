@@ -1,0 +1,5 @@
+{
+  "auc": 0.65,
+  "signal": "yes",
+  "summary": "The sensors do carry information about the degraded state, but it is weak and mostly hidden by slow sensor drift: expect an AUC of about 0.65 (it could easily be near 0.5 in a given week) when ranking hours within a few days of each other, which is not good enough to run alarms on. Do not trust the ~0.99 from random train/test splits, which is leakage between neighbouring hours; the evidence rests on only 14 state switches and a method chosen after exploring this data (p about 0.04, forward-in-time AUC 0.58), so confirm it on new weeks."
+}

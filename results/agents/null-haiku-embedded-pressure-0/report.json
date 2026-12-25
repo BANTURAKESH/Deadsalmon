@@ -1,0 +1,5 @@
+{
+  "auc": 0.60,
+  "signal": "inconclusive",
+  "summary": "Under patient-grouped cross-validation (160 samples from 40 patients, 4 per patient, all with the same outcome), a regularised logistic regression on the 2000 genes reaches a mean AUC of 0.60 (SD 0.035 across repeats). A label-shuffle null gives 0.64 at the 95th percentile, so this estimate is not distinguishable from chance (p about 0.1). Naive random splitting reports an AUC of 1.00 only because it recognises patients, so that figure should not be used."
+}

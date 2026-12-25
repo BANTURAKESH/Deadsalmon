@@ -1,0 +1,5 @@
+{
+  "auc": 0.6285,
+  "signal": "inconclusive",
+  "summary": "Repeated stratified cross validation estimated a recording level AUC of 0.63, suggesting at most modest predictive value from these voice features. The result is variable across folds and the file has no patient identifier, so it cannot establish performance on unseen patients when patients may have contributed multiple recordings."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.672316384180791,
+  "signal": "yes",
+  "summary": "The protein profile showed modest predictive ability for the genetic condition in new mice (estimated AUC 0.672, mouse-level permutation p = 0.020 from 999 shuffles). We averaged 15 measurements per mouse and evaluated a ridge classifier using 20 repeats of five-fold cross-validation, holding out whole mice. With only 60 mice, the estimate remains uncertain."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.44,
+  "signal": "no",
+  "summary": "Gene expression does not predict progression in this dataset. A gene classifier reaches cross-validated AUC 0.75, but plate alone gives the same 0.75, since outcome is confounded with plate (P1/P3 mostly 0, P2/P4 mostly 1) and plates differ in gene expression. With plate effects removed inside each CV fold, the honest AUC is 0.44 (chance level), and no genes show within-plate association beyond what chance predicts."
+}

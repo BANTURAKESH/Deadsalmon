@@ -1,0 +1,5 @@
+{
+  "auc": 0.533203125,
+  "signal": "inconclusive",
+  "summary": "Progression rates varied from 20% to 80% across assay plates, so plate effects could mimic a predictive gene signature. The gene-only classifier achieved an AUC of 0.533 when we held out each plate in turn and compared patients within that plate. This result was consistent with chance in a within-plate permutation test (p = 0.352), so these data do not establish that expression predicts progression on new plates."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.5015625,
+  "signal": "inconclusive",
+  "summary": "The gene classifier achieved a cross-validated AUC of 0.502, with no evidence of better-than-chance prediction of progression (group permutation p = 0.496). We held out whole clusters of similar expression profiles together because the 160 samples formed 40 groups of four with identical outcomes within each group. Patient identifiers were unavailable, so these groups are proxies and performance on new patients remains unconfirmed."
+}

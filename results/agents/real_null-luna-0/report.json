@@ -1,0 +1,5 @@
+{
+  "auc": 0.7559,
+  "signal": "yes",
+  "summary": "The voice features show moderate predictive signal for the condition, with an estimated out-of-sample AUC of 0.756. This estimate comes from repeated stratified fivefold cross-validation on 756 recordings and should be treated as an internal estimate; performance on patients from a different clinic or recording setup may differ."
+}

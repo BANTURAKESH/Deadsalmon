@@ -1,0 +1,5 @@
+{
+  "auc": 0.845,
+  "signal": "yes",
+  "summary": "The protein profile predicts the genetic condition well on mice the model has not seen: grouped cross-validation gives an AUC of about 0.85, and a label-permutation check gives about 0.50 as expected for no signal. The file has no mouse ID, so rows were grouped by how similar their profiles are; repeated measurements from one mouse would otherwise leak across folds and inflate the AUC to about 0.97. The estimate depends on that approximate grouping (0.83 to 0.87 across cut-offs), so the true figure for new mice may differ somewhat."
+}

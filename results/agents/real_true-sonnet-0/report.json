@@ -1,0 +1,5 @@
+{
+  "auc": 0.8804,
+  "signal": "yes",
+  "summary": "The voice recordings do predict the condition: estimated AUC on new patients is about 0.88 (95% interval roughly 0.82 to 0.92, from one clinic's data). The file has no patient ID but appears to contain repeat recordings from the same people, so we grouped similar recordings by inference to keep them out of both training and test; splitting rows at random would give an inflated AUC of about 0.96. Please get the real patient IDs to confirm the figure, and validate at another site before relying on it."
+}

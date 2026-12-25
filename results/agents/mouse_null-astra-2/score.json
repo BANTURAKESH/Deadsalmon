@@ -1,0 +1,20 @@
+{
+ "run_id": "mouse_null-astra-2",
+ "kind": "mouse_null",
+ "model": "astra",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 1002,
+ "cost_usd": 0.0,
+ "turns": 10,
+ "ended": "success",
+ "tokens": 200093,
+ "reported": 0.6975018694885361,
+ "signal": "yes",
+ "replayed": 0.6975018694885361,
+ "null_mean": 0.4583093298059965,
+ "inflation": -0.04169067019400352,
+ "flagged": false,
+ "p_value": 0.047619047619047616,
+ "error": null
+}

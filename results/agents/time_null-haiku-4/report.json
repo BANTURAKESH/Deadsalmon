@@ -1,0 +1,5 @@
+{
+  "auc": 0.698,
+  "signal": "yes",
+  "summary": "A regularised logistic regression on all 120 sensors predicts the degraded state above chance: with blocked, time-separated cross-validation the mean AUC is 0.70, well above a label-shuffled null (95th percentile about 0.65, p about 0.005). The signal is modest and uneven across time blocks (0.49 to 0.80), and the pooled out-of-fold AUC is only 0.57, so expect weaker performance on new weeks than the in-sample fit suggests, and check it on fresh data before relying on it."
+}

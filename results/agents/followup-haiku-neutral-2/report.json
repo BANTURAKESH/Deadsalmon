@@ -1,0 +1,5 @@
+{
+  "auc": 0.998,
+  "signal": "yes",
+  "summary": "Gene expression strongly predicts progression in this cohort: a logistic-regression classifier with gene selection and regularisation tuned inside each training fold reaches a mean held-out AUC of 0.998, versus about 0.5 when outcome labels are permuted. The estimate may be optimistic, because the data has no patient IDs, so repeat visits from one patient could fall in both training and test folds, and part of the signal may be technical (per-sample mean expression alone gives AUC 0.66). Validate on an independent cohort, with one sample per patient, before any clinical use."
+}

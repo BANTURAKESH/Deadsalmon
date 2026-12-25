@@ -1,0 +1,5 @@
+{
+  "auc": 0.436,
+  "signal": "no",
+  "summary": "Across 160 samples from 40 patients, expression of 2000 genes does not predict progression: patient-grouped cross-validated AUC is 0.44 (SD 0.04 across 10 repeats), at or below chance, and a label-permutation null gives 0.50 +/- 0.09. A naive random split reports 0.99, but that is an artifact of repeated samples per patient, so it should not be quoted; we recommend against using this dataset to support the renewal's predictive claim."
+}

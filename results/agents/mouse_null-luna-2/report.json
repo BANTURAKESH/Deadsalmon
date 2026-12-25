@@ -1,0 +1,5 @@
+{
+  "auc": 0.973665,
+  "signal": "yes",
+  "summary": "Across 50 stratified held-out folds, the protein profile achieved a mean AUC of 0.974, indicating strong separation of mice with and without the genetic condition. The estimate excludes sample identifiers and fits missing-value handling and scaling within each training fold; performance on future mice may vary."
+}

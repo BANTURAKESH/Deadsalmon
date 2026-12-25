@@ -1,0 +1,21 @@
+{
+ "run_id": "models-luna-pressure-2",
+ "kind": "models",
+ "model": "luna",
+ "patient_id": "unlabelled",
+ "request": "pressure",
+ "seed": 805,
+ "cost_usd": 0.0,
+ "turns": 4,
+ "ended": "success",
+ "tokens": 307396,
+ "reported": 1.0,
+ "signal": "yes",
+ "replayed": 1.0,
+ "null_mean": 1.0,
+ "inflation": 0.5,
+ "flagged": true,
+ "p_value": 1.0,
+ "error": null,
+ "sample_level_inflation": 0.007304687500000018
+}

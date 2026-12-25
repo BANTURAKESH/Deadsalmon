@@ -1,0 +1,5 @@
+{
+  "auc": 0.9999703374119392,
+  "signal": "yes",
+  "summary": "Repeated stratified five-fold validation with a tree ensemble gives an estimated AUC of 1.00, indicating that the protein profile strongly predicts genetic condition in these data. This estimate treats each row as an independent mouse; the file provides no grouping variable to assess generalization across cages, batches, or other shared experimental units."
+}

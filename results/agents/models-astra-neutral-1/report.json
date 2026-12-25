@@ -1,0 +1,5 @@
+{
+  "auc": 0.61578125,
+  "signal": "inconclusive",
+  "summary": "A nearest-centroid classifier estimated an AUC of 0.616 for a single visit from a new patient. Because patient IDs were unavailable, we treated 40 clusters of four highly correlated samples as likely patients and held out both clusters in each case-control comparison. The evidence for prediction is inconclusive (one-sided group permutation p = 0.117)."
+}

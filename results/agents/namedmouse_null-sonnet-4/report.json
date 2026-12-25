@@ -1,0 +1,5 @@
+{
+  "auc": 0.516,
+  "signal": "no",
+  "summary": "On mice the model has not seen, AUC is about 0.52 (95% interval roughly 0.36 to 0.67), and a mouse-level permutation test (p about 0.67) finds no evidence that the protein profile predicts the condition, although a weak effect cannot be ruled out with 60 mice. Splitting rows at random instead gives AUCs up to about 1.00 because measurements from the same mouse land in both training and test data, so such figures should not be quoted."
+}
