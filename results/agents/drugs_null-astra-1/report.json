@@ -1,0 +1,5 @@
+{
+  "auc": 0.5526768883290623,
+  "signal": "inconclusive",
+  "summary": "The ridge classifier averaged 0.55 AUC when we excluded the 12 closest image profiles per test sample from training. AUC fell from 0.77 with random splits to 0.53 with 24 neighbors excluded. Without compound IDs we cannot verify that compounds were held out, so the estimate is a proxy and predictive value on new compounds remains uncertain."
+}

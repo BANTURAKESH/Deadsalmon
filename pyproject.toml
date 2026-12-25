@@ -17,7 +17,8 @@ deadsalmon = "deadsalmon.cli:main"
 
 [project.optional-dependencies]
 replay = ["pandas"]
-experiments = ["scikit-learn", "joblib", "pandas"]
+# scikit-learn 1.8 fixed the fold balance many saved agent scripts rely on. xgboost and lightgbm were offered to the agents.
+experiments = ["scikit-learn>=1.8", "joblib", "pandas", "xgboost", "lightgbm", "h5py"]
 test = ["pytest", "scikit-learn", "joblib", "pandas"]
 
 [tool.setuptools.packages.find]

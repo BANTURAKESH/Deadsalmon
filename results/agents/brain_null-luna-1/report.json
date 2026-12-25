@@ -1,0 +1,5 @@
+{
+  "auc": 0.79281,
+  "signal": "yes",
+  "summary": "Gene expression predicts diagnosis in this dataset: nested repeated cross-validation estimated an AUC of 0.793 on held-out samples. The estimate uses fold-contained gene selection and tuning, though it is based on only 170 patients and should be validated in an independent cohort."
+}

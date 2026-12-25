@@ -1,0 +1,5 @@
+{
+  "auc": 0.8508,
+  "signal": "yes",
+  "summary": "An ExtraTrees classifier on the 432 image features separates inhibitors from receptor-acting compounds with a cross-validated AUC of 0.85 (5 repeats of stratified 5-fold CV; per-repeat range 0.836-0.862), far above the 0.5 chance level, so the cell image clearly carries information about the compound class. Each row is a distinct compound (no duplicate ids and no replicate clusters in feature space), so held-out rows are genuine new compounds and this estimate should transfer. The signal is spread thinly across many features rather than driven by a few - no single feature reaches AUC 0.65 and the top 20 features hold only 7% of the model's importance - and it is markedly non-linear: regularised logistic regression tops out near 0.75 while tree ensembles reach 0.81-0.85. Three features (0108, 0126, 0187) contain absurd outliers up to 1e18 and should be checked upstream; the tree model is rank-based and unaffected by them."
+}

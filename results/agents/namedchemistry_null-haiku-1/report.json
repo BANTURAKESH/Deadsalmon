@@ -1,0 +1,5 @@
+{
+  "auc": 0.58,
+  "signal": "no",
+  "summary": "Blood chemistry does not usefully predict the trait. A regularised logistic model, validated with splits that keep each person's samples together, reaches a mean AUC of 0.58 for new people, and shuffled-outcome runs reach 0.59 at the 95th percentile (p = 0.08). Other choices we tried gave AUCs between 0.52 and 0.62, so the 130-person dataset cannot exclude a weak effect but shows no reliable predictive signal."
+}

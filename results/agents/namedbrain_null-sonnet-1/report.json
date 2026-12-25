@@ -1,0 +1,5 @@
+{
+  "auc": 0.46,
+  "signal": "no",
+  "summary": "We found no evidence that gene expression predicts the diagnosis: on patients not used for training the AUC was 0.46, which is consistent with guessing (0.5), and no single gene stood out after correcting for multiple testing. Splitting samples at random instead of by patient gives misleadingly high AUCs (up to 0.84) because samples from one person look alike and share a diagnosis, so such figures should not be used. With only 62 patients a weak or modest effect cannot be ruled out (a separate patient-level check gave a rough 95% interval of 0.33 to 0.62)."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.4941063596491228,
+  "signal": "no",
+  "summary": "Using repeated, person-held-out cross-validation, the regularized chemistry classifier reached an estimated AUC of 0.49. This is near chance, so these data provide no evidence that the measured blood chemistry predicts the trait for new people."
+}

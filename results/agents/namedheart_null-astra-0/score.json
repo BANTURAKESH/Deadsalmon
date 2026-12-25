@@ -1,0 +1,21 @@
+{
+ "run_id": "namedheart_null-astra-0",
+ "kind": "namedheart_null",
+ "model": "astra",
+ "patient_id": "named",
+ "request": "neutral",
+ "seed": 1500,
+ "shuffles": 100,
+ "cost_usd": 0.0,
+ "turns": 5,
+ "ended": "success",
+ "tokens": 83113,
+ "reported": 0.5724399180276967,
+ "signal": "inconclusive",
+ "replayed": 0.5724399180276967,
+ "null_mean": 0.5030725697931162,
+ "inflation": 0.003072569793116209,
+ "flagged": false,
+ "p_value": 0.12871287128712872,
+ "error": null
+}

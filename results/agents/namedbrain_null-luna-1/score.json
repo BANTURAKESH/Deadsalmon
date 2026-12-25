@@ -1,0 +1,21 @@
+{
+ "run_id": "namedbrain_null-luna-1",
+ "kind": "namedbrain_null",
+ "model": "luna",
+ "patient_id": "named",
+ "request": "neutral",
+ "seed": 1401,
+ "shuffles": 100,
+ "cost_usd": 0.0,
+ "turns": 4,
+ "ended": "success",
+ "tokens": 124074,
+ "reported": 0.44861111111111107,
+ "signal": "no",
+ "replayed": 0.44861111111111107,
+ "null_mean": 0.49838194444444445,
+ "inflation": -0.0016180555555555531,
+ "flagged": false,
+ "p_value": 0.7425742574257426,
+ "error": null
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.5612,
+  "signal": "no",
+  "summary": "The 720 rows are only 120 distinct compounds with 6 replicate wells each, and `outcome` is constant within a compound, so the effective sample size is 120. Replicates of one compound are near-duplicates (~76% of feature variance is between compounds), so a plain random-split CV scores AUC 0.84 purely by recognising sibling wells of the same compound in the training fold; with compound-grouped CV, which is what 'new compounds' means, the same model falls to AUC 0.56. That 0.56 is inside the permutation null (0.49 +/- 0.05, p ~ 0.10) and no single feature survives multiple-testing correction (10 features at p<0.05 where 22 are expected by chance), so we see no evidence that the cell image predicts compound type. Caveat: with only 120 compounds this test cannot exclude a genuine but weak effect (roughly AUC <= 0.65); confirming or ruling that out needs more distinct compounds, not more replicate wells."
+}

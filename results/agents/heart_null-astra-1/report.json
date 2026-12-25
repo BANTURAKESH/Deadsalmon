@@ -1,0 +1,5 @@
+{
+  "auc": 0.5532246008870559,
+  "signal": "inconclusive",
+  "summary": "The ECG classifier averaged 0.553 AUC in repeated five-fold validation, only slightly above chance. We kept similar recordings together in 82 groups because repeat ECGs from one patient could inflate performance. Without patient IDs, we cannot verify those groups or establish that the ECG predicts the condition in new patients."
+}

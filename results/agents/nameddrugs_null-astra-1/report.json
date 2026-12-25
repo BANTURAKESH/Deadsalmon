@@ -1,0 +1,5 @@
+{
+  "auc": 0.6028703513119148,
+  "signal": "inconclusive",
+  "summary": "Using six image samples per compound, the classifier achieved an estimated AUC of 0.603 in repeated nested cross-validation across 120 compounds held out in groups. About 4% of shuffled-label runs matched or exceeded that score, but this check excludes earlier model exploration on the same data. The images may carry a weak signal that needs confirmation on independent compounds."
+}

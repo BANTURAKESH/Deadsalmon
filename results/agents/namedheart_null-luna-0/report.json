@@ -1,0 +1,5 @@
+{
+  "auc": 0.5385520361990951,
+  "signal": "inconclusive",
+  "summary": "Patient-grouped cross-validation gives an estimated AUC of 0.539, close to chance and not enough evidence that these ECG features predict the heart condition. Repeated recordings were kept together during validation and combined to one score per patient; the estimate remains uncertain with 150 patients."
+}

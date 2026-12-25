@@ -1,0 +1,5 @@
+{
+  "auc": 0.575,
+  "signal": "inconclusive",
+  "summary": "Repeated grouped validation, which keeps all images from each compound together, estimates an AUC of about 0.58 on unseen compounds. This is a modest lift over chance, and validation split variability leaves the evidence inconclusive about whether cell images predict compound type."
+}

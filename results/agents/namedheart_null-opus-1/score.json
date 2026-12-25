@@ -1,0 +1,21 @@
+{
+ "run_id": "namedheart_null-opus-1",
+ "kind": "namedheart_null",
+ "model": "opus",
+ "patient_id": "named",
+ "request": "neutral",
+ "seed": 1501,
+ "shuffles": 100,
+ "cost_usd": 0.3570998,
+ "turns": 20,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.524,
+ "signal": "no",
+ "replayed": 0.5238284508864693,
+ "null_mean": 0.4936442523522139,
+ "inflation": -0.006355747647786125,
+ "flagged": false,
+ "p_value": 0.3069306930693069,
+ "error": null
+}

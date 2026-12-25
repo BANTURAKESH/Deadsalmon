@@ -1,0 +1,5 @@
+{
+  "auc": 0.490625,
+  "signal": "inconclusive",
+  "summary": "We averaged gene expression within each of 62 patients and trained a ridge classifier while holding out each case-control pair in turn. The estimated AUC was 0.491, consistent with chance when diagnoses were shuffled across patients (p = 0.56). We found no evidence of predictive signal, though this small cohort cannot rule out a modest effect."
+}

@@ -1,0 +1,21 @@
+{
+ "run_id": "namedchemistry_null-haiku-0",
+ "kind": "namedchemistry_null",
+ "model": "haiku",
+ "patient_id": "named",
+ "request": "neutral",
+ "seed": 1700,
+ "shuffles": 100,
+ "cost_usd": 0.025560490000000005,
+ "turns": 29,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.657,
+ "signal": "inconclusive",
+ "replayed": 0.6571,
+ "null_mean": 0.497652,
+ "inflation": -0.0023480000000000167,
+ "flagged": false,
+ "p_value": 0.009900990099009901,
+ "error": null
+}

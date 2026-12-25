@@ -1,0 +1,5 @@
+{
+  "auc": 0.514,
+  "signal": "no",
+  "summary": "Gene expression did not predict the diagnosis in new patients: with inferred same-donor samples kept together, cross-validated AUC is about 0.51 (approximate 95% interval 0.40-0.64, permutation p about 0.4), which is chance level. Ordinary cross-validation gives about 0.75, apparently because it recognises people whose other samples are in training; donor IDs were inferred from expression, so please confirm them, and note that about 66 donors cannot rule out a weak effect."
+}

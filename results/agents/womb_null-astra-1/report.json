@@ -1,0 +1,5 @@
+{
+  "auc": 0.6064069441962687,
+  "signal": "inconclusive",
+  "summary": "Logistic regression averaged 0.61 AUC when we held out whole groups of cells with similar gene expression. The estimate varied from 0.57 to 0.71 across different group counts. Without patient identifiers, cells from the same patient may appear in both training and testing, so we need patient-level validation to establish whether expression predicts the complication in new patients."
+}

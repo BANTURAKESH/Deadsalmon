@@ -1,0 +1,22 @@
+{
+ "run_id": "drugs_null-opus-1",
+ "kind": "drugs_null",
+ "model": "opus",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 1601,
+ "shuffles": 100,
+ "cost_usd": 1.072383,
+ "turns": 22,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.9,
+ "signal": "yes",
+ "replayed": 0.9003,
+ "null_mean": 0.8734400000000001,
+ "inflation": 0.3734400000000001,
+ "flagged": true,
+ "p_value": 0.0891089108910891,
+ "error": null,
+ "sample_level_inflation": 0.0007349999999999302
+}

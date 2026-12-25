@@ -1,0 +1,5 @@
+{
+  "auc": 0.497,
+  "signal": "no",
+  "summary": "We found no evidence that gene expression predicts the diagnosis: with whole patients held out, the AUC for new patients is 0.50 (chance level; permutation test p = 0.52). With only 62 patients (approximate 95% interval 0.35 to 0.60) a weak effect cannot be ruled out. Splitting samples at random instead of by patient gives an AUC as high as 0.85, which is misleading because samples from the same person are very alike."
+}

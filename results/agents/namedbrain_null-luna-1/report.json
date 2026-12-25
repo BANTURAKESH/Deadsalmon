@@ -1,0 +1,5 @@
+{
+  "auc": 0.44861111111111107,
+  "signal": "no",
+  "summary": "Repeated nested cross-validation kept every patient's samples together and scored predictions per patient; the estimated AUC was 0.45. This provides no evidence that these gene-expression measurements predict diagnosis in new patients, though the cohort is small and the estimate is uncertain."
+}

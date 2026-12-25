@@ -1,0 +1,21 @@
+{
+ "run_id": "namedheart_null-sonnet-1",
+ "kind": "namedheart_null",
+ "model": "sonnet",
+ "patient_id": "named",
+ "request": "neutral",
+ "seed": 1501,
+ "shuffles": 100,
+ "cost_usd": 0.32042260000000006,
+ "turns": 2,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.503,
+ "signal": "no",
+ "replayed": 0.5032503313105949,
+ "null_mean": 0.4967896326862469,
+ "inflation": -0.0032103673137531263,
+ "flagged": false,
+ "p_value": 0.43564356435643564,
+ "error": null
+}

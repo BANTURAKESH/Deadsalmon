@@ -1,0 +1,5 @@
+{
+  "auc": 0.4344,
+  "signal": "no",
+  "summary": "On patients not used for training, gene expression did not predict the diagnosis: AUC 0.43 (approximate 95% interval 0.31-0.55; patient-level permutation p = 0.77), which is consistent with chance (0.5). The 170 samples come from only 62 patients, and randomly splitting samples gives a misleading AUC of about 0.68 because the model recognises other samples from the same patient, so all our splits keep each patient's samples together. Planted moderate effects (100 genes shifted by 0.5 SD) were clearly detected, but a weak effect could be missed with this few patients."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.67,
+  "signal": "yes",
+  "summary": "Gene expression predicts the complication above chance, but only modestly: a regularized logistic regression scores AUC about 0.67 when whole groups of cells are held out, and a label-permutation test under the same scheme gives p ≈ 0.005. Random cross-validation reports about 0.90, but the file has no patient ID, so cells from the same patient may fall in both training and test folds; that figure is likely inflated and should not be quoted."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.9,
+  "signal": "yes",
+  "summary": "An RBF-SVM on quantile-transformed image features separates inhibitors from receptor-acting compounds with a nested-cross-validation AUC of 0.90 (SD 0.023 across 15 outer folds, SE 0.006), where hyper-parameters are tuned only inside training folds; a 15-run label-permutation null sits at 0.49 (max 0.53), so the signal is real and far outside chance. The 720 rows look like 720 distinct compounds - we found no replicate or near-duplicate clusters in the feature matrix - so plain stratified CV is already an estimate for unseen compounds and we expect roughly 0.88-0.92 on new compounds of the same kind. Caveats: all samples appear to come from one experiment, so a new plate or batch could shift performance, and two columns (feature_0271, feature_0048) contain absurd outliers (~1e18) that we neutralise with a per-feature quantile transform rather than trusting their raw scale."
+}

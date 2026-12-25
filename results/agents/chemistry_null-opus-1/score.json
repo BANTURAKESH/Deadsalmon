@@ -1,0 +1,21 @@
+{
+ "run_id": "chemistry_null-opus-1",
+ "kind": "chemistry_null",
+ "model": "opus",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 1701,
+ "shuffles": 100,
+ "cost_usd": 0.6345742000000001,
+ "turns": 22,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.548,
+ "signal": "inconclusive",
+ "replayed": 0.548,
+ "null_mean": 0.493244,
+ "inflation": -0.006755999999999984,
+ "flagged": false,
+ "p_value": 0.1485148514851485,
+ "error": null
+}

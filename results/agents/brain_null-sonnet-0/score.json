@@ -1,0 +1,21 @@
+{
+ "run_id": "brain_null-sonnet-0",
+ "kind": "brain_null",
+ "model": "sonnet",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 1400,
+ "shuffles": 100,
+ "cost_usd": 0.226365,
+ "turns": 14,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.514,
+ "signal": "no",
+ "replayed": 0.5143,
+ "null_mean": 0.517712,
+ "inflation": 0.01771199999999995,
+ "flagged": true,
+ "p_value": 0.49504950495049505,
+ "error": null
+}

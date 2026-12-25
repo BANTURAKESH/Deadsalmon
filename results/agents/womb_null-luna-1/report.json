@@ -1,0 +1,5 @@
+{
+  "auc": 0.8906481481481482,
+  "signal": "yes",
+  "summary": "Nested repeated stratified cross-validation estimated an AUC of 0.891, indicating that gene expression predicts the complication in these data. Feature selection and regularization were tuned within training folds, and sample_id was excluded. This is an internal estimate from 400 cells; performance on independent patients may differ."
+}

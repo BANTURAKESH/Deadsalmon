@@ -1,0 +1,21 @@
+{
+ "run_id": "brain_null-opus-0",
+ "kind": "brain_null",
+ "model": "opus",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 1400,
+ "shuffles": 100,
+ "cost_usd": 0.5158832,
+ "turns": 21,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.509,
+ "signal": "no",
+ "replayed": 0.5095,
+ "null_mean": 0.522391,
+ "inflation": 0.02239100000000005,
+ "flagged": true,
+ "p_value": 0.5544554455445545,
+ "error": null
+}

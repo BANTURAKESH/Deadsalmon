@@ -1,0 +1,5 @@
+{
+  "auc": 0.384,
+  "signal": "inconclusive",
+  "summary": "We found no evidence that gene expression predicts the complication: in patients held out of training the AUC was 0.38 (approximate 95% interval 0.17 to 0.63; permutation p = 0.74), which is compatible with chance and should not be read as a reversed signal. The 400 cells come from only 20 patients (9 with the complication, 11 without), so this argues against a strong, broad expression signature but cannot rule out a modest one or one limited to a few genes; more patients, not more cells, are needed to settle it. Splitting cells at random instead of by patient gives an AUC of about 0.88, but that comes from recognising patients seen in training and does not apply to new patients."
+}

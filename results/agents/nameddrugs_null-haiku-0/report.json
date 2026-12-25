@@ -1,0 +1,5 @@
+{
+  "auc": 0.482,
+  "signal": "no",
+  "summary": "Cell-image features do not predict whether a compound is an inhibitor or a receptor-acting drug. With cross-validation that holds out whole compounds, the logistic model reaches an AUC of 0.48, and a label-shuffle null gives 0.50 ± 0.05, so the result is at chance; a naive sample-level split would wrongly show about 0.75 because replicate samples of the same compound leak across folds. The study has only 120 compounds (6 samples each), so it can rule out large effects but not small ones."
+}

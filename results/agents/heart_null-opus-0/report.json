@@ -1,0 +1,5 @@
+{
+  "auc": 0.5354,
+  "signal": "no",
+  "summary": "On new patients we estimate an AUC of about 0.54 (approximate 95% interval 0.46-0.61), which is indistinguishable from chance, so these ECG features do not usefully predict the heart condition here. Ordinary random cross-validation gives a misleading 0.76-0.82 because the file appears to hold several look-alike recordings per patient with the same outcome, so the model recognises patients rather than disease; we kept inferred patient groups together to prevent this. The groups are inferred from the ECG features because there is no patient ID, and a weak effect cannot be excluded at this sample size, so please confirm with real patient identifiers."
+}

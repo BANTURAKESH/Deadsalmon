@@ -1,0 +1,5 @@
+{
+  "auc": 0.47625,
+  "signal": "no",
+  "summary": "Repeated patient grouped cross-validation estimated an AUC of 0.476, which is close to chance and provides no evidence that these gene expression features predict diagnosis in new patients. The estimate comes from 62 patients, so small effects could be missed."
+}

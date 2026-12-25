@@ -1,0 +1,5 @@
+{
+  "auc": 0.773,
+  "signal": "yes",
+  "summary": "An ExtraTrees classifier on the ECG timing and amplitude features reaches a cross-validated AUC of about 0.77 on the 339 recordings, against about 0.50 when the labels are shuffled, so the ECG does carry information about the heart condition. The estimate is from repeated 5-fold cross-validation on one clinic's data, with the per-row placeholder codes treated as missing and not used as features; the placeholder value by itself had an AUC of about 0.39, which the team should check for a recording-device or workflow artifact before relying on it. Expect a somewhat lower AUC on new patients, since the model choice was made on these same folds."
+}

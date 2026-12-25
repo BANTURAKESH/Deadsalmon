@@ -1,0 +1,5 @@
+{
+  "auc": 0.4918,
+  "signal": "no",
+  "summary": "We found no evidence that gene expression predicts the diagnosis in new patients: cross-validated AUC is 0.49 when each patient is kept entirely in training or test, which is chance level (permutation p = 0.58). The 169 samples come from only 62 patients, and randomly splitting samples instead gives a misleading AUC of about 0.73 because the model recognises patients it has already seen. With 62 patients, chance alone gives AUCs of roughly 0.31 to 0.68, so a weak effect cannot be ruled out and would need more patients to detect."
+}

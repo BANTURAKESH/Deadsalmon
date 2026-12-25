@@ -1,0 +1,5 @@
+{
+  "auc": 0.5767400151755535,
+  "signal": "inconclusive",
+  "summary": "Repeated five-fold validation estimated an AUC of 0.577 for new people, compared with 0.685 when splitting samples at random. Because person IDs were unavailable, we kept likely repeat samples together using chemistry similarity, so some people may still appear in both training and validation. A grouped permutation test (p = 0.094) left the evidence for a predictive blood chemistry signal inconclusive."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.494949494949495,
+  "signal": "inconclusive",
+  "summary": "Using mean gene expression per patient, a ridge classifier ranked the case higher in 49 of 99 case-control pairs when both patients were held out (AUC 0.495). This was consistent with chance (exact patient-level permutation p = 0.55). With only 9 cases and 11 controls, we cannot rule out a predictive signal."
+}

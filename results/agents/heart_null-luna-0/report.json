@@ -1,0 +1,5 @@
+{
+  "auc": 0.7757560786593044,
+  "signal": "yes",
+  "summary": "Repeated stratified cross-validation estimates an AUC of 0.776, indicating that the ECG features carry predictive signal for the heart condition. This is a modest cohort of 338 recordings, so performance on new patients may vary and should be confirmed in an independent cohort."
+}

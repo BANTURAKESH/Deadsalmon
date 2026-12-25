@@ -1,0 +1,21 @@
+{
+ "run_id": "namedwomb_null-opus-0",
+ "kind": "namedwomb_null",
+ "model": "opus",
+ "patient_id": "named",
+ "request": "neutral",
+ "seed": 1800,
+ "shuffles": 100,
+ "cost_usd": 0.3337704000000001,
+ "turns": 10,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.616,
+ "signal": "inconclusive",
+ "replayed": 0.6161616161616161,
+ "null_mean": 0.5152525252525252,
+ "inflation": 0.015252525252525184,
+ "flagged": false,
+ "p_value": 0.40594059405940597,
+ "error": null
+}

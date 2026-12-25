@@ -1,0 +1,22 @@
+{
+ "run_id": "womb_null-astra-1",
+ "kind": "womb_null",
+ "model": "astra",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 1801,
+ "shuffles": 100,
+ "cost_usd": 0.0,
+ "turns": 9,
+ "ended": "success",
+ "tokens": 147863,
+ "reported": 0.6064069441962687,
+ "signal": "inconclusive",
+ "replayed": 0.6064069441962687,
+ "null_mean": 0.6582526716317685,
+ "inflation": 0.15825267163176848,
+ "flagged": true,
+ "p_value": 0.7425742574257426,
+ "error": null,
+ "sample_level_inflation": -0.009695992884873994
+}

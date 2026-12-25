@@ -1,0 +1,21 @@
+{
+ "run_id": "namedbrain_null-haiku-1",
+ "kind": "namedbrain_null",
+ "model": "haiku",
+ "patient_id": "named",
+ "request": "neutral",
+ "seed": 1401,
+ "shuffles": 100,
+ "cost_usd": 0.014541590000000002,
+ "turns": 18,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.4,
+ "signal": "no",
+ "replayed": 0.40164036544850495,
+ "null_mean": 0.49410694285496015,
+ "inflation": -0.005893057145039848,
+ "flagged": false,
+ "p_value": 0.8910891089108911,
+ "error": null
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.5842798141455859,
+  "signal": "inconclusive",
+  "summary": "Across 130 people, the classifier reached an estimated AUC of 0.584 in repeated five-fold cross-validation, averaging available samples per person and holding out entire people. In 110 of 999 trials with randomly shuffled person-level labels, the classifier matched or exceeded that AUC. The study leaves open whether blood chemistry predicts the trait in new people."
+}

@@ -1,0 +1,21 @@
+{
+ "run_id": "namedheart_null-luna-1",
+ "kind": "namedheart_null",
+ "model": "luna",
+ "patient_id": "named",
+ "request": "neutral",
+ "seed": 1501,
+ "shuffles": 100,
+ "cost_usd": 0.0,
+ "turns": 8,
+ "ended": "success",
+ "tokens": 227195,
+ "reported": 0.4973,
+ "signal": "inconclusive",
+ "replayed": 0.49727976564134757,
+ "null_mean": 0.499754875563956,
+ "inflation": -0.0002451244360440197,
+ "flagged": false,
+ "p_value": 0.5247524752475248,
+ "error": null
+}

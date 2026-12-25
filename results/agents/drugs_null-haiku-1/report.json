@@ -1,0 +1,5 @@
+{
+  "auc": 0.8349,
+  "signal": "yes",
+  "summary": "Cell-image features predict whether a compound is an inhibitor or a receptor modulator, with an estimated AUC of 0.83 on held-out samples (LightGBM, 5-fold CV with near-duplicate replicate groups kept together; repeats range 0.83-0.85; label-permutation control gives about 0.5). The result holds after removing the two corrupted feature columns, but the data has no compound IDs, so the grouping is a proxy: coarser grouping that holds out whole phenotype clusters lowers AUC to about 0.70, so performance on truly new compounds is probably between 0.70 and 0.83."
+}

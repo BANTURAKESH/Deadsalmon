@@ -1,0 +1,5 @@
+{
+  "auc": 0.51,
+  "signal": "no",
+  "summary": "On 339 ECGs from 150 patients, the classifier reaches an AUC of about 0.51 when every patient is kept entirely in either training or test data, which is chance level (permutation p = 0.46). Splitting by recording instead of by patient inflates the AUC to about 0.71, so earlier-looking performance would come from recognising patients, not from the ECG. The ECG does not show a detectable link to the heart condition in this dataset. A small effect cannot be ruled out with 150 patients, but the data give no support for using these features as a predictor."
+}

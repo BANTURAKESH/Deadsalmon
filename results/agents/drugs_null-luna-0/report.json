@@ -1,0 +1,5 @@
+{
+  "auc": 0.766,
+  "signal": "yes",
+  "summary": "Cell image features show a reproducible signal for distinguishing inhibitors from receptor acting compounds, with an estimated held out ROC AUC of 0.766. Repeated stratified cross validation excluded sample_id; since no compound grouping field is provided, this estimates held out sample performance and cannot check generalization across repeated samples from the same compound."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.5562,
+  "signal": "inconclusive",
+  "summary": "Cell-image features give a cross-validated AUC of about 0.56 for predicting inhibitor vs receptor on unseen compounds, when splits keep each compound's samples together. Permutation testing puts this at p \u2248 0.10 against chance, so there is no reliable evidence that the image predicts compound type. With only 120 compounds, a modest real effect cannot be ruled out."
+}

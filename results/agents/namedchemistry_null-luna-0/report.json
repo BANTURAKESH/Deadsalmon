@@ -1,0 +1,5 @@
+{
+  "auc": 0.508423,
+  "signal": "inconclusive",
+  "summary": "A person-grouped, repeated cross-validation estimate gives an AUC of 0.508, close to chance. These data do not show useful predictive performance from blood chemistry; with only 130 distinct people, the result is inconclusive rather than evidence that no biological association exists."
+}

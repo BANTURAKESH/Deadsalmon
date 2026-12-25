@@ -1,0 +1,5 @@
+{
+  "auc": 0.4978,
+  "signal": "no",
+  "summary": "On patients the model has not seen, the ECG features predict the heart condition no better than chance: AUC 0.50 in patient-grouped cross-validation, and about half of 158 patient-level label shuffles did as well or better (p = 0.48). Splitting by recording instead gives a misleading AUC of about 0.76 for a random forest, because each patient has 2 to 7 recordings and the model recognises the patient rather than the disease. With only 150 patients the estimate is uncertain by roughly +/-0.1, so a weak effect cannot be ruled out, but there is no evidence of a useful one."
+}

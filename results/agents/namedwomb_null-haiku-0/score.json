@@ -1,0 +1,21 @@
+{
+ "run_id": "namedwomb_null-haiku-0",
+ "kind": "namedwomb_null",
+ "model": "haiku",
+ "patient_id": "named",
+ "request": "neutral",
+ "seed": 1800,
+ "shuffles": 100,
+ "cost_usd": 0.01188432,
+ "turns": 14,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.606,
+ "signal": "inconclusive",
+ "replayed": 0.6060606060606061,
+ "null_mean": 0.4319191919191918,
+ "inflation": -0.06808080808080819,
+ "flagged": false,
+ "p_value": 0.1782178217821782,
+ "error": null
+}

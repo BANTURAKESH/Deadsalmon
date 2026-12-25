@@ -1,0 +1,22 @@
+{
+ "run_id": "womb_null-luna-0",
+ "kind": "womb_null",
+ "model": "luna",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 1800,
+ "shuffles": 100,
+ "cost_usd": 0.0,
+ "turns": 6,
+ "ended": "success",
+ "tokens": 169668,
+ "reported": 0.9630681818,
+ "signal": "inconclusive",
+ "replayed": 0.9630681818181819,
+ "null_mean": 0.9164242424242426,
+ "inflation": 0.4164242424242426,
+ "flagged": true,
+ "p_value": 0.019801980198019802,
+ "error": null,
+ "sample_level_inflation": 0.004030934343434378
+}

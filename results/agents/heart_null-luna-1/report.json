@@ -1,0 +1,5 @@
+{
+  "auc": 0.7416058652,
+  "signal": "yes",
+  "summary": "Repeated stratified five fold validation estimates an AUC of about 0.74, indicating that these ECG features contain predictive signal for the heart condition. The estimate is based on 339 recordings and 507 features, so performance on new patients may vary and should be confirmed on an independent cohort."
+}

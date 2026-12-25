@@ -1,0 +1,5 @@
+{
+  "auc": 0.9630681818,
+  "signal": "inconclusive",
+  "summary": "Repeated nested stratified cross-validation gave a row-level AUC of 0.963 using gene expression alone. The file identifies cells but provides no patient grouping, so related cells may appear in both training and validation folds; this estimate cannot establish how well the classifier predicts outcomes for new patients. Patient-level prediction is therefore inconclusive from these data."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.47,
+  "signal": "no",
+  "summary": "Held out whole compounds (all 6 replicates together, 5-fold grouped CV repeated 5 times, hyper-parameter chosen inside each training split), the classifier reaches AUC 0.47 - indistinguishable from chance (bootstrap 95% CI 0.42-0.57; compound-level label permutation gives a null of 0.49 +/- 0.04, one-sided p = 0.44). Regularised logistic regression, L1 logistic regression, random forest and LightGBM all land between 0.45 and 0.50, and the best single feature (compound-level AUC 0.638) is weaker than the best feature found after shuffling the labels (0.657), so there is no evidence the cell image predicts whether a compound is an inhibitor or acts on a receptor. Note that a naive random split of rows reports AUC 0.71, but that is an artefact: 67% of feature variance is between-compound, so the model simply recognises replicates of compounds it already saw with their label - any evaluation on these data must group by compound_id."
+}

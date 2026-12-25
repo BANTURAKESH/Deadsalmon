@@ -1,0 +1,5 @@
+{
+  "auc": 0.74,
+  "signal": "yes",
+  "summary": "Blood chemistry predicts the outcome moderately well: a regularized logistic regression on the 2,000 molecule levels reaches a cross-validated AUC of about 0.74 on people it was not trained on. A permutation test (100 shuffles of the labels, same pipeline) gave a null AUC of about 0.51 (95th percentile 0.57), so p is about 0.01; the 'not detected' zero pattern alone carries some of the signal (AUC about 0.69), so the assay detection pattern should be checked before the result is treated as purely biological."
+}

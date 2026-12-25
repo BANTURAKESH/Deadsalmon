@@ -1,0 +1,5 @@
+{
+  "auc": 0.6175,
+  "signal": "inconclusive",
+  "summary": "Cell-image features carry only weak, borderline information about whether a compound is an inhibitor or a receptor-acting compound. Random cross-validation gives an AUC near 0.80, but that is inflated because the file contains many near-duplicate replicates of the same compounds and has no compound ID; with approximate compound grouping, the estimated AUC for new compounds is about 0.62, against roughly 0.47-0.49 for shuffled labels. The estimate is not stable (about 0.49 on a 300-row subsample), so we would need compound IDs and more samples before relying on it."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.818395061728395,
+  "signal": "yes",
+  "summary": "Repeated stratified five-fold cross-validation with a regularized logistic classifier estimates an AUC of about 0.82, indicating that the cell image features predict inhibitor versus receptor outcomes. The data has no compound identifier for grouping, so this estimates performance on held-out samples; generalization to entirely unseen compounds may differ if compounds have multiple samples."
+}

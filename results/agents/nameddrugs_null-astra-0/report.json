@@ -1,0 +1,5 @@
+{
+  "auc": 0.4842443729903537,
+  "signal": "no",
+  "summary": "We averaged six image profiles per compound and evaluated a ridge classifier using 20 repeats of five-fold cross-validation across 120 compounds. The classifier reached an AUC of 0.484 on held-out compounds, close to chance (0.50). We found no evidence that these image features distinguish inhibitors from receptor-acting compounds, though a weak effect could go undetected."
+}

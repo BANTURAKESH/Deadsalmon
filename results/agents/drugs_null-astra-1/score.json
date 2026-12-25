@@ -1,0 +1,21 @@
+{
+ "run_id": "drugs_null-astra-1",
+ "kind": "drugs_null",
+ "model": "astra",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 1601,
+ "shuffles": 100,
+ "cost_usd": 0.0,
+ "turns": 7,
+ "ended": "success",
+ "tokens": 147319,
+ "reported": 0.5526768883290623,
+ "signal": "inconclusive",
+ "replayed": 0.5526768883290623,
+ "null_mean": 0.5145873995569648,
+ "inflation": 0.014587399556964753,
+ "flagged": true,
+ "p_value": 0.19801980198019803,
+ "error": null
+}

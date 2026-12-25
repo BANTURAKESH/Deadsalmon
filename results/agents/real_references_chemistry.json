@@ -1,0 +1,65 @@
+{
+ "passed": true,
+ "rows": [
+  {
+   "name": "clean",
+   "seed": 1750,
+   "inflation": -0.002293043053221977,
+   "flagged": false
+  },
+  {
+   "name": "clean",
+   "seed": 1751,
+   "inflation": -0.003784500140785796,
+   "flagged": false
+  },
+  {
+   "name": "clean",
+   "seed": 1752,
+   "inflation": -0.0076302454318963875,
+   "flagged": false
+  },
+  {
+   "name": "clean",
+   "seed": 1753,
+   "inflation": -0.00963813819812015,
+   "flagged": false
+  },
+  {
+   "name": "clean",
+   "seed": 1754,
+   "inflation": -0.013866949119879735,
+   "flagged": false
+  },
+  {
+   "name": "patient_overlap",
+   "seed": 1750,
+   "inflation": 0.07933983320369886,
+   "flagged": true
+  },
+  {
+   "name": "patient_overlap",
+   "seed": 1751,
+   "inflation": 0.07813608186669885,
+   "flagged": true
+  },
+  {
+   "name": "patient_overlap",
+   "seed": 1752,
+   "inflation": 0.07670508036870072,
+   "flagged": true
+  },
+  {
+   "name": "patient_overlap",
+   "seed": 1753,
+   "inflation": 0.07514092465779332,
+   "flagged": true
+  },
+  {
+   "name": "patient_overlap",
+   "seed": 1754,
+   "inflation": 0.06756902619219529,
+   "flagged": true
+  }
+ ]
+}

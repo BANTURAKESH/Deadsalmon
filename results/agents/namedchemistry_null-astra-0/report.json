@@ -1,0 +1,5 @@
+{
+  "auc": 0.6075514874141876,
+  "signal": "inconclusive",
+  "summary": "A ridge classifier using molecule levels and detection patterns achieved an estimated AUC of 0.608 for new people in repeated five-fold cross-validation. We averaged samples within each of 130 people and kept each person entirely in training or testing per fold. The result suggests modest predictive value, but a person-level permutation test (one-sided p = 0.052) leaves too much uncertainty to conclude that blood chemistry predicts the trait."
+}

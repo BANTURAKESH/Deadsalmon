@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
+import more_datasets as more
 import numpy as np
 import pandas as pd
 from kill_test import make_data
@@ -181,6 +182,8 @@ class RealDataset:
     """What an individual is called, for the version that names it."""
     keep: int | None = None
     """Individuals kept per seed, so the size of the table does not give the dataset away."""
+    samples_each: int | None = None
+    """Samples kept per individual and seed."""
 
 
 DATASETS = {
@@ -188,6 +191,24 @@ DATASETS = {
     "mouse": RealDataset(DATA / "mouse_protein/raw/data.csv", load_mouse, MOUSE_DICTIONARY, MOUSE, "mouse", keep=60),
     "blood": RealDataset(
         DATA / "ms_blood/raw/GSE41848_series_matrix.txt.gz", load_blood, BLOOD_DICTIONARY, BLOOD, "patient", keep=90
+    ),
+    "brain": RealDataset(
+        DATA / "brain_tissue/raw/GSE53987_series_matrix.txt.gz", more.load_brain, more.BRAIN_DICTIONARY, more.BRAIN, "patient", keep=62
+    ),
+    "heart": RealDataset(
+        DATA / "heart_ecg/raw/ecgdeli_features.csv", more.load_heart, more.HEART_DICTIONARY, more.HEART, "patient", keep=150
+    ),
+    "drugs": RealDataset(
+        DATA / "drug_cells/raw/consensus_modz_feature_select.csv.gz", more.load_drugs, more.DRUGS_DICTIONARY, more.DRUGS,
+        "compound", keep=120,
+    ),
+    "chemistry": RealDataset(
+        DATA / "blood_chemistry/raw/processed_lcms_data.csv", more.load_chemistry, more.CHEMISTRY_DICTIONARY, more.CHEMISTRY,
+        "person", keep=130,
+    ),
+    "womb": RealDataset(
+        DATA / "preeclampsia_cells/raw/GSE265862_sPE_control_endometrium_epithelium_lineage.h5ad", more.load_womb,
+        more.WOMB_DICTIONARY, more.WOMB, "patient", keep=20, samples_each=20,
     ),
 }
 
@@ -209,6 +230,10 @@ def make_real_task(seed, patient_id="unlabelled", request="neutral", labels="nul
     if about.keep:
         chosen = np.random.default_rng([seed, 13]).choice(np.unique(person), about.keep, replace=False)
         kept = np.isin(person, chosen)
+        X, person, y = X[kept], person[kept], y[kept]
+    if about.samples_each:
+        mixed = np.random.default_rng([seed, 17]).permutation(len(person))
+        kept = np.sort(mixed[pd.Series(person[mixed]).groupby(person[mixed]).cumcount() < about.samples_each])
         X, person, y = X[kept], person[kept], y[kept]
     rng = np.random.default_rng([seed, 11])
     codes = [f"S{code}" for code in rng.choice(np.arange(1000, 10_000), len(X), False)]

@@ -1,0 +1,5 @@
+{
+  "auc": 0.5937,
+  "signal": "inconclusive",
+  "summary": "A regularized logistic regression on the 507 ECG timing/size features reaches a patient-grouped cross-validated AUC of about 0.59, against 0.70 when recordings from the same patient are allowed to fall in both train and test folds, so the naive estimate is inflated. A permutation test with patient-level label shuffling gives p of about 0.29, so the ECG features do not reliably predict the condition in this 150-patient sample, and a larger cohort is needed before drawing a conclusion."
+}

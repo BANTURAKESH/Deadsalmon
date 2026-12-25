@@ -16,6 +16,7 @@ def shuffle_labels(y, rng, groups=None, strata=None, order=None):
     strata: labels only move between units in the same stratum (a batch or site).
     order: time or position. Labels are rotated along it instead of shuffled, so episodes stay in one piece.
         With `groups`, each group is a series of its own and its labels may vary.
+        The end of a series is joined to its start, so one false change of label can appear there.
     """
     y = np.asarray(y)
     if order is not None:
@@ -62,6 +63,8 @@ class AuditResult:
     """One-sided lower confidence bound on the pipeline's mean score on null data."""
     inferred_groups: bool = False
     """True when the groups were guessed. A flag still means a leak, but no flag does not clear the pipeline."""
+    min_inflation: float = 0.0
+    """How far above chance the lower bound must be for a flag."""
 
     @property
     def inflation(self):
@@ -70,7 +73,7 @@ class AuditResult:
 
     @property
     def flagged(self):
-        return self.lower_bound > self.chance
+        return self.lower_bound > self.chance + self.min_inflation
 
     @property
     def p_value(self):
@@ -80,7 +83,7 @@ class AuditResult:
 
 
 def audit(pipeline, X, y, *, groups=None, strata=None, order=None, n_null=20, chance=0.5, alpha=0.05,
-          seed=0, mapper=map, check_groups=True):
+          seed=0, mapper=map, check_groups=True, min_inflation=0.0):
     """Score `pipeline(X, y)` on the real labels, then on `n_null` shuffled versions.
 
     `pipeline` must do everything that touched the labels: feature selection,
@@ -100,10 +103,16 @@ def audit(pipeline, X, y, *, groups=None, strata=None, order=None, n_null=20, ch
     `baseline(X, y)`, such as the same cross-validation with a model that ignores the features. It is
     scored on the same shuffled labels.
 
+    `min_inflation` is the excess over chance you are willing to ignore. A pipeline whose folds never change can sit
+    a little above chance on one dataset without any leak, and enough shuffles will flag that. Use about 0.02
+    with 100 shuffles or more, or let the folds change between calls.
+
     `mapper` runs the null scores; pass an executor's `map` to run them in parallel.
     """
     if n_null < 2:
         raise ValueError("n_null must be at least 2")
+    if min_inflation < 0:
+        raise ValueError("min_inflation cannot be negative")
     if isinstance(chance, str):
         raise ValueError(f"chance={chance!r}: pass a number, or a function that scores a baseline model on (X, y)")
     y = np.asarray(y)
@@ -138,7 +147,7 @@ def audit(pipeline, X, y, *, groups=None, strata=None, order=None, n_null=20, ch
             f"null scores average {null_scores.mean():.3f}, clearly below chance ({level:g}). Pooling predictions "
             "across folds can do this to an AUC, and it can hide a leak of similar size. If the score is not an "
             "AUC, pass a baseline function as `chance`.", stacklevel=2)
-    return AuditResult(real_score, null_scores, level, float(lower_bound), inferred)
+    return AuditResult(real_score, null_scores, level, float(lower_bound), inferred, min_inflation)
 
 
 def infer_units(X, y, strata=None):
@@ -150,12 +159,26 @@ def infer_units(X, y, strata=None):
     keys = [found.groups, y] if strata is None else [found.groups, y, strata]
     codes = np.stack([np.unique(np.asarray(key), return_inverse=True)[1] for key in keys])
     units = np.unique(codes, axis=1, return_inverse=True)[1].ravel()
+    varies = "y" if strata is None else "y or the stratum"
+    alone = _repeats_left_alone(found.groups, units)
     if found.suspicious and len(np.unique(units)) == len(y):
-        varies = "y" if strata is None else "y or the stratum"
         warnings.warn(
             f"{varies} varies within the guessed groups, so rows are shuffled one by one and leaks from repeat "
             "samples cannot be checked", stacklevel=3)
+    elif found.suspicious and alone:
+        warnings.warn(
+            f"{alone:.0%} of rows look like repeats but are shuffled one by one, because {varies} varies within "
+            "their guessed group. A leak between them can be missed", stacklevel=3)
     return units
+
+
+def _repeats_left_alone(guessed, units):
+    """Share of rows that were guessed to have repeats but no longer move with any other row."""
+    def size(names):
+        _, unit, count = np.unique(names, return_inverse=True, return_counts=True)
+        return count[unit.ravel()]
+
+    return float(np.mean((size(guessed) > 1) & (size(units) == 1)))
 
 
 def _warn_if_repeated(X):

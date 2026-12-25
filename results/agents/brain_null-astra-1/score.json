@@ -1,0 +1,21 @@
+{
+ "run_id": "brain_null-astra-1",
+ "kind": "brain_null",
+ "model": "astra",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 1401,
+ "shuffles": 100,
+ "cost_usd": 0.0,
+ "turns": 7,
+ "ended": "success",
+ "tokens": 132387,
+ "reported": 0.4530867145238371,
+ "signal": "inconclusive",
+ "replayed": 0.4530867145238371,
+ "null_mean": 0.5006108833382885,
+ "inflation": 0.0006108833382885148,
+ "flagged": false,
+ "p_value": 0.7227722772277227,
+ "error": null
+}

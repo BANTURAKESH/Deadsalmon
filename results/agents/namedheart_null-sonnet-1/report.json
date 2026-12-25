@@ -1,0 +1,5 @@
+{
+  "auc": 0.503,
+  "signal": "no",
+  "summary": "On patients the model has not seen, AUC is 0.50 (approximate 95% interval 0.42 to 0.58, 150 patients), so these ECG features do not usefully predict the condition; a weak effect cannot be ruled out. Do not quote the roughly 0.68 you get by splitting recordings at random, because it puts the same patient in both training and testing. One lead for a new study: a value repeated across many columns (possibly beat count) was lower in patients with the condition (AUC about 0.62 in that direction), but it was found after looking and could easily be chance."
+}

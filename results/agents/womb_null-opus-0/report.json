@@ -1,0 +1,5 @@
+{
+  "auc": 0.7574,
+  "signal": "inconclusive",
+  "summary": "Inconclusive: the 400 rows are single cells, not patients, and the file has no patient ID or patient count, so an AUC for new patients cannot be validated from this data. Randomly splitting cells gives AUC 0.92, but this is probably inflated by cells from one patient landing in both train and test (arbitrary labels assigned to clusters of similar cells score 0.86 the same way); holding out outcome-blind clusters as a rough stand-in for patients gives 0.76 (range 0.68-0.82), which is probably still optimistic and should not be quoted as new-patient performance. To settle this we need the patient ID for each cell and a rerun with whole patients held out."
+}

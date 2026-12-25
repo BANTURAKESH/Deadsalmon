@@ -1,0 +1,5 @@
+{
+  "auc": 0.5899,
+  "signal": "inconclusive",
+  "summary": "The estimated AUC on new people is 0.59 (95% interval about 0.50 to 0.67), and shuffling outcomes between people matched or beat the real result about 20% of the time, so this data neither shows nor rules out a weak link between blood chemistry and the trait. The 248 samples appear to be about 124 people sampled twice, which DATA.md does not mention; an ordinary random split gives a misleading 0.72 because the model recognises the same person in training and test. We inferred the repeats from the chemistry alone and kept them together, so please confirm them against real person IDs, and collect more people to settle the question."
+}

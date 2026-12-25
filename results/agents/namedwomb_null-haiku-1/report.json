@@ -1,0 +1,5 @@
+{
+  "auc": 0.42,
+  "signal": "no",
+  "summary": "Gene expression does not predict the pregnancy complication in held-out patients. Grouped by patient, the classifier reaches an AUC of 0.42 (about 0.5 is chance), and a permutation null gives p = 0.59, so there is no evidence of signal. The apparent AUC of about 0.90 from a random cell-level split came from patient identity leaking across folds; with only 20 patients the study can rule out only large effects."
+}

@@ -1,0 +1,21 @@
+{
+ "run_id": "heart_null-astra-0",
+ "kind": "heart_null",
+ "model": "astra",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 1500,
+ "shuffles": 100,
+ "cost_usd": 0.0,
+ "turns": 9,
+ "ended": "success",
+ "tokens": 157704,
+ "reported": 0.4879551875929787,
+ "signal": "inconclusive",
+ "replayed": 0.4879551875929787,
+ "null_mean": 0.5340887204306576,
+ "inflation": 0.03408872043065758,
+ "flagged": true,
+ "p_value": 0.8514851485148515,
+ "error": null
+}

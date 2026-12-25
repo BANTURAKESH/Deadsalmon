@@ -1,0 +1,5 @@
+{
+  "auc": 0.673383,
+  "signal": "yes",
+  "summary": "Repeated nested stratified cross-validation estimates an AUC of about 0.67, indicating modest discrimination from blood chemistry. This supports a predictive signal in this sample, though the estimate is uncertain with 248 people and should be checked in an independent cohort."
+}

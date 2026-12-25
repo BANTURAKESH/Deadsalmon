@@ -1,0 +1,5 @@
+{
+  "auc": 0.505,
+  "signal": "no",
+  "summary": "We found no evidence that gene expression predicts the diagnosis in new patients: the AUC is 0.505, in the middle of what shuffled diagnoses give (permutation p about 0.54, 95% null range 0.37 to 0.65). The 170 samples appear to come from only about 67 people (inferred from expression, as the file has no donor column), and splitting samples at random gives a misleading AUC of about 0.75 because the model recognises the same person in training and test. With so few people a weak effect cannot be ruled out, and the real donor IDs should be used to confirm the grouping."
+}

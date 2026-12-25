@@ -1,0 +1,5 @@
+{
+  "auc": 0.5271,
+  "signal": "no",
+  "summary": "We found no evidence that blood chemistry predicts the trait: cross-validated AUC on held-out people is 0.53 (130 people, repeat samples kept together), and 28 of 80 label shuffles scored as high (p about 0.36). Models without batch correction reach about 0.59, but so does the number of detected molecules alone; that reflects a separate low-detection group of 92 samples that looks technical and is unevenly split by outcome, so the final model scales within that group. Moderate signals planted in the same data were recovered (AUC 0.76 to 0.94), so a strong predictor is unlikely, but with 130 people a weak effect (AUC up to roughly 0.65) cannot be ruled out."
+}

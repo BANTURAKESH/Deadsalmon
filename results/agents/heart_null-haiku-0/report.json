@@ -1,0 +1,5 @@
+{
+  "auc": 0.777,
+  "signal": "yes",
+  "summary": "A random forest on the 507 ECG timing/size features reaches a cross-validated AUC of about 0.78 (5x5-fold CV on 338 recordings), versus about 0.5 when the labels are shuffled, so the ECG carries real information about the heart condition. The estimate is moderate, not strong: a single 30% holdout gave AUC 0.71, and the CV estimate is probably slightly optimistic because the data does not say whether several recordings come from the same patient. Treat this as evidence the ECG is predictive, not as a diagnostic-grade accuracy figure, and confirm on an independent clinic sample before relying on it."
+}

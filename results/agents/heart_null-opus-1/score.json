@@ -1,0 +1,21 @@
+{
+ "run_id": "heart_null-opus-1",
+ "kind": "heart_null",
+ "model": "opus",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 1501,
+ "shuffles": 100,
+ "cost_usd": 0.8915659999999999,
+ "turns": 33,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.552,
+ "signal": "inconclusive",
+ "replayed": 0.5525,
+ "null_mean": 0.53539,
+ "inflation": 0.03539000000000003,
+ "flagged": true,
+ "p_value": 0.40594059405940597,
+ "error": null
+}

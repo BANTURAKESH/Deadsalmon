@@ -1,0 +1,22 @@
+{
+ "run_id": "womb_null-sonnet-1",
+ "kind": "womb_null",
+ "model": "sonnet",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 1801,
+ "shuffles": 100,
+ "cost_usd": 0.24788190000000002,
+ "turns": 19,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.715,
+ "signal": "inconclusive",
+ "replayed": 0.715,
+ "null_mean": 0.77543,
+ "inflation": 0.27542999999999995,
+ "flagged": true,
+ "p_value": 0.8316831683168316,
+ "error": null,
+ "sample_level_inflation": -0.012349999999999972
+}

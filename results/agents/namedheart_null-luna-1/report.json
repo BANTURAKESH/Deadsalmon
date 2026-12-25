@@ -1,0 +1,5 @@
+{
+  "auc": 0.4973,
+  "signal": "inconclusive",
+  "summary": "Patient-grouped nested cross-validation estimated an AUC of 0.497, essentially chance performance, and two nonlinear tree models also remained near chance. These data provide no evidence that the ECG features predict the condition, but the modest sample of 150 patients leaves room for uncertainty."
+}

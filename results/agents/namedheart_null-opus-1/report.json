@@ -1,0 +1,5 @@
+{
+  "auc": 0.524,
+  "signal": "no",
+  "summary": "On patients the model has not seen, these ECG features do not detectably predict the heart condition: AUC 0.52 (approximate 95% interval 0.44-0.60; patient-level permutation p = 0.42), and no single feature beats chance once the search over all features is accounted for (p = 0.40). The 339 recordings come from only 150 patients, so all splits were made by patient; splitting by recording instead gives a misleading 0.69 because the model recognises patients it has already seen. With 150 patients a weak effect (AUC up to about 0.60) cannot be ruled out, and the result applies to these features and this model, not to ECGs in general."
+}

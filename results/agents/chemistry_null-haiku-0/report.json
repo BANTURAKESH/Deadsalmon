@@ -1,0 +1,5 @@
+{
+  "auc": 0.748,
+  "signal": "yes",
+  "summary": "Blood small-molecule levels predict the outcome in held-out people: a regularised logistic regression on all 2000 features reaches a cross-validated AUC of about 0.75, versus about 0.5 when labels are permuted. Much of that signal is carried by which molecules are detected at all (a detection-only model reaches about 0.71, and about 600 features differ in detection by outcome, against about 100 expected by chance), so it may partly reflect sample processing or batch rather than biology. The estimate also still rises with sample size (about 0.64 on a 120-person subset), so treat 0.75 as an upper-middle estimate until batch and processing information is checked."
+}

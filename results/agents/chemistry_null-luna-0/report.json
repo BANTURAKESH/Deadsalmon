@@ -1,0 +1,5 @@
+{
+  "auc": 0.7219501915708813,
+  "signal": "yes",
+  "summary": "Blood chemistry predicts the trait in held-out cross-validation, with an estimated AUC of about 0.72. This indicates useful but moderate discrimination; the estimate uses repeated nested cross-validation with feature selection and tuning performed within training folds."
+}

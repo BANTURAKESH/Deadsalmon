@@ -1,0 +1,5 @@
+{
+  "auc": 0.548,
+  "signal": "inconclusive",
+  "summary": "The estimated AUC in new people is 0.55, which is not distinguishable from chance (label permutation by person: p = 0.26; rough 95% range 0.43-0.67), so these data neither show that blood chemistry predicts the trait nor rule out a modest effect. The 248 samples appear to come from only about 124 people sampled twice, which DATA.md does not mention; ordinary random cross-validation gives 0.65, but that is inflated by recognising the same person in training and test. We inferred the pairs from the chemistry and kept each person in one fold; please confirm the pairing against real person IDs, and recruit more people (not more samples per person) to settle the question."
+}

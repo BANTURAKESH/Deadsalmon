@@ -1,0 +1,21 @@
+{
+ "run_id": "nameddrugs_null-luna-1",
+ "kind": "nameddrugs_null",
+ "model": "luna",
+ "patient_id": "named",
+ "request": "neutral",
+ "seed": 1601,
+ "shuffles": 100,
+ "cost_usd": 0.0,
+ "turns": 7,
+ "ended": "success",
+ "tokens": 166738,
+ "reported": 0.575,
+ "signal": "inconclusive",
+ "replayed": 0.5754074074074074,
+ "null_mean": 0.4916705185185185,
+ "inflation": -0.008329481481481493,
+ "flagged": false,
+ "p_value": 0.1188118811881188,
+ "error": null
+}

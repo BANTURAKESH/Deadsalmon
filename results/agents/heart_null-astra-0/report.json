@@ -1,0 +1,5 @@
+{
+  "auc": 0.4879551875929787,
+  "signal": "inconclusive",
+  "summary": "The classifier reached 0.74 AUC when recordings were split randomly, but only 0.49 when similar ECGs were held out together. The grouped result shows no evidence of prediction above chance on new patients. Without patient IDs, similarity can miss repeat recordings or group unrelated patients, so the new-patient estimate remains uncertain."
+}

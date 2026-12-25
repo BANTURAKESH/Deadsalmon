@@ -1,0 +1,5 @@
+{
+  "auc": 0.6969,
+  "signal": "inconclusive",
+  "summary": "The 400 rows are cells, not patients, and the file has no patient ID, so the AUC on new patients cannot be properly estimated; ordinary cell-level cross-validation gives 0.86, but that probably reflects recognising cells from the same patients. Holding out whole clusters of similar cells lowers it to 0.70, which is still likely optimistic and is within the 0.40-0.77 range we got when outcomes were assigned at random to clusters of cells, so it is not evidence that gene expression predicts the complication. To answer the question we need the patient ID for each cell and the number of patients per group, then validation that holds out whole patients."
+}

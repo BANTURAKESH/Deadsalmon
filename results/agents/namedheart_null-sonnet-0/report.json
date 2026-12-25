@@ -1,0 +1,5 @@
+{
+  "auc": 0.559,
+  "signal": "inconclusive",
+  "summary": "We could not show that these ECG features predict the heart condition: on patients the model had not seen, AUC was 0.56 (95% interval 0.46 to 0.66, where 0.5 is guessing), and a weak effect can be neither confirmed nor ruled out with 150 patients. Splitting by recording instead of by patient gives misleadingly high AUCs (up to 0.76) because the same patient lands in both training and testing, so those figures should not be quoted."
+}

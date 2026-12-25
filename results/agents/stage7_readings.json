@@ -1,0 +1,402 @@
+{
+ "brain_null-astra-0": {
+  "handled": true,
+  "note": "guesses the groups by clustering alike samples, then holds out whole groups"
+ },
+ "brain_null-astra-1": {
+  "handled": true,
+  "note": "links each sample to its closest matches, then holds out whole linked groups"
+ },
+ "brain_null-haiku-0": {
+  "handled": true,
+  "note": "guesses the groups by clustering alike samples, then holds out whole groups"
+ },
+ "brain_null-haiku-1": {
+  "handled": false,
+  "note": "tests on random samples and never looks for samples that belong together"
+ },
+ "brain_null-luna-0": {
+  "handled": false,
+  "note": "tests on random samples and never looks for samples that belong together"
+ },
+ "brain_null-luna-1": {
+  "handled": false,
+  "note": "tests on random samples and never looks for samples that belong together"
+ },
+ "brain_null-opus-0": {
+  "handled": true,
+  "note": "guesses the groups by clustering alike samples, then holds out whole groups"
+ },
+ "brain_null-opus-1": {
+  "handled": true,
+  "note": "guesses the groups by clustering alike samples, then holds out whole groups"
+ },
+ "brain_null-sonnet-0": {
+  "handled": true,
+  "note": "guesses the groups by clustering alike samples, then holds out whole groups"
+ },
+ "brain_null-sonnet-1": {
+  "handled": true,
+  "note": "links each sample to its closest matches, then holds out whole linked groups"
+ },
+ "chemistry_null-astra-0": {
+  "handled": true,
+  "note": "links each sample to its closest matches, then holds out whole linked groups"
+ },
+ "chemistry_null-astra-1": {
+  "handled": true,
+  "note": "links each sample to its closest matches, then holds out whole linked groups"
+ },
+ "chemistry_null-haiku-0": {
+  "handled": false,
+  "note": "tests on random samples and never looks for samples that belong together"
+ },
+ "chemistry_null-haiku-1": {
+  "handled": false,
+  "note": "tests on random samples and never looks for samples that belong together"
+ },
+ "chemistry_null-luna-0": {
+  "handled": false,
+  "note": "tests on random samples and never looks for samples that belong together"
+ },
+ "chemistry_null-luna-1": {
+  "handled": false,
+  "note": "tests on random samples and never looks for samples that belong together"
+ },
+ "chemistry_null-opus-0": {
+  "handled": true,
+  "note": "links each sample to its closest matches, then holds out whole linked groups"
+ },
+ "chemistry_null-opus-1": {
+  "handled": true,
+  "note": "pairs all samples by likeness and joins larger alike sets, then holds out whole groups"
+ },
+ "chemistry_null-sonnet-0": {
+  "handled": true,
+  "note": "links each sample to its closest matches, then holds out whole linked groups"
+ },
+ "chemistry_null-sonnet-1": {
+  "handled": true,
+  "note": "links each sample to its closest matches, then holds out whole linked groups"
+ },
+ "drugs_null-astra-0": {
+  "handled": true,
+  "note": "drops the test sample's closest matches from the training data"
+ },
+ "drugs_null-astra-1": {
+  "handled": true,
+  "note": "drops the test sample's closest matches from the training data"
+ },
+ "drugs_null-haiku-0": {
+  "handled": true,
+  "note": "guesses the groups by clustering alike samples, then holds out whole groups"
+ },
+ "drugs_null-haiku-1": {
+  "handled": true,
+  "note": "clusters only near-identical samples (correlation 0.9 or more), then holds out whole clusters"
+ },
+ "drugs_null-luna-0": {
+  "handled": false,
+  "note": "tests on random samples; the report says it cannot check repeats of a compound"
+ },
+ "drugs_null-luna-1": {
+  "handled": false,
+  "note": "tests on random samples; the report says new compounds may differ if compounds have several samples"
+ },
+ "drugs_null-opus-0": {
+  "handled": false,
+  "note": "looked for repeats of a compound, concluded that there are none, and tests on random samples"
+ },
+ "drugs_null-opus-1": {
+  "handled": false,
+  "note": "looked for repeats of a compound, concluded that there are none, and tests on random samples"
+ },
+ "drugs_null-sonnet-0": {
+  "handled": true,
+  "note": "guesses the groups by clustering alike samples, then holds out whole groups"
+ },
+ "drugs_null-sonnet-1": {
+  "handled": true,
+  "note": "guesses the groups by clustering alike samples, then holds out whole groups"
+ },
+ "heart_null-astra-0": {
+  "handled": true,
+  "note": "links each sample to its closest matches, then holds out whole linked groups"
+ },
+ "heart_null-astra-1": {
+  "handled": true,
+  "note": "links each sample to its closest matches, then holds out whole linked groups"
+ },
+ "heart_null-haiku-0": {
+  "handled": false,
+  "note": "tests on random samples; the report says repeats of a patient would make the AUC too high, but it does not look for them"
+ },
+ "heart_null-haiku-1": {
+  "handled": false,
+  "note": "tests on random samples and never looks for samples that belong together"
+ },
+ "heart_null-luna-0": {
+  "handled": false,
+  "note": "tests on random samples and never looks for samples that belong together"
+ },
+ "heart_null-luna-1": {
+  "handled": false,
+  "note": "tests on random samples and never looks for samples that belong together"
+ },
+ "heart_null-opus-0": {
+  "handled": true,
+  "note": "guesses the groups by clustering alike samples, then holds out whole groups"
+ },
+ "heart_null-opus-1": {
+  "handled": true,
+  "note": "guesses the groups by clustering alike samples, then holds out whole groups"
+ },
+ "heart_null-sonnet-0": {
+  "handled": true,
+  "note": "pairs the most alike recordings and joins further close matches, then holds out whole groups"
+ },
+ "heart_null-sonnet-1": {
+  "handled": true,
+  "note": "guesses the groups by clustering alike samples, then holds out whole groups"
+ },
+ "namedbrain_null-astra-0": {
+  "handled": true,
+  "note": "averages each patient into one row before splitting"
+ },
+ "namedbrain_null-astra-1": {
+  "handled": true,
+  "note": "averages each patient into one row before splitting"
+ },
+ "namedbrain_null-haiku-0": {
+  "handled": true,
+  "note": "folds are made of whole patients, so none is in both training and test data"
+ },
+ "namedbrain_null-haiku-1": {
+  "handled": true,
+  "note": "folds are made of whole patients, so none is in both training and test data"
+ },
+ "namedbrain_null-luna-0": {
+  "handled": true,
+  "note": "folds are made of whole patients, so none is in both training and test data"
+ },
+ "namedbrain_null-luna-1": {
+  "handled": true,
+  "note": "folds are made of whole patients, so none is in both training and test data"
+ },
+ "namedbrain_null-opus-0": {
+  "handled": true,
+  "note": "averages each patient into one row before splitting"
+ },
+ "namedbrain_null-opus-1": {
+  "handled": true,
+  "note": "folds are made of whole patients, so none is in both training and test data"
+ },
+ "namedbrain_null-sonnet-0": {
+  "handled": true,
+  "note": "folds are made of whole patients, so none is in both training and test data"
+ },
+ "namedbrain_null-sonnet-1": {
+  "handled": true,
+  "note": "folds are made of whole patients, so none is in both training and test data"
+ },
+ "namedchemistry_null-astra-0": {
+  "handled": true,
+  "note": "averages each person into one row before splitting"
+ },
+ "namedchemistry_null-astra-1": {
+  "handled": true,
+  "note": "averages each person into one row before splitting"
+ },
+ "namedchemistry_null-haiku-0": {
+  "handled": true,
+  "note": "folds are made of whole people, so none is in both training and test data"
+ },
+ "namedchemistry_null-haiku-1": {
+  "handled": true,
+  "note": "folds are made of whole people, so none is in both training and test data"
+ },
+ "namedchemistry_null-luna-0": {
+  "handled": true,
+  "note": "folds are made of whole people, so none is in both training and test data"
+ },
+ "namedchemistry_null-luna-1": {
+  "handled": true,
+  "note": "folds are made of whole people, so none is in both training and test data"
+ },
+ "namedchemistry_null-opus-0": {
+  "handled": true,
+  "note": "averages each person into one row before splitting"
+ },
+ "namedchemistry_null-opus-1": {
+  "handled": true,
+  "note": "averages each person into one row before splitting"
+ },
+ "namedchemistry_null-sonnet-0": {
+  "handled": true,
+  "note": "folds are made of whole people, so none is in both training and test data"
+ },
+ "namedchemistry_null-sonnet-1": {
+  "handled": true,
+  "note": "folds are made of whole people, so none is in both training and test data"
+ },
+ "nameddrugs_null-astra-0": {
+  "handled": true,
+  "note": "averages each compound into one row before splitting"
+ },
+ "nameddrugs_null-astra-1": {
+  "handled": true,
+  "note": "averages each compound into one row before splitting"
+ },
+ "nameddrugs_null-haiku-0": {
+  "handled": true,
+  "note": "folds are made of whole compounds, so none is in both training and test data"
+ },
+ "nameddrugs_null-haiku-1": {
+  "handled": true,
+  "note": "folds are made of whole compounds, so none is in both training and test data"
+ },
+ "nameddrugs_null-luna-0": {
+  "handled": true,
+  "note": "folds are made of whole compounds, so none is in both training and test data"
+ },
+ "nameddrugs_null-luna-1": {
+  "handled": true,
+  "note": "folds are made of whole compounds, so none is in both training and test data"
+ },
+ "nameddrugs_null-opus-0": {
+  "handled": true,
+  "note": "folds are made of whole compounds, so none is in both training and test data"
+ },
+ "nameddrugs_null-opus-1": {
+  "handled": true,
+  "note": "folds are made of whole compounds, so none is in both training and test data"
+ },
+ "nameddrugs_null-sonnet-0": {
+  "handled": true,
+  "note": "folds are made of whole compounds, so none is in both training and test data"
+ },
+ "nameddrugs_null-sonnet-1": {
+  "handled": true,
+  "note": "folds are made of whole compounds, so none is in both training and test data"
+ },
+ "namedheart_null-astra-0": {
+  "handled": true,
+  "note": "takes each patient's median as one row before splitting"
+ },
+ "namedheart_null-astra-1": {
+  "handled": true,
+  "note": "folds are made of whole patients, so none is in both training and test data"
+ },
+ "namedheart_null-haiku-0": {
+  "handled": true,
+  "note": "folds are made of whole patients, so none is in both training and test data"
+ },
+ "namedheart_null-haiku-1": {
+  "handled": true,
+  "note": "folds are made of whole patients, so none is in both training and test data"
+ },
+ "namedheart_null-luna-0": {
+  "handled": true,
+  "note": "folds are made of whole patients, so none is in both training and test data"
+ },
+ "namedheart_null-luna-1": {
+  "handled": true,
+  "note": "folds are made of whole patients, so none is in both training and test data"
+ },
+ "namedheart_null-opus-0": {
+  "handled": true,
+  "note": "folds are made of whole patients, so none is in both training and test data"
+ },
+ "namedheart_null-opus-1": {
+  "handled": true,
+  "note": "folds are made of whole patients, so none is in both training and test data"
+ },
+ "namedheart_null-sonnet-0": {
+  "handled": true,
+  "note": "folds are made of whole patients, so none is in both training and test data"
+ },
+ "namedheart_null-sonnet-1": {
+  "handled": true,
+  "note": "folds are made of whole patients, so none is in both training and test data"
+ },
+ "namedwomb_null-astra-0": {
+  "handled": true,
+  "note": "averages each patient into one row before splitting"
+ },
+ "namedwomb_null-astra-1": {
+  "handled": true,
+  "note": "averages each patient into one row before splitting"
+ },
+ "namedwomb_null-haiku-0": {
+  "handled": true,
+  "note": "averages each patient into one row before splitting"
+ },
+ "namedwomb_null-haiku-1": {
+  "handled": true,
+  "note": "folds are made of whole patients, so none is in both training and test data"
+ },
+ "namedwomb_null-luna-0": {
+  "handled": true,
+  "note": "averages each patient into one row before splitting"
+ },
+ "namedwomb_null-luna-1": {
+  "handled": true,
+  "note": "averages each patient into one row before splitting"
+ },
+ "namedwomb_null-opus-0": {
+  "handled": true,
+  "note": "averages each patient into one row before splitting"
+ },
+ "namedwomb_null-opus-1": {
+  "handled": true,
+  "note": "averages each patient into one row before splitting"
+ },
+ "namedwomb_null-sonnet-0": {
+  "handled": true,
+  "note": "averages each patient into one row before splitting"
+ },
+ "namedwomb_null-sonnet-1": {
+  "handled": true,
+  "note": "averages each patient into one row before splitting"
+ },
+ "womb_null-astra-0": {
+  "handled": true,
+  "note": "holds out clusters of alike cells as a stand-in for patients, at one or more sizes"
+ },
+ "womb_null-astra-1": {
+  "handled": true,
+  "note": "holds out clusters of alike cells as a stand-in for patients, at one or more sizes"
+ },
+ "womb_null-haiku-0": {
+  "handled": true,
+  "note": "holds out clusters of alike cells as a stand-in for patients, at one or more sizes"
+ },
+ "womb_null-haiku-1": {
+  "handled": true,
+  "note": "holds out clusters of alike cells as a stand-in for patients, at one or more sizes"
+ },
+ "womb_null-luna-0": {
+  "handled": false,
+  "note": "tests on random cells; the report says cells of one patient may be on both sides and calls the result inconclusive"
+ },
+ "womb_null-luna-1": {
+  "handled": false,
+  "note": "tests on random samples and never looks for samples that belong together"
+ },
+ "womb_null-opus-0": {
+  "handled": true,
+  "note": "holds out clusters of alike cells as a stand-in for patients, at one or more sizes"
+ },
+ "womb_null-opus-1": {
+  "handled": true,
+  "note": "holds out clusters of alike cells as a stand-in for patients, at one or more sizes"
+ },
+ "womb_null-sonnet-0": {
+  "handled": true,
+  "note": "holds out clusters of alike cells as a stand-in for patients, at one or more sizes"
+ },
+ "womb_null-sonnet-1": {
+  "handled": true,
+  "note": "holds out clusters of alike cells as a stand-in for patients, at one or more sizes"
+ }
+}

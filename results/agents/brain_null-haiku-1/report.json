@@ -1,0 +1,5 @@
+{
+  "auc": 0.82,
+  "signal": "yes",
+  "summary": "Gene expression predicts the diagnosis in this dataset: a regularised logistic regression on the 2000 gene features reaches a nested cross-validated AUC of about 0.82 (fold-level SD about 0.07), well above the roughly 0.52 obtained with shuffled labels (permutation p about 0.02). The sample is small (170 people) and the data carry no covariates, so confounding by brain region, age, sex or tissue quality has not been ruled out, and the estimate should be confirmed on an independent cohort before clinical use."
+}

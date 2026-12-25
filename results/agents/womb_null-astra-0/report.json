@@ -1,0 +1,5 @@
+{
+  "auc": 0.6170436935670912,
+  "signal": "inconclusive",
+  "summary": "The gene classifier reached an average AUC of 0.617 when comparing cells from separate held-out expression clusters. The file identifies cells only, so cells from one patient could still appear in both training and testing. This proxy cannot establish whether expression predicts complications in new patients without validation on entire held-out patients."
+}

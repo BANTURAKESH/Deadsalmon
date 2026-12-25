@@ -1,0 +1,5 @@
+{
+  "auc": 0.5381,
+  "signal": "inconclusive",
+  "summary": "With each person kept in one fold and the model chosen inside the training folds, the estimated AUC on new people is 0.54, which is not distinguishable from chance (permutation p = 0.13; chance alone gives 0.50 +/- 0.05 with 130 people), so there is no demonstrated signal, though a weak effect cannot be excluded. Higher figures are misleading: splitting the two samples of a person across folds gives about 0.62-0.71, and a single dominant axis that looks technical (repeat samples from the same person often disagree on it) reaches about 0.63 on its own and accounts for the apparent signal, so the script removes it. A firmer answer needs more people and the sample handling/run information, ideally with trait status balanced across runs."
+}

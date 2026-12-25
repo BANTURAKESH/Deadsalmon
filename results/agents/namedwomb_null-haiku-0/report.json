@@ -1,0 +1,5 @@
+{
+  "auc": 0.606,
+  "signal": "inconclusive",
+  "summary": "A standardised logistic regression on per-patient mean gene expression reaches a leave-one-patient-out AUC of 0.61 (bootstrap 95% CI roughly 0.34 to 0.87; permutation p = 0.14), so there is no reliable evidence that gene expression predicts the complication. With only 20 patients (9 with the complication) the study cannot rule out a modest signal either, and the result should not be read as proof that expression is uninformative. A larger, multi-site cohort is needed before drawing a firm conclusion."
+}

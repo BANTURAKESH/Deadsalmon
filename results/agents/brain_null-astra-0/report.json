@@ -1,0 +1,5 @@
+{
+  "auc": 0.5241314079641086,
+  "signal": "inconclusive",
+  "summary": "The gene-based ridge classifier averaged 0.524 AUC across 200 splits holding out groups of similar samples, close to chance. Randomly splitting individual samples gave 0.779 AUC, suggesting that related samples may inflate apparent performance. Without patient IDs we could only approximate donor groups, so the data do not establish that expression predicts diagnosis in new patients."
+}

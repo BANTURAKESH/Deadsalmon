@@ -1,0 +1,5 @@
+{
+  "auc": 0.5141163762083237,
+  "signal": "inconclusive",
+  "summary": "Across 150 patients, the ridge classifier reached an estimated AUC of 0.514 for a single ECG from a new patient in repeated five-fold validation. We kept each patient\u2019s ECGs together and weighted patients equally. Shuffling outcomes across patients yielded comparable or better performance about 41% of the time, so these data do not establish that the ECG predicts the condition."
+}

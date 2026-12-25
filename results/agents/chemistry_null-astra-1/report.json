@@ -1,0 +1,5 @@
+{
+  "auc": 0.5716784360212691,
+  "signal": "inconclusive",
+  "summary": "The ridge classifier averaged 0.572 AUC in repeated five-fold validation that kept likely repeat samples together. We inferred 124 pairs from chemistry profiles because participant IDs were unavailable, so the new-person estimate is approximate. Shuffling outcomes across pairs gave comparable or higher AUC about 11% of the time, leaving the evidence for prediction inconclusive."
+}

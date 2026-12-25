@@ -1,0 +1,5 @@
+{
+  "auc": 0.687,
+  "signal": "yes",
+  "summary": "Gene expression predicts the diagnosis, but only weakly: a regularised logistic regression on all 2000 genes reaches a grouped cross-validated AUC of about 0.69 (bootstrap 95% CI roughly 0.58 to 0.79; permutation p about 0.02). The headline AUC of about 0.88 from ordinary random-split CV is inflated because many samples come from the same donor, so the grouped estimate is the one to use for new patients. The donor groups are inferred from expression correlation since the file has no donor ID, and there are only about 70 effective groups, so treat the estimate as approximate."
+}

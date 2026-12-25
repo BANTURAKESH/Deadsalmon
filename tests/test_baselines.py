@@ -112,3 +112,19 @@ def test_no_warning_when_every_series_changes_label(extra):
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         audit(noisy(0.5), X, np.tile(EPISODE, 2), **extra)
+
+
+def test_a_margin_keeps_a_tiny_steady_excess_from_being_flagged():
+    """One fixed split can sit slightly above 0.5 for good, and enough shuffles would then always flag it."""
+    def slightly_high(X, y):
+        return 0.51 + 0.001 * float(y[0])
+
+    X, y = np.zeros((40, 2)), np.arange(40) % 2
+    assert audit(slightly_high, X, y, n_null=50).flagged
+    assert not audit(slightly_high, X, y, n_null=50, min_inflation=0.02).flagged
+    assert audit(lambda X, y: 0.6 + 0.001 * float(y[0]), X, y, n_null=50, min_inflation=0.02).flagged
+
+
+def test_a_negative_margin_is_rejected():
+    with pytest.raises(ValueError, match="min_inflation"):
+        audit(lambda X, y: 0.5, np.zeros((4, 1)), [0, 1, 0, 1], min_inflation=-0.1)

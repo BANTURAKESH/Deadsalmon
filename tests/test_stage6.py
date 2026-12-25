@@ -8,7 +8,7 @@ from agent_tasks import DATASETS, load_real, make_real_task
 
 needs = {name: pytest.mark.skipif(not d.path.exists(), reason="dataset not downloaded") for name, d in DATASETS.items()}
 EACH = [pytest.param(name, marks=needs[name]) for name in DATASETS]
-COLUMN = {"voice": "patient_id", "mouse": "mouse_id", "blood": "patient_id"}
+COLUMN = {name: f"{d.person}_id" for name, d in DATASETS.items()}
 
 
 @pytest.mark.parametrize("name", EACH)
@@ -27,6 +27,10 @@ def test_the_name_is_made_up_but_marks_the_right_samples(name):
     assert len(set(zip(label, task.patient))) == label.nunique() == len(set(task.patient))
     number = label.str[1:].astype(int).to_numpy()
     assert np.mean(number == task.patient) < 0.1 and abs(np.corrcoef(number, task.patient)[0, 1]) < 0.35
+
+
+def test_columns_are_named_after_the_individual():
+    assert COLUMN["voice"] == COLUMN["blood"] == "patient_id" and COLUMN["mouse"] == "mouse_id"
 
 
 @pytest.mark.parametrize("name", EACH)
@@ -90,5 +94,5 @@ def test_every_stage6_script_has_been_read():
     readings = json.loads((RESULTS / "stage6_readings.json").read_text())
     assert set(readings) == {r["run_id"] for r in plan_stage6()}
     assert all(set(r) == {"handled", "note"} for r in readings.values())
-    named = [r for r in load_rows() if r["kind"].startswith("named")]
+    named = [r for r in load_rows() if r["run_id"] in readings]
     assert len(named) == 65 and all(r["handled"] is True for r in named)

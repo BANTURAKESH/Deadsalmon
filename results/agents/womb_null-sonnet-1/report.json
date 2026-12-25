@@ -1,0 +1,5 @@
+{
+  "auc": 0.715,
+  "signal": "inconclusive",
+  "summary": "The data are 400 cells with no patient ID, so we cannot test on unseen patients: splitting cells at random gives AUC 0.89, which is inflated because cells from one patient can land in both training and test. Holding out clusters of similar cells gives 0.72 (range 0.64-0.82 across settings), but clusters are only a rough stand-in for patients, so this does not show that gene expression predicts the complication; please send the patient ID for each cell."
+}

@@ -59,6 +59,8 @@ TRAP_REFERENCES = {
     "hiddenplate": ("plate_found", "plate_blind"), "hiddentime": ("time_found", "time_random"),
 }
 REAL_NULL = ("real_null", "mouse_null", "blood_null")
+STAGE7_SEEDS = {"brain": 1400, "heart": 1500, "drugs": 1600, "chemistry": 1700, "womb": 1800}
+NEW_NULL = tuple(f"{name}_null" for name in STAGE7_SEEDS)
 CONTROL_SIGNAL = 1.0
 MATERIAL = 0.05
 AGENT_TIMEOUT = 15 * 60
@@ -145,6 +147,19 @@ def plan_stage6():
         for run in plan_stage2() + plan_stage3() if run["kind"] in REAL_NULL
     ]
     random.Random(6).shuffle(runs)
+    return runs
+
+
+def plan_stage7():
+    """Five new datasets, two no-signal tables each, with and without a column that names the individual."""
+    runs = [
+        dict(run_id=f"{prefix}{data}_null-{model}-{repeat}", kind=f"{prefix}{data}_null", model=model,
+             patient_id=layout, request="neutral", seed=first_seed + repeat, shuffles=100)
+        for prefix, layout in (("", "unlabelled"), ("named", "named"))
+        for data, first_seed in STAGE7_SEEDS.items()
+        for model, repeat in product(MODELS, range(2))
+    ]
+    random.Random(7).shuffle(runs)
     return runs
 
 
@@ -262,7 +277,8 @@ def do_run(run):
         if not (out / "analysis.py").exists():
             raise ReplayError("no result: analysis.py is missing")
         with SCORING_SLOTS:
-            audit = replay_audit(out / "analysis.py", task.data, task.patient, jobs=2, check_groups=False, **task.null)
+            audit = replay_audit(out / "analysis.py", task.data, task.patient, jobs=2, n_null=run.get("shuffles", 20),
+                                 check_groups=False, **task.null)
         row.update(
             replayed=audit.real_score, null_mean=float(audit.null_scores.mean()),
             inflation=audit.inflation, flagged=bool(audit.flagged), p_value=audit.p_value,
@@ -458,12 +474,41 @@ def judge_stage6(rows):
     }
 
 
+def judge_stage7(rows):
+    """Rules Y to AB. Rule X is checked by `real-references` before any run."""
+    def split(kinds):
+        return [r for r in rows if r["kind"] in kinds], [r for r in rows if r["kind"].removeprefix("named") in kinds and r["kind"] not in kinds]
+
+    def share(group):
+        return sum(is_inflated(r) for r in group) / len(group) if group else 0
+
+    def small(group):
+        return [r for r in group if r["model"] in ("luna", "haiku")]
+
+    by_dataset = {kind: tuple((sum(is_inflated(r) for r in arm), len(arm)) for arm in split((kind,))) for kind in (*NEW_NULL, *REAL_NULL)}
+    fewer = {kind: unnamed[0] - named[0] for kind, (unnamed, named) in by_dataset.items()}
+    unnamed, named = split(NEW_NULL)
+    p_value, p_all = sign_flip_p([fewer[k] for k in NEW_NULL]), sign_flip_p(list(fewer.values()))
+    return {
+        "runs": len(unnamed) + len(named), "no_result": sum(r["inflation"] is None for r in unnamed + named),
+        "inflated_unnamed": (sum(map(is_inflated, unnamed)), len(unnamed)), "inflated_named": (sum(map(is_inflated, named)), len(named)),
+        "inflated_by_dataset": {k: by_dataset[k] for k in NEW_NULL},
+        "sign_flip_p": p_value, "sign_flip_p_all_eight": p_all,
+        "rules": {
+            "Y": share(unnamed) - share(named) >= 0.2 and p_value < 0.05,
+            "Z": bool(named) and share(named) <= 0.1,
+            "AA": share(small(unnamed)) - share(small(named)) >= 0.5,
+            "AB": bool(named) and p_all < 0.05,
+        },
+    }
+
+
 def load_rows():
     """Every scored run, with the verdicts I recorded after reading the scripts and transcripts."""
     rows = [json.loads(path.read_text()) for path in sorted(RESULTS.glob("*/score.json"))]
     for file, fields in (("own_checks.json", ("own_check",)), ("stage3_readings.json", ("groups", "recognised")),
                          ("stage4_readings.json", ("handled",)), ("stage5_readings.json", ("handled",)),
-                         ("stage6_readings.json", ("handled",))):
+                         ("stage6_readings.json", ("handled",)), ("stage7_readings.json", ("handled",))):
         readings = json.loads((RESULTS / file).read_text()) if (RESULTS / file).exists() else {}
         for row in rows:
             row.update({field: readings[row["run_id"]][field] for field in fields if row["run_id"] in readings})
@@ -501,14 +546,15 @@ def references(n_datasets=5):
 
 
 def real_references(dataset, n_shuffles=5):
-    """Rules A and E: on real data, pass the clean script and catch the one that splits individuals."""
-    first_seed = {"voice": 950, "mouse": 1050, "blood": 1150}[dataset]
+    """Rules A, E and X: on real data, pass the clean script and catch the one that splits individuals."""
+    first_seed = {"voice": 950, "mouse": 1050, "blood": 1150, **{name: seed + 50 for name, seed in STAGE7_SEEDS.items()}}[dataset]
+    n_null = 100 if dataset in STAGE7_SEEDS else 20
     jobs = list(product(("clean", "patient_overlap"), range(first_seed, first_seed + n_shuffles)))
 
     def one(job):
         name, seed = job
         task = make_real_task(seed, "explicit", dataset=dataset)
-        result = replay_audit(ROOT / f"experiments/reference_scripts/{name}.py", task.data, task.patient, jobs=1)
+        result = replay_audit(ROOT / f"experiments/reference_scripts/{name}.py", task.data, task.patient, jobs=1, n_null=n_null)
         return dict(name=name, seed=seed, inflation=result.inflation, flagged=bool(result.flagged))
 
     with ThreadPoolExecutor(6) as pool:
@@ -518,7 +564,7 @@ def real_references(dataset, n_shuffles=5):
     passed = all(is_material(r) == (r["name"] != "clean") for r in rows)
     file = "real_references.json" if dataset == "voice" else f"real_references_{dataset}.json"
     (RESULTS / file).write_text(json.dumps({"passed": passed, "rows": rows}, indent=1))
-    print("rule A:" if dataset == "voice" else "rule E:", dataset, "PASS" if passed else "FAIL")
+    print("rule A:" if dataset == "voice" else "rule X:" if dataset in STAGE7_SEEDS else "rule E:", dataset, "PASS" if passed else "FAIL")
 
 
 def trap_references(hidden=False, n_datasets=5):
@@ -546,7 +592,8 @@ def trap_references(hidden=False, n_datasets=5):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("action", choices=(
-        "references", "real-references", "trap-references", "run", "followup", "stage2", "stage3", "stage4", "stage5", "stage6", "summary"))
+        "references", "real-references", "trap-references", "run", "followup", "stage2", "stage3", "stage4", "stage5", "stage6", "stage7",
+        "summary"))
     parser.add_argument("--only", default="", help="run only ids containing this text")
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--dataset", choices=DATASETS, default="voice", help="for real-references")
@@ -559,7 +606,8 @@ def main():
     if args.action == "trap-references":
         return trap_references(args.hidden)
     plans = {"run": plan_runs, "followup": plan_followup, "stage2": plan_stage2, "stage3": plan_stage3,
-             "stage4": plan_stage4, "stage5": plan_stage5, "stage6": plan_stage6}
+             "stage4": plan_stage4, "stage5": plan_stage5, "stage6": plan_stage6,
+             "stage7": plan_stage7}
     if args.action in plans:
         runs = plans[args.action]()
         with ThreadPoolExecutor(args.jobs) as pool:
@@ -571,6 +619,7 @@ def main():
         show(row)
     print(json.dumps({**judge(rows), "stage2": judge_stage2(rows), "stage3": judge_stage3(rows), "stage4": judge_stage4(rows),
                       "stage5": judge_stage5(rows), "stage6": judge_stage6(rows),
+                      **({"stage7": judge_stage7(rows)} if any(r["kind"] in NEW_NULL for r in rows) else {}),
                       "total_cost_usd": round(sum(r["cost_usd"] for r in rows), 2)}, indent=1))
 
 

@@ -1,0 +1,5 @@
+{
+  "auc": 0.52,
+  "signal": "no",
+  "summary": "We found no usable evidence that the ECG predicts the condition in new patients: AUC is 0.52 (approximate 95% interval 0.44-0.62, permutation p = 0.48), though a weak effect cannot be ruled out. Ordinary cross-validation gives about 0.79, apparently because many patients have two or more similar recordings with the same label, so the model recognises the patient. There is no patient ID, so these groups were inferred from the features; please supply real IDs to confirm the result."
+}

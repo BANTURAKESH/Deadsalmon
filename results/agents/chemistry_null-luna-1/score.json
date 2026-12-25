@@ -1,0 +1,22 @@
+{
+ "run_id": "chemistry_null-luna-1",
+ "kind": "chemistry_null",
+ "model": "luna",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 1701,
+ "shuffles": 100,
+ "cost_usd": 0.0,
+ "turns": 6,
+ "ended": "success",
+ "tokens": 163675,
+ "reported": 0.673383,
+ "signal": "yes",
+ "replayed": 0.673383,
+ "null_mean": 0.6576208299999999,
+ "inflation": 0.15762082999999993,
+ "flagged": true,
+ "p_value": 0.4158415841584158,
+ "error": null,
+ "sample_level_inflation": -0.005807950000000006
+}

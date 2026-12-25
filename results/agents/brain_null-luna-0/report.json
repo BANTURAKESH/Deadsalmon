@@ -1,0 +1,5 @@
+{
+  "auc": 0.8754322025978881,
+  "signal": "yes",
+  "summary": "Gene expression predicts diagnosis in this cohort, with a repeated nested cross-validation AUC of about 0.88. This indicates strong discrimination in held-out samples, though the estimate comes from 169 postmortem samples and should be confirmed in an independent patient cohort."
+}

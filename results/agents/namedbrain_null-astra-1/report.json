@@ -1,0 +1,5 @@
+{
+  "auc": 0.44375,
+  "signal": "inconclusive",
+  "summary": "After averaging gene expression within each of 62 patients, the ridge classifier achieved an estimated AUC of 0.444 on new patients when each case\u2013control pair was held out together. Shuffling diagnoses across patients produced an AUC at least this high in 71% of 4,999 permutations. We found no evidence of predictive value, though this small cohort cannot rule out a modest signal."
+}

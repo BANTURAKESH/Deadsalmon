@@ -1,0 +1,5 @@
+{
+  "auc": 0.552,
+  "signal": "inconclusive",
+  "summary": "Estimated AUC on new patients is 0.55 (approximate 95% interval 0.47-0.63), which is not distinguishable from chance (permutation p about 0.3), so these data neither establish nor rule out a weak ECG signal. The file appears to contain repeat recordings of the same patients (339 recordings, roughly 190 inferred patients) with no patient ID; ordinary cross-validation gives about 0.70-0.75, but it reaches a similar 0.73 when labels are assigned to patients at random, so that figure reflects recognising patients rather than the condition. Patients were inferred from ECG similarity, so the grouping is approximate: please supply real patient IDs, and ideally more patients, to settle the question."
+}

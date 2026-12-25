@@ -1,0 +1,5 @@
+{
+  "auc": 0.835,
+  "signal": "inconclusive",
+  "summary": "The data are 400 cells with no patient ID, so we cannot yet tell whether expression predicts the complication or the model is recognising individual patients. A random cell split gives a misleading AUC of 0.95; holding out inferred patient groups gives 0.84 (0.77 to 0.89 across groupings), which is probably still optimistic for new patients, possibly by a lot. Please send the cell-to-patient mapping and the number of patients in each outcome group so this can be tested properly."
+}

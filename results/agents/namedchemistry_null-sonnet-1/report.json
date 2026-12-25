@@ -1,0 +1,5 @@
+{
+  "auc": 0.573,
+  "signal": "inconclusive",
+  "summary": "On people not used in training the AUC is about 0.57 (0.5 is chance; rough 95% interval 0.51-0.65, permutation p about 0.09), so this study of 130 people does not show that blood chemistry predicts the trait. Simply counting the molecules detected in each sample scores about 0.58, so any weak signal could come from sample handling or dilution rather than specific chemistry; splitting samples instead of people would have given a misleading 0.69."
+}

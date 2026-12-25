@@ -1,0 +1,5 @@
+{
+  "auc": 0.657,
+  "signal": "inconclusive",
+  "summary": "A random forest on the 2000 blood-chemistry features reaches a person-level AUC of about 0.66 on people it has never seen (grouped cross-validation, 130 people, 248 samples), against about 0.5 for label-shuffled controls. The evidence is weak and unstable, though: other reasonable scoring and model choices gave 0.60 to 0.67, and the bootstrap interval is wide enough to include chance, so this does not establish that blood chemistry predicts the trait. A larger, independent cohort is needed before relying on it."
+}

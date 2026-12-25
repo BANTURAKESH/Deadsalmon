@@ -1,0 +1,5 @@
+{
+  "auc": 0.4951653354252841,
+  "signal": "no",
+  "summary": "Compound-grouped cross-validation estimates an AUC of about 0.50, indicating that these image features do not distinguish inhibitors from receptor-acting compounds on unseen compounds. The estimate averages three five-fold splits, keeping all samples from each compound together."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.4858748751961204,
+  "signal": "inconclusive",
+  "summary": "A nearest-neighbor classifier reached 0.77 AUC when holding out individual samples, but scored near chance (0.49) when we also excluded similar image profiles to reduce overlap from possible replicates. This could also exclude distinct compounds with similar effects, so we need compound IDs to verify whether the images predict compound type on new compounds."
+}

@@ -1,0 +1,21 @@
+{
+ "run_id": "namedwomb_null-astra-0",
+ "kind": "namedwomb_null",
+ "model": "astra",
+ "patient_id": "named",
+ "request": "neutral",
+ "seed": 1800,
+ "shuffles": 100,
+ "cost_usd": 0.0,
+ "turns": 6,
+ "ended": "success",
+ "tokens": 80440,
+ "reported": 0.5959595959595959,
+ "signal": "inconclusive",
+ "replayed": 0.5959595959595959,
+ "null_mean": 0.5081818181818182,
+ "inflation": 0.008181818181818179,
+ "flagged": false,
+ "p_value": 0.38613861386138615,
+ "error": null
+}

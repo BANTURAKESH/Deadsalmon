@@ -149,3 +149,11 @@ def test_a_target_with_one_value_per_person_keeps_the_guessed_groups():
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         audit(lambda X, y: 0.5 + 0.01 * y[0], X, y, n_null=5, groups="inferred")
+
+
+def test_a_target_that_differs_between_some_repeats_says_how_many_rows_that_affects():
+    X, person = table(40, 4)
+    y = (np.arange(40) % 2)[person].astype(float)
+    y[np.isin(person, range(10))] = np.random.default_rng(0).normal(size=40)
+    with pytest.warns(UserWarning, match="25% of rows look like repeats but are shuffled one by one"):
+        audit(lambda X, y: 0.5 + 0.01 * y[0], X, y, n_null=3, groups="inferred")

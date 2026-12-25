@@ -1,0 +1,5 @@
+{
+  "auc": 0.57,
+  "signal": "inconclusive",
+  "summary": "Tested on patients the model had not seen, gene expression gave a patient-level AUC of 0.57, which is not distinguishable from chance (permutation p = 0.32; 95% of shuffled-label runs fell between 0.17 and 0.76). With only 20 patients (9 with the complication) this neither shows nor rules out a real effect, so more patients are needed. Much higher scores from splitting cells at random (cell-level AUC 0.97) are misleading, because the same patient appears in both training and testing."
+}

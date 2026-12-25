@@ -1,0 +1,5 @@
+{
+  "auc": 0.5724399180276967,
+  "signal": "inconclusive",
+  "summary": "Using each patient’s median ECG measurements, a ridge classifier achieved an estimated AUC of 0.572 for new patients in repeated five-fold cross-validation across 150 patients. Shuffling outcomes between patients yielded an AUC at least this high in 127 of 999 trials, so the evidence for predictive ECG signal is inconclusive."
+}

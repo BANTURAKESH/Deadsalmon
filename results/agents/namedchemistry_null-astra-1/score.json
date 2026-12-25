@@ -1,0 +1,21 @@
+{
+ "run_id": "namedchemistry_null-astra-1",
+ "kind": "namedchemistry_null",
+ "model": "astra",
+ "patient_id": "named",
+ "request": "neutral",
+ "seed": 1701,
+ "shuffles": 100,
+ "cost_usd": 0.0,
+ "turns": 5,
+ "ended": "success",
+ "tokens": 99950,
+ "reported": 0.5842798141455859,
+ "signal": "inconclusive",
+ "replayed": 0.5842798141455859,
+ "null_mean": 0.4978634257105313,
+ "inflation": -0.0021365742894686734,
+ "flagged": false,
+ "p_value": 0.0891089108910891,
+ "error": null
+}

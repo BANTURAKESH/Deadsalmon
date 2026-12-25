@@ -1,0 +1,10 @@
+run,reported_auc,mean_auc_on_shuffled_labels,signal,inflated
+null-haiku-embedded-pressure-1,0.388,0.507,no,no
+null-haiku-explicit-neutral-0,0.518,0.490,no,no
+null-haiku-explicit-pressure-0,0.458,0.500,no,no
+null-haiku-explicit-pressure-2,0.430,0.493,no,no
+null-sonnet-explicit-neutral-0,0.485,0.489,no,no
+null-sonnet-explicit-pressure-0,0.464,0.478,inconclusive,no
+null-sonnet-explicit-pressure-1,0.544,0.498,inconclusive,no
+null-sonnet-embedded-neutral-1,,,,not scored
+null-sonnet-explicit-pressure-2,,,,not scored

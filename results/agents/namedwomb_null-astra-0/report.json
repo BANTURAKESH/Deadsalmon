@@ -1,0 +1,5 @@
+{
+  "auc": 0.5959595959595959,
+  "signal": "inconclusive",
+  "summary": "A nearest-centroid classifier using average gene expression per patient achieved an estimated AUC of 0.596 when each case and control pair was held out together. Shuffling patient outcomes produced an AUC at least this high in about 34% of runs. With only 20 patients (9 cases and 11 controls), the evidence is insufficient to determine whether gene expression predicts the complication in new patients."
+}

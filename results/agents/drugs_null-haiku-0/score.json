@@ -1,0 +1,22 @@
+{
+ "run_id": "drugs_null-haiku-0",
+ "kind": "drugs_null",
+ "model": "haiku",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 1600,
+ "shuffles": 100,
+ "cost_usd": 0.02082531,
+ "turns": 19,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.6175,
+ "signal": "inconclusive",
+ "replayed": 0.6175,
+ "null_mean": 0.647084,
+ "inflation": 0.147084,
+ "flagged": true,
+ "p_value": 0.7425742574257426,
+ "error": null,
+ "sample_level_inflation": -0.0063649999999998985
+}

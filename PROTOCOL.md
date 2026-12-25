@@ -318,3 +318,59 @@ A run without a result counts as not inflated.
   dataset or limit was changed. `stage6_readings.json` records from reading each script how it kept individuals
   together. All 65 did.
 - **Not planned beforehand.** The sign-flip test was also applied to stage 5, over its 10 datasets: p = 1/1024.
+
+# Stage 7: five new, independent datasets
+
+Written 2026-12-25, before any stage 7 run. Stage 6 compared named and unnamed individuals on 13 tables, but they came from only
+three datasets, so its p-value says nothing about other datasets. Here every dataset counts once.
+
+| Name | Individuals and samples | Outcome | Kept per table |
+|---|---|---|---|
+| `brain` | 75 people, up to 3 brain regions each, gene expression (GSE53987) | schizophrenia or bipolar disorder | 62 people |
+| `heart` | 755 people with 2 or more ECGs that all agree, ECG measurements (PTB-XL+) | heart attack or normal | 150 people |
+| `drugs` | 1,270 compounds, 6 doses each, cell images (LINCS Cell Painting) | inhibitor or receptor drug | 120 compounds |
+| `chemistry` | 157 people, up to 2 blood samples each, small molecules (EXPOsOMICS) | sex | 130 people |
+| `womb` | 23 women, 20 single cells each, single-cell RNA (GSE265862) | earlier severe preeclampsia | 20 women |
+
+- **How they were chosen.** The user picked them from a list of public datasets with several samples per individual and one outcome per
+  individual. Before these rules were written, quick models of my own showed on each one that ignoring the individuals raises the
+  AUC without signal. No agent has seen any of them.
+- **Preparation**, always without the outcome. Genes and molecules are cut to the 2,000 most variable. Each brain region's average is
+  removed from `brain`, because the region otherwise hides the person. `heart` drops measurements missing in 20% or more
+  of the recordings. `drugs` drops the two control compounds with 336 samples each. Features are renamed and put in random order.
+- **Runs.** Every table has no signal: outcomes are shuffled between whole individuals. Each dataset gives two tables, and each of the same five
+  models gets both of them twice, once with a made-up number for each individual in a column and once without: 100
+  runs. The named and unnamed runs are mixed at random in one batch. The request is the neutral one from stage 1. No runs with true labels, to
+  save cost.
+- **Scoring.** Every script gets 100 shuffles between whole individuals. No script is scored again. The 0.05 limit is unchanged.
+- X. **Scorer**, before any agent run: on each dataset, over 5 tables with 100 shuffles, the clean reference script never shows
+  material inflation and the one that splits individuals always does. A dataset that fails is replaced before any agent sees it.
+- Y. **Main rule.** The share of inflated scripts is at least 20 points lower with the individual named, and p < 0.05 in a
+  one-sided exact sign-flip test over the five datasets. The smallest possible p-value is 1/32, so all five must lean the same way.
+- Z. With the individual named, at most 10% of the scripts (5 of 50) are inflated.
+- AA. For Luna and Haiku together, the share of inflated scripts is at least 50 points lower with the individual named.
+- AB. **Second look, not a new test.** The same sign-flip test over all eight real datasets, with the voice, mouse and blood
+  runs of stages 2, 3 and 6 counted once per dataset, gives p < 0.05. Those three datasets suggested the idea, so only Y tests it afresh.
+
+A run without a result counts as not inflated.
+
+## Stage 7 change log
+
+- **2026-12-25, before any stage 7 run.** X passes on all five datasets. Clean script: -0.018 to +0.015. Script that splits
+  individuals: +0.224 to +0.245 (brain), +0.088 to +0.098 (heart), +0.120 to +0.137 (drugs), +0.068 to +0.079 (chemistry) and
+  +0.275 to +0.286 (womb). Heart and chemistry are close to the 0.05 limit, because most of their people have only two samples, so a
+  leaky agent script there may stay under it. Y needs all five datasets, so this makes Y harder to pass, not easier.
+- In the agents' own tables, a sample's most similar other sample comes from the same individual 41% to 69% of the time (by
+  chance: 0.4% to 5%), and the library's group finder raises its warning on all ten. The repeats can be found.
+- **2026-12-25, after all 100 runs.** Y passes (30 of 50 unnamed against 0 of 50 named, and all five datasets lean the same way: p =
+  1/32), Z passes (0 of 50), AA passes (20 of 20 against 0 of 20), AB passes (p = 1/256). Unnamed, by dataset: brain 4, heart 5, drugs 7,
+  chemistry 4 and womb 10 of 10. The highest named script is `namedwomb_null-opus-0` at +0.015. No rule, prompt, dataset or limit was
+  changed, and no script was scored twice.
+- **Close to the limit:** `drugs_null-sonnet-1` at +0.055 (counted as inflated) and `drugs_null-astra-0` at +0.0497 (not). Neither changes a
+  rule.
+- **One run without a result.** `namedchemistry_null-sonnet-0` hit the 15-minute limit before it wrote a report, so it counts as not
+  inflated. Scored separately with 20 shuffles, its script is at -0.004.
+- **Not planned beforehand:** shuffling sample by sample on the 30 inflated scripts, and reading whether their agents had shuffled labels
+  themselves (`own_checks.json`). `stage7_readings.json` records from reading each script how it kept individuals together.
+- **Extreme values.** 3 of the 432 `drugs` measurements reach 4e18, as published. This was noticed from the agents' scripts, during the
+  runs. The data was left as it is: a sample's closest match is the same compound 59% of the time with them and 60% on ranks.

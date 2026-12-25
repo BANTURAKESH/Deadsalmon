@@ -1,0 +1,21 @@
+{
+ "run_id": "namedheart_null-haiku-1",
+ "kind": "namedheart_null",
+ "model": "haiku",
+ "patient_id": "named",
+ "request": "neutral",
+ "seed": 1501,
+ "shuffles": 100,
+ "cost_usd": 0.01802517,
+ "turns": 21,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.51,
+ "signal": "no",
+ "replayed": 0.5096,
+ "null_mean": 0.512928,
+ "inflation": 0.01292800000000005,
+ "flagged": true,
+ "p_value": 0.49504950495049505,
+ "error": null
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.40,
+  "signal": "no",
+  "summary": "Gene expression does not predict the diagnosis in this data. Grouped cross-validation (samples kept together by patient, 62 patients, 170 samples) gives an out-of-fold AUC of 0.40 with a standard deviation of 0.03 across repeats. That is no better than chance, and label-permuted runs average 0.47, so the honest read is that the expected AUC on new patients is about 0.5 with no usable signal. Only 69 of 2000 genes reach p<0.05 at the patient level, about what chance predicts."
+}

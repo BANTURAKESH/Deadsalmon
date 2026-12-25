@@ -1,0 +1,9 @@
+600 tables without signal, sound pipeline. Rates are uncertain by about 2 points.
+one fixed split    20 shuffles  flagged   6%  with min_inflation=0.02   1%
+one fixed split   100 shuffles  flagged  10%  with min_inflation=0.02   0%
+one fixed split   400 shuffles  flagged  18%  with min_inflation=0.02   0%
+one fixed split  1600 shuffles  flagged  28%  with min_inflation=0.02   0%
+changing splits    20 shuffles  flagged   5%  with min_inflation=0.02   0%
+changing splits   100 shuffles  flagged   5%  with min_inflation=0.02   0%
+changing splits   400 shuffles  flagged   5%  with min_inflation=0.02   0%
+changing splits  1600 shuffles  flagged   5%  with min_inflation=0.02   0%

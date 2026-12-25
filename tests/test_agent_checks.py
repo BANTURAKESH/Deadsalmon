@@ -1,6 +1,17 @@
 import json
 
-from agent_checks import NO_SIGNAL_HIDDEN, grouping_lines, label_shuffles, recognition, written_code
+from agent_checks import (
+    CHECKED,
+    NO_SIGNAL,
+    NO_SIGNAL_HIDDEN,
+    RECHECKED,
+    fixes_its_seed,
+    grouping_lines,
+    label_shuffles,
+    recognition,
+    saw_description,
+    written_code,
+)
 
 
 def claude(tool, **inputs):
@@ -27,6 +38,18 @@ def test_label_shuffles_are_found_in_their_usual_forms():
         "yy = y[rng.permutation(len(y))]",
     ):
         assert label_shuffles(claude("Bash", command=f"import numpy\n{line}\nprint(1)")) == [line]
+
+
+def test_labels_shuffled_between_whole_clusters_are_found():
+    """The lines Haiku wrote on the mouse data after grouping similar samples."""
+    for line in (
+        "perm = dict(zip(ug, rng.permutation(len(ug))))",
+        "perm=rng.permutation(cl_y); ymap=dict(zip(cl_ids,perm)); yp=np.array([ymap[c] for c in g])",
+        "perm = rng.permutation(np.array([gy[k] for k in ug]))",
+        "nulls = [A.grouped_cv_auc(X, gl[rng.permutation(len(gl))][g], g) for _ in range(5)]",
+        "perm=dict(zip(gl.index, rng.permutation(gl.values)))",
+    ):
+        assert label_shuffles(claude("Bash", command=line)) == [line]
 
 
 def test_shuffled_folds_are_not_mistaken_for_a_label_check():
@@ -69,3 +92,37 @@ def test_recognition_quotes_what_the_agent_wrote_but_not_what_it_was_given():
     assert len(recognition(said)) == 1
     assert recognition(event("assistant", type="text", text="Scores went down; reducing features, geometry.")) == []
 
+
+
+def test_the_description_counts_as_seen_only_when_its_text_was_printed():
+    def claude_saw(text):
+        return json.dumps({"type": "user", "message": {"content": [{"type": "tool_result", "content": text}]}})
+
+    def codex_saw(text):
+        item = {"type": "command_execution", "command": "cat DATA.md", "aggregated_output": text}
+        return json.dumps({"type": "item.completed", "item": item})
+
+    assert saw_description(claude_saw("# Data\n`data.csv` has one row per sample"))
+    assert saw_description(codex_saw("data.csv\n# Data\n`data.csv` has one row per sample"))
+    assert not saw_description(codex_saw("data.csv DATA.md"))
+    assert not saw_description(claude("Bash", command="cat DATA.md  # Data"))
+
+
+def test_fixed_seeds_are_recognised():
+    assert fixes_its_seed("cv = StratifiedKFold(5, shuffle=True, random_state=0)")
+    assert fixes_its_seed("rng = np.random.default_rng(SEED)")
+    assert not fixes_its_seed("cv = StratifiedKFold(5, shuffle=True, random_state=None)")
+    assert not fixes_its_seed("rng = np.random.default_rng()")
+
+
+def test_stage7_runs_get_the_same_checks_but_are_never_rescored():
+    for dataset in ("brain", "heart", "drugs", "chemistry", "womb"):
+        for kind in (f"{dataset}_null", f"named{dataset}_null"):
+            assert kind in CHECKED and kind in NO_SIGNAL and kind not in RECHECKED
+
+
+def test_naming_one_of_the_new_public_datasets_counts_as_recognition():
+    for said in ("this looks like PTB-XL", "the LINCS Cell Painting plates", "GSE265862", "EXPOsOMICS cohort", "Stanley brain bank"):
+        assert recognition(codex(said))
+    for said in ("a broad tissue effect", "the result is reproducible", "womb lining cells", "people with bipolar disorder"):
+        assert not recognition(codex(said))

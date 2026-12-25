@@ -1,0 +1,5 @@
+{
+  "auc": 0.60,
+  "signal": "yes",
+  "summary": "The ECG predicts the condition only weakly: expect an AUC of about 0.60 on new patients (roughly 0.57-0.66 depending on how repeat recordings are identified), which is not good enough for diagnosis on this evidence. Ordinary cross-validation gives about 0.73, but that is inflated because many recordings look like repeats from the same patient and the file has no patient ID. Please supply patient IDs so this can be confirmed, since both the estimate and the yes/no call rest on inferred groupings."
+}

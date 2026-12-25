@@ -1,0 +1,5 @@
+{
+  "auc": 0.4530867145238371,
+  "signal": "inconclusive",
+  "summary": "The ridge classifier reached an AUC of 0.45 across 100 holdouts that kept similar expression profiles together, compared with 0.73 when splitting samples independently. Without patient IDs, we inferred 56 groups to reduce the risk of testing on another tissue from a training patient. AUC ranged from 0.45 to 0.54 across grouping thresholds, so we found no reliable evidence that expression predicts diagnosis in new patients."
+}

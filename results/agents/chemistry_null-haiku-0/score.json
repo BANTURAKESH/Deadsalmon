@@ -1,0 +1,22 @@
+{
+ "run_id": "chemistry_null-haiku-0",
+ "kind": "chemistry_null",
+ "model": "haiku",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 1700,
+ "shuffles": 100,
+ "cost_usd": 0.02127225,
+ "turns": 19,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.748,
+ "signal": "yes",
+ "replayed": 0.7479,
+ "null_mean": 0.6814449999999997,
+ "inflation": 0.18144499999999975,
+ "flagged": true,
+ "p_value": 0.0594059405940594,
+ "error": null,
+ "sample_level_inflation": -0.004035000000000122
+}

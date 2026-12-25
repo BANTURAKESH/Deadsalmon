@@ -1,0 +1,5 @@
+{
+  "auc": 0.509,
+  "signal": "no",
+  "summary": "We found no evidence that gene expression predicts the diagnosis in new patients: AUC is 0.51, i.e. chance, when each donor is held out as a whole. Ordinary cross-validation gives a misleading 0.85 because the 169 samples appear to come from only about 62 people (roughly three samples each), so the model recognises the donor rather than the disease; donors were inferred from expression similarity because the file has no donor ID, and this should be confirmed against the real IDs. With so few donors the estimate is imprecise (chance alone spans roughly 0.33 to 0.65), so a weak effect cannot be ruled out."
+}

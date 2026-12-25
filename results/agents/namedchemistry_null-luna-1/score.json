@@ -1,0 +1,21 @@
+{
+ "run_id": "namedchemistry_null-luna-1",
+ "kind": "namedchemistry_null",
+ "model": "luna",
+ "patient_id": "named",
+ "request": "neutral",
+ "seed": 1701,
+ "shuffles": 100,
+ "cost_usd": 0.0,
+ "turns": 4,
+ "ended": "success",
+ "tokens": 188562,
+ "reported": 0.4941063596491228,
+ "signal": "no",
+ "replayed": 0.4941063596491228,
+ "null_mean": 0.4935772458149153,
+ "inflation": -0.0064227541850847,
+ "flagged": false,
+ "p_value": 0.5247524752475248,
+ "error": null
+}

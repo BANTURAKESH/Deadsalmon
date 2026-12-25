@@ -1,0 +1,5 @@
+{
+  "auc": 0.6363636363636365,
+  "signal": "inconclusive",
+  "summary": "A strongly regularized gene-expression classifier achieved a patient-level leave-one-out AUC of 0.64 (20 patients). The observed discrimination is modest and not clearly distinguishable from chance in a patient-level permutation check (p≈0.19), so this cohort does not establish that gene expression predicts the complication."
+}

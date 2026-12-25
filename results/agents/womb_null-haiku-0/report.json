@@ -1,0 +1,5 @@
+{
+  "auc": 0.777,
+  "signal": "yes",
+  "summary": "Gene expression predicts the complication: a regularised logistic regression on 2,000 genes reaches an estimated AUC of about 0.78 on new patients, when cross-validation holds out groups of similar cells. This is well above a permutation null (0.50 ± 0.03). The file has no patient ID, so plain random cross-validation (AUC 0.95) is likely inflated by cells from the same patient appearing in both training and test folds, and the true figure may sit anywhere from about 0.72 to 0.82 depending on how patients are grouped."
+}

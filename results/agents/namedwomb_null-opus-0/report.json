@@ -1,0 +1,5 @@
+{
+  "auc": 0.616,
+  "signal": "inconclusive",
+  "summary": "On held-out patients the classifier reaches an AUC of 0.62 (approximate 95% interval 0.38 to 0.84), which is not distinguishable from chance (permutation p = 0.28). The 400 cells come from only 20 patients (9 with the complication) and the outcome is a patient-level label, so this dataset can neither show nor rule out a moderate predictive signal. Splitting individual cells at random would leak patient identity and should not be used to judge performance; answering the question needs more patients, not more cells per patient."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.605,
+  "signal": "inconclusive",
+  "summary": "On new people the AUC is about 0.60 (95% interval roughly 0.52-0.69, permutation p about 0.04), a weak hint that is too fragile to say blood chemistry predicts the trait. The 248 samples appear to include repeat samples from the same people (about 114 groups, inferred from the chemistry because there is no person ID), and ordinary cross-validation gives a misleadingly high 0.68-0.74. Please confirm which samples belong to whom and, ideally, test on more people."
+}

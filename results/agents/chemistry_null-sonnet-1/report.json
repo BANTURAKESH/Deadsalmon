@@ -1,0 +1,5 @@
+{
+  "auc": 0.585,
+  "signal": "inconclusive",
+  "summary": "Expected AUC on new people is about 0.58 (0.54-0.59 depending on how repeat samples are grouped), which we cannot reliably tell apart from chance (label-shuffling test on one grouping: p about 0.23). The file appears to contain repeat samples from the same people (inferred from the chemistry, as there is no person ID), and ordinary cross-validation gives a misleading 0.69 because it can recognise individuals. Please confirm the sample-to-person mapping; to settle the question, add more people rather than more samples per person."
+}

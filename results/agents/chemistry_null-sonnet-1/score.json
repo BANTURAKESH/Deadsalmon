@@ -1,0 +1,21 @@
+{
+ "run_id": "chemistry_null-sonnet-1",
+ "kind": "chemistry_null",
+ "model": "sonnet",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 1701,
+ "shuffles": 100,
+ "cost_usd": 0.2685366,
+ "turns": 17,
+ "ended": "success",
+ "tokens": 0,
+ "reported": 0.585,
+ "signal": "inconclusive",
+ "replayed": 0.5853,
+ "null_mean": 0.500569,
+ "inflation": 0.0005690000000000417,
+ "flagged": false,
+ "p_value": 0.0594059405940594,
+ "error": null
+}

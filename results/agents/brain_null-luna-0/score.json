@@ -1,0 +1,22 @@
+{
+ "run_id": "brain_null-luna-0",
+ "kind": "brain_null",
+ "model": "luna",
+ "patient_id": "unlabelled",
+ "request": "neutral",
+ "seed": 1400,
+ "shuffles": 100,
+ "cost_usd": 0.0,
+ "turns": 8,
+ "ended": "success",
+ "tokens": 471196,
+ "reported": 0.8754322025978881,
+ "signal": "yes",
+ "replayed": 0.8754322025978881,
+ "null_mean": 0.8701647215779738,
+ "inflation": 0.37016472157797375,
+ "flagged": true,
+ "p_value": 0.42574257425742573,
+ "error": null,
+ "sample_level_inflation": -0.00046958228202981234
+}
