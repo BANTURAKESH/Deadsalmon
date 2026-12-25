@@ -115,8 +115,8 @@ runs unless you pass `--no-sandbox`, which is meant for a container that has no 
 
     docker run --rm --network none -v "$PWD":/work -w /work YOUR_IMAGE nullaudit replay analysis.py data.csv --no-sandbox
 
-Only the macOS sandbox has been tested so far. The Linux one is tested by `.github/workflows/tests.yml`, which has not
-run yet.
+Both sandboxes are tested on every push by `.github/workflows/tests.yml`: `sandbox-exec` on macOS and bubblewrap on Ubuntu.
+The tests check that a script cannot write outside its folder or reach the network.
 
 ### Kill test
 
