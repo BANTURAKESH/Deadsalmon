@@ -87,3 +87,28 @@ def test_strata_where_every_label_is_the_same_are_pointed_out():
 def test_an_audit_where_no_label_can_move_is_refused(y, extra):
     with pytest.raises(ValueError, match="no label can move"):
         audit(noisy(0.5), X, y, check_groups=False, **extra)
+
+
+TWO_SERIES = {"groups": np.repeat([0, 1], 50), "order": np.tile(np.arange(50), 2)}
+EPISODE = np.repeat([0, 1], 25)
+
+
+@pytest.mark.parametrize("y, extra", [
+    (np.repeat([0, 1], 50), TWO_SERIES),
+    (np.zeros(100, int), {"order": np.arange(100)}),
+])
+def test_series_that_never_change_label_are_refused_when_there_are_no_others(y, extra):
+    with pytest.raises(ValueError, match="no label can move: .* series"):
+        audit(noisy(0.5), X, y, **extra)
+
+
+def test_series_that_never_change_label_are_pointed_out():
+    with pytest.warns(UserWarning, match="50% of rows are in series"):
+        audit(noisy(0.5), X, np.r_[np.zeros(50, int), EPISODE], **TWO_SERIES)
+
+
+@pytest.mark.parametrize("extra", [TWO_SERIES, {"order": np.arange(100)}])
+def test_no_warning_when_every_series_changes_label(extra):
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        audit(noisy(0.5), X, np.tile(EPISODE, 2), **extra)

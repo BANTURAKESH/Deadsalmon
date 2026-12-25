@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 from agent_tasks import make_task
 
+from nullaudit import agents
 from nullaudit.agents import ReplayError, read_report, replay_audit
 
 REFERENCE = Path(__file__).parents[1] / "experiments" / "reference_scripts"
@@ -103,3 +104,17 @@ def test_replayed_code_does_not_see_my_environment(tmp_path, monkeypatch):
     body = "import os; assert 'MY_SECRET_TOKEN' not in os.environ\njson.dump({'auc': 0.5}, open(sys.argv[2], 'w'))"
     task = make_task(0)
     assert replay_audit(script(tmp_path, body), task.data, task.patient, n_null=2).real_score == 0.5
+
+
+@pytest.mark.skipif(not (shutil.which("sandbox-exec") or shutil.which("bwrap")), reason="needs a sandbox")
+def test_the_sandbox_works_in_a_folder_with_quotes_and_backslashes(tmp_path, monkeypatch):
+    folder = tmp_path / 'a "quoted" \\ folder'
+    folder.mkdir()
+    monkeypatch.setattr(agents.tempfile, "tempdir", str(folder))
+    path = script(tmp_path, "json.dump({'auc': 0.5}, open(sys.argv[2], 'w'))")
+    assert agents.run_script(path, make_task(0).data, timeout=60) == 0.5
+
+
+def test_the_linux_sandbox_stops_reading_options_before_the_command(monkeypatch):
+    monkeypatch.setattr(agents.shutil, "which", lambda name: "/usr/bin/bwrap" if name == "bwrap" else None)
+    assert agents._sandbox("/tmp/work")[-1] == "--"

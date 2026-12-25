@@ -57,15 +57,17 @@ def read_report(path):
 def _sandbox(folder):
     """The command that blocks the network and any write outside `folder`. The script can still read files."""
     if shutil.which("sandbox-exec"):  # macOS
+        quoted = str(folder).replace("\\", "\\\\").replace('"', '\\"')
         profile = (
             "(version 1)(allow default)(deny network*)(deny file-write*)"
-            f'(allow file-write* (subpath "{folder}") (subpath "/dev"))'
+            f'(allow file-write* (subpath "{quoted}") (subpath "/dev"))'
         )
         return ["sandbox-exec", "-p", profile]
     if shutil.which("bwrap"):  # Linux
         return [
             "bwrap", "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--bind", str(folder), str(folder),
             "--chdir", str(folder), "--unshare-net", "--unshare-pid", "--unshare-ipc", "--die-with-parent",
+            "--",
         ]
     raise ReplayError(
         "no sandbox found for this untrusted script. Install bubblewrap (Linux), or run it inside a container "

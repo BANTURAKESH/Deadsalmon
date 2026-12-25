@@ -105,8 +105,9 @@ refuses to run if no label can move.
 
 The script must run as `python analysis.py INPUT.csv OUTPUT.json` and write `{"auc": <number>}`. It is rerun on shuffled
 outcomes, so its own mistakes show up whoever or whatever wrote it. `--infer-groups` works without IDs, `--hide patient_id`
-keeps a column from the script, and `--json` and `--fail-if-inflated` are for automatic graders. From Python, use
-`nullaudit.agents.replay_audit`.
+keeps a column from the script, and `--json` and `--fail-if-inflated` are for automatic graders. For time series,
+`--order hour` rotates the outcomes along that column instead of shuffling them, within each of the `--groups` if given.
+From Python, use `nullaudit.agents.replay_audit`.
 
 Scripts run without network access and can only write to their own folder, but **they can still read your files**. This
 uses `sandbox-exec` on macOS and [bubblewrap](https://github.com/containers/bubblewrap) on Linux. Without either, nothing

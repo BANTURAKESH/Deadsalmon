@@ -24,7 +24,8 @@ class GroupCheck:
 
     @property
     def suspicious(self):
-        return self.linked >= SUSPICIOUS
+        # One pair alone can be chance, and in the smallest tables it is already 10% of the rows.
+        return self.linked >= SUSPICIOUS and self.linked * len(self.groups) > 2.5
 
 
 def find_groups(X):
@@ -46,8 +47,9 @@ def find_groups(X):
     linked, similarity = max(
         (((z > cut).any(axis=1).mean(), z) for z in _similarities(ranks)), key=lambda found: found[0]
     )
-    if linked < SUSPICIOUS:
-        return GroupCheck(alone, float(linked))
+    ungrouped = GroupCheck(alone, float(linked))
+    if not ungrouped.suspicious:
+        return ungrouped
     distance = np.clip(3 * cut - similarity, 0, None)
     np.fill_diagonal(distance, 0)
     tree = linkage(squareform((distance + distance.T) / 2, checks=False), "average")
@@ -58,7 +60,8 @@ def _similarities(ranks):
     """Row correlations as robust z-scores, after removing a few numbers of factors that all rows share."""
     left, size, right = np.linalg.svd(ranks, full_matrices=False)
     upper = np.triu_indices(len(ranks), 1)
-    for k in [k for k in SHARED_FACTORS if k < min(ranks.shape) / 4]:
+    # The smallest tables have no room to remove any factor.
+    for k in [k for k in SHARED_FACTORS if k < min(ranks.shape) / 4] or [0]:
         # The Fisher transform keeps strong similarity visible when there are few features.
         correlation = np.corrcoef(ranks - (left[:, :k] * size[:k]) @ right[:k])
         similarity = np.arctanh(np.clip(correlation, -0.999999, 0.999999))

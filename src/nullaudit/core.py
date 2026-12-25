@@ -114,11 +114,13 @@ def audit(pipeline, X, y, *, groups=None, strata=None, order=None, n_null=20, ch
         groups = infer_units(X, y, strata)
     elif groups is None and order is None and check_groups:
         _warn_if_repeated(X)
-    _check_labels_can_move(y, groups, strata)
 
+    # Shuffled first, because that checks the groups, strata and order before any slow pipeline run.
     rng = np.random.default_rng(seed)
-    real_score = float(pipeline(X, y))
     shuffles = [shuffle_labels(y, rng, groups, strata, order) for _ in range(n_null)]
+    _check_labels_can_move(y, groups, strata, order)
+
+    real_score = float(pipeline(X, y))
     null_scores = np.array(list(mapper(lambda labels: pipeline(X, labels), shuffles)), dtype=float)
     if callable(chance):
         baseline = np.array(list(mapper(lambda labels: chance(X, labels), shuffles)), dtype=float)
@@ -147,7 +149,13 @@ def infer_units(X, y, strata=None):
         warnings.warn(f"nullaudit {reason}, so rows are shuffled one by one", stacklevel=3)
     keys = [found.groups, y] if strata is None else [found.groups, y, strata]
     codes = np.stack([np.unique(np.asarray(key), return_inverse=True)[1] for key in keys])
-    return np.unique(codes, axis=1, return_inverse=True)[1].ravel()
+    units = np.unique(codes, axis=1, return_inverse=True)[1].ravel()
+    if found.suspicious and len(np.unique(units)) == len(y):
+        varies = "y" if strata is None else "y or the stratum"
+        warnings.warn(
+            f"{varies} varies within the guessed groups, so rows are shuffled one by one and leaks from repeat "
+            "samples cannot be checked", stacklevel=3)
+    return units
 
 
 def _warn_if_repeated(X):
@@ -162,16 +170,20 @@ def _warn_if_repeated(X):
             'or try groups="inferred" for a rough check.', stacklevel=3)
 
 
-def _check_labels_can_move(y, groups, strata):
-    """A stratum whose labels are all the same comes out of the shuffle unchanged."""
-    strata = np.zeros(len(y), dtype=int) if strata is None else np.asarray(strata)
+def _check_labels_can_move(y, groups, strata, order):
+    """A stratum, or with `order` a series, whose labels are all the same comes out unchanged."""
+    if order is None:
+        within, one, several, moving = strata, "stratum", "strata", "Shuffling"
+    else:
+        within, one, several, moving = groups, "series", "series", "Rotating"
+    within = np.zeros(len(y), dtype=int) if within is None else np.asarray(within)
     stuck = np.zeros(len(y), dtype=bool)
-    for stratum in np.unique(strata):
-        rows = strata == stratum
+    for name in np.unique(within):
+        rows = within == name
         stuck[rows] = len(np.unique(y[rows])) == 1
     if stuck.all():
-        raise ValueError("no label can move: every row in each stratum has the same label")
+        raise ValueError(f"no label can move: every row in each {one} has the same label")
     if stuck.any():
         warnings.warn(
-            f"{stuck.mean():.0%} of rows are in strata where every label is the same. Shuffling leaves them "
-            "unchanged, so scores above chance may come from the strata.", stacklevel=3)
+            f"{stuck.mean():.0%} of rows are in {several} where every label is the same. {moving} leaves them "
+            f"unchanged, so scores above chance may come from the {several}.", stacklevel=3)

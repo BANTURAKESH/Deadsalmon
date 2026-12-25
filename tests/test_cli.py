@@ -96,6 +96,7 @@ json.dump({"auc": 0.5}, open(sys.argv[2], "w"))
 
 @pytest.mark.parametrize("arguments, reason", [
     (["--groups", "nobody"], "nobody"), (["--outcome", "nothing"], "nothing"), (["--strata", "nowhere"], "nowhere"),
+    (["--order", "never"], "never"),
 ])
 def test_missing_columns_are_named(files, capsys, arguments, reason):
     code, out = run(capsys, *files(COIN), *arguments)
@@ -130,3 +131,54 @@ def test_the_command_is_available_as_a_module():
 def test_the_warning_about_repeats_names_the_command_line_option(files, capsys):
     code, out = run(capsys, *files(NEAREST), "--n-null", "3")
     assert code == 0 and "--infer-groups" in out.err and 'groups="inferred"' not in out.err
+
+
+ONE_EPISODE = """
+import sys, json, pandas as pd
+df = pd.read_csv(sys.argv[1]).sort_values(["pump", "minute"])
+assert (df.groupby("pump")["outcome"].apply(lambda y: (y.diff().fillna(0) != 0).sum()) <= 2).all()
+assert not df.filter(regex="^(hour|time)$").shape[1]
+json.dump({"auc": 0.5}, open(sys.argv[2], "w"))
+"""
+
+
+@pytest.fixture
+def series(tmp_path):
+    """Two pumps with 60 hourly rows each, in mixed order. Each has one episode, which rotating keeps in one piece."""
+    hour = np.tile(np.arange(60), 2)
+    data = pd.DataFrame({"pump": np.repeat(["a", "b"], 60), "hour": hour, "minute": hour * 60, "outcome": (hour >= 30).astype(int)})
+    data["time"] = (pd.Timestamp("2026-01-30") + pd.to_timedelta(hour, "h")).strftime("%Y-%m-%dT%H:%M")
+    data = data.sample(frac=1, random_state=0)
+
+    def make(**columns):
+        (tmp_path / "analysis.py").write_text(ONE_EPISODE)
+        data.assign(**columns).to_csv(tmp_path / "data.csv", index=False)
+        return [str(tmp_path / "analysis.py"), str(tmp_path / "data.csv"), "--groups", "pump", "--n-null", "4"]
+
+    return make
+
+
+@pytest.mark.parametrize("column", ["hour", "time"])
+def test_order_follows_numbers_and_iso_times(series, capsys, column):
+    code, out = run(capsys, *series(), "--order", column, "--hide", "hour", "--hide", "time", "--json")
+    assert code == 0, out.err
+    assert json.loads(out.out)["order"] == column
+
+
+def test_order_is_named_in_words(series, capsys):
+    _, out = run(capsys, *series(), "--order", "hour", "--hide", "hour", "--hide", "time")
+    assert "rotated along `hour` within each `pump`" in out.out
+
+
+@pytest.mark.parametrize("values, reason", [("", "empty"), (["7", ""] * 60, "empty"), (["7", "late"] * 60, "numbers and text")])
+def test_an_order_column_that_cannot_be_sorted_is_refused(series, capsys, values, reason):
+    code, out = run(capsys, *series(hour=values), "--order", "hour")
+    assert code == 2 and "`hour`" in out.err and reason in out.err
+
+
+def test_order_does_not_mix_with_strata_or_guessed_groups(files, capsys):
+    with pytest.raises(SystemExit) as stopped:
+        run(capsys, *files(COIN), "--order", "f0", "--strata", "site")
+    assert stopped.value.code == 2 and "--strata" in capsys.readouterr().err
+    code, out = run(capsys, *files(COIN), "--order", "f0", "--infer-groups")
+    assert code == 2 and "--infer-groups" in out.err

@@ -120,3 +120,32 @@ def test_inferring_groups_from_independent_rows_says_it_found_none():
 def test_other_words_for_groups_are_rejected():
     with pytest.raises(ValueError, match="inferred"):
         audit(lambda X, y: 0.5, np.zeros((4, 1)), [0, 1, 0, 1], groups="guess")
+
+
+@pytest.mark.parametrize("shape", [(20, 100), (100, 20), (20, 20)])
+def test_the_smallest_tables_are_checked_without_false_alarms(shape):
+    for seed in range(20):
+        found = find_groups(np.random.default_rng(seed).normal(size=shape))
+        assert found.checked and not found.suspicious
+
+
+@pytest.mark.parametrize("people, samples, features", [(10, 2, 100), (50, 2, 20)])
+def test_repeats_are_found_in_the_smallest_tables(people, samples, features):
+    X, person = table(people, samples, features, shared=0.95)
+    found = find_groups(X)
+    assert found.suspicious and (same(found.groups) == same(person)).mean() > 0.95
+
+
+def test_a_target_that_differs_between_repeats_cannot_use_guessed_groups_and_says_so():
+    X, _ = table(40, 4)
+    y = np.random.default_rng(0).normal(size=160)
+    with pytest.warns(UserWarning, match="varies within the guessed groups"):
+        audit(lambda X, y: 0.5 + 0.01 * y[0], X, y, n_null=3, groups="inferred")
+
+
+def test_a_target_with_one_value_per_person_keeps_the_guessed_groups():
+    X, person = table(40, 4)
+    y = np.random.default_rng(0).normal(size=40)[person]
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        audit(lambda X, y: 0.5 + 0.01 * y[0], X, y, n_null=5, groups="inferred")

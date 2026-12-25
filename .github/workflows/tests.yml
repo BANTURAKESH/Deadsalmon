@@ -22,4 +22,9 @@ jobs:
           # Ubuntu 24.04 stops ordinary users from creating the namespaces that bubblewrap needs.
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
       - run: pip install -e ".[test]"
-      - run: python -m pytest -q
+      - name: Check that the Linux sandbox blocks writes and the network
+        if: runner.os == 'Linux'
+        run: |
+          command -v bwrap  # stops here if it is missing, because the test would then be skipped, not fail
+          python -m pytest -v tests/test_agents.py -k cannot_write_elsewhere
+      - run: python -m pytest -rs

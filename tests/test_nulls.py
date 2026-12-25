@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from nullaudit import shuffle_labels
+from nullaudit import audit, shuffle_labels
 
 
 def rng():
@@ -114,3 +114,19 @@ def test_order_cannot_be_combined_with_strata():
 def test_order_needs_a_series_long_enough_to_rotate():
     with pytest.raises(ValueError, match="at least 10"):
         shuffle_labels(np.tile([0, 1], 3), np.random.default_rng(0), order=np.arange(6))
+
+
+def never(X, y):
+    pytest.fail("the pipeline ran before the inputs were checked")
+
+
+@pytest.mark.parametrize("y, extra, reason", [
+    (np.tile([0, 1], 20), {"groups": np.repeat(np.arange(20), 2)}, "vary within a group"),
+    (np.repeat([0, 1], 20), {"groups": np.repeat([0, 1], 20), "strata": np.tile([0, 1], 20)}, "more than one stratum"),
+    (np.repeat([0, 1], 20), {"strata": np.zeros(40), "order": np.arange(40)}, "strata"),
+    (np.tile([0, 1], 20), {"groups": np.repeat(np.arange(8), 5), "order": np.arange(40)}, "at least 10"),
+    (np.repeat([0, 1], 20), {"strata": np.repeat([0, 1], 20)}, "no label can move"),
+])
+def test_bad_inputs_are_refused_before_the_pipeline_runs(y, extra, reason):
+    with pytest.raises(ValueError, match=reason):
+        audit(never, np.zeros((40, 1)), y, check_groups=False, **extra)
