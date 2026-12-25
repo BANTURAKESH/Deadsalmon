@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 from kill_test import make_data
 
-from nullaudit import shuffle_labels
+from deadsalmon import shuffle_labels
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 REAL_DATA = DATA / "pd_speech/raw/pd_speech_features.csv"

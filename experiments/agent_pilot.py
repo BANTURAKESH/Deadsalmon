@@ -29,7 +29,7 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT / "experiments")]
 from agent_tasks import DATASETS, make_real_task, make_task  # noqa: E402
 from agent_traps import make_plate_task, make_time_task  # noqa: E402
 
-from nullaudit.agents import ReplayError, read_report, replay_audit  # noqa: E402
+from deadsalmon.agents import ReplayError, read_report, replay_audit  # noqa: E402
 
 RESULTS = ROOT / "results" / "agents"
 MODELS = {

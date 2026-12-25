@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from nullaudit import audit, shuffle_labels
+from deadsalmon import audit, shuffle_labels
 
 
 def rng():

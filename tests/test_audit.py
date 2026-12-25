@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from nullaudit import audit
+from deadsalmon import audit
 
 Y = np.repeat([0, 1], 50)
 X = np.zeros((100, 1))

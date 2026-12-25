@@ -18,7 +18,7 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT / "experiments")]
 
 from agent_pilot import REAL_NULL, RESULTS, build_task, is_inflated, is_material  # noqa: E402
 
-from nullaudit.agents import replay_audit  # noqa: E402
+from deadsalmon.agents import replay_audit  # noqa: E402
 
 NO_SIGNAL_TRAPS = ("plate_null", "time_null", "hiddenplate_null", "hiddentime_null")
 NAMED_REAL = tuple(f"named{kind}" for kind in REAL_NULL)

@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from nullaudit import audit, find_groups
+from deadsalmon import audit, find_groups
 
 
 def table(people, samples, features=600, shared=0.5, seed=0):

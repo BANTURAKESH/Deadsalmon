@@ -7,8 +7,8 @@ import pandas as pd
 import pytest
 from agent_tasks import make_task
 
-from nullaudit import agents
-from nullaudit.agents import ReplayError, read_report, replay_audit
+from deadsalmon import agents
+from deadsalmon.agents import ReplayError, read_report, replay_audit
 
 REFERENCE = Path(__file__).parents[1] / "experiments" / "reference_scripts"
 
@@ -89,7 +89,7 @@ def test_scripts_that_cannot_be_replayed_say_why(tmp_path, body, reason):
     ["open({outside!r}, 'w').write('x')", "import socket; socket.create_connection(('1.1.1.1', 53), 3)"],
 )
 def test_replayed_code_cannot_write_elsewhere_or_use_the_network(tmp_path, action):
-    outside = Path.home() / ".nullaudit-sandbox-test"
+    outside = Path.home() / ".deadsalmon-sandbox-test"
     task = make_task(0)
     with pytest.raises(ReplayError, match="not permitted|Read-only|unreachable"):
         replay_audit(script(tmp_path, action.format(outside=str(outside))), task.data, task.patient, n_null=2)

@@ -32,7 +32,7 @@ from sklearn.preprocessing import StandardScaler
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from nullaudit import audit  # noqa: E402
+from deadsalmon import audit  # noqa: E402
 
 N_NULL = 20
 N_SELECTED = 20

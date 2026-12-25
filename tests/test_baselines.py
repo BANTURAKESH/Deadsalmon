@@ -3,7 +3,7 @@ import warnings
 import numpy as np
 import pytest
 
-from nullaudit import audit
+from deadsalmon import audit
 
 X = np.zeros((100, 1))
 RARE = np.repeat([0, 1], [90, 10])

@@ -1,7 +1,7 @@
 cff-version: 1.2.0
-message: "If you use nullaudit or its agent benchmark, please cite it as below."
+message: "If you use deadsalmon or its agent benchmark, please cite it as below."
 type: software
-title: "nullaudit: testing whether machine learning pipelines find signal in data that has none"
+title: "deadsalmon: testing whether machine learning pipelines and AI agents find signal in data that has none"
 version: 0.0.1
 date-released: 2026-12-24
 license: MIT

@@ -14,7 +14,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[1] / "src"), str(Path(__fil
 from agent_checks import NO_SIGNAL_HIDDEN  # noqa: E402
 from agent_pilot import MATERIAL, RESULTS, build_task, is_material, load_rows  # noqa: E402
 
-from nullaudit.agents import ReplayError, replay_audit  # noqa: E402
+from deadsalmon.agents import ReplayError, replay_audit  # noqa: E402
 
 SAVED = RESULTS.parent / "blind_audit.json"
 

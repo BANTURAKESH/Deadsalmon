@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "nullaudit"
+name = "deadsalmon"
 version = "0.0.1"
 description = "Test whether a whole ML pipeline finds signal in data that has none."
 readme = "README.md"
@@ -13,7 +13,7 @@ requires-python = ">=3.10"
 dependencies = ["numpy", "scipy"]
 
 [project.scripts]
-nullaudit = "nullaudit.cli:main"
+deadsalmon = "deadsalmon.cli:main"
 
 [project.optional-dependencies]
 replay = ["pandas"]

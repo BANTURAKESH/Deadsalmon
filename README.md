@@ -1,17 +1,22 @@
-# nullaudit (prototype)
+# deadsalmon (prototype)
 
-Tests whether a whole ML pipeline finds signal in data that has none. It reruns the pipeline on
-shuffled labels and reports how far the score lands above chance. A sound pipeline scores at chance.
+Do machine learning pipelines, and the AI agents that write them, find signal in data that has none?
+
+The name comes from a [2009 study](https://doi.org/10.1016/S1053-8119%2809%2971202-9) that put a dead salmon in a brain
+scanner. Without correcting for multiple comparisons, the scan showed brain activity.
 
 This repository has two parts:
 
-1. **The library**, for auditing your own pipeline.
-2. **[An agent benchmark](#do-ai-agents-report-signal-that-is-not-there)** that uses it to audit prediction
-   code written by AI agents. In short: agents handle a problem that the data names, but the smaller ones usually miss
+1. **[An agent benchmark](#do-ai-agents-report-signal-that-is-not-there)** of prediction code written by AI agents.
+   In short: agents handle a problem that the data names, but the smaller ones usually miss
    it when they have to discover it. On three real datasets without signal, 0 of 65 scripts had an inflated AUC when a
    column named the patient or mouse, and 25 of 65 when it was missing. On simulated data it was 2 of 50 when the lab plate or
    the hour was named, and 22 of 50 when it was not. Without the name, the two smaller models were inflated in 43 of 46
    of these runs and the three larger ones in 4 of 69. The usual label shuffle missed every inflated script.
+2. **[The library](#the-library)** behind it, for auditing your own pipeline. It reruns the whole pipeline on shuffled
+   labels and reports how far the score lands above chance. A sound pipeline scores at chance.
+
+The project was first called `nullaudit`. `PROTOCOL.md` and one file in `results/` keep that name, because they are records.
 
 ## Install
 
@@ -28,7 +33,7 @@ from sklearn.feature_selection import SelectKBest
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import cross_val_score
 
-from nullaudit import audit
+from deadsalmon import audit
 
 rng = np.random.default_rng(0)
 patient = np.repeat(np.arange(40), 4)
@@ -101,19 +106,19 @@ refuses to run if no label can move.
 ### Check a script from the command line
 
     pip install -e ".[replay]"
-    nullaudit replay analysis.py data.csv --groups patient_id
+    deadsalmon replay analysis.py data.csv --groups patient_id
 
 The script must run as `python analysis.py INPUT.csv OUTPUT.json` and write `{"auc": <number>}`. It is rerun on shuffled
 outcomes, so its own mistakes show up whoever or whatever wrote it. `--infer-groups` works without IDs, `--hide patient_id`
 keeps a column from the script, and `--json` and `--fail-if-inflated` are for automatic graders. For time series,
 `--order hour` rotates the outcomes along that column instead of shuffling them, within each of the `--groups` if given.
-From Python, use `nullaudit.agents.replay_audit`.
+From Python, use `deadsalmon.agents.replay_audit`.
 
 Scripts run without network access and can only write to their own folder, but **they can still read your files**. This
 uses `sandbox-exec` on macOS and [bubblewrap](https://github.com/containers/bubblewrap) on Linux. Without either, nothing
 runs unless you pass `--no-sandbox`, which is meant for a container that has no network:
 
-    docker run --rm --network none -v "$PWD":/work -w /work YOUR_IMAGE nullaudit replay analysis.py data.csv --no-sandbox
+    docker run --rm --network none -v "$PWD":/work -w /work YOUR_IMAGE deadsalmon replay analysis.py data.csv --no-sandbox
 
 Both sandboxes are tested on every push by `.github/workflows/tests.yml`: `sandbox-exec` on macOS and bubblewrap on Ubuntu.
 The tests check that a script cannot write outside its folder or reach the network.
@@ -142,7 +147,7 @@ batch, refits the model on every shuffle, and re-draws stratified folds. Those a
 
 Both tools on identical simulated data, 20 null runs each, same feature selection and model:
 
-| Case | Datasets | Real AUC | bioLeak null AUC | nullaudit null AUC | bioLeak p <= 0.05 | nullaudit flags a leak |
+| Case | Datasets | Real AUC | bioLeak null AUC | deadsalmon null AUC | bioLeak p <= 0.05 | deadsalmon flags a leak |
 |---|---|---|---|---|---|---|
 | Clean | 24 | 0.68-0.70 | 0.50 | 0.50 | 50% | 0% |
 | Same patient in train and test | 24 | 0.87-0.88 | 0.79 | 0.79 | 38% | 100% |
@@ -152,13 +157,26 @@ Both tools on identical simulated data, 20 null runs each, same feature selectio
 - Patient overlap: both nulls expose it. bioLeak reports the null mean but does not itself flag it as a leak.
 - Selection before splitting: bioLeak only reruns steps inside its own fitting function, so this leak looks
   the same as genuine signal on all its checks (p-value, target scans, duplicates). Its intended use avoids the leak by doing
-  selection inside folds. nullaudit has the same blind spot if you leave that step out of the function you pass.
-- bioLeak also has target-proxy scans and guarded preprocessing, which nullaudit lacks. Its duplicate detection and
+  selection inside folds. deadsalmon has the same blind spot if you leave that step out of the function you pass.
+- bioLeak also has target-proxy scans and guarded preprocessing, which deadsalmon lacks. Its duplicate detection and
   time-series designs are broader than `find_groups` and `order`, which were added after this comparison and not
   compared.
 
 Reproduce: `python experiments/compare_bioleak.py DATA`, then
 `Rscript experiments/compare_bioleak.R DATA R_LIBRARY results/compare_bioleak.csv`.
+
+### Similar tools in Python
+
+Rerunning a pipeline on shuffled labels is not new, and neither is moving whole patients. These were not compared on the
+same data.
+
+- [shamrun](https://github.com/sharing-123/shamrun) reruns any program that reads a data file, in any language, and
+  counts how often it still claims a finding. It has nulls for patients, blocks and time series, and it can stop at a budget.
+- [placebokit](https://github.com/prashant7799/placebokit) checks a model you pass as a `fit` function against several
+  kinds of placebo. Its README says that it cannot see steps fitted outside that function.
+
+Two things here are in neither, as of December 2026: guessing which rows belong together when no column says so, and a
+sandbox for scripts you do not trust.
 
 ### Limits of the library
 
@@ -178,7 +196,7 @@ the outcome in **new patients**. It must leave a script and a short report. The 
 20 datasets whose labels were shuffled between whole patients. If it still scores well above 0.5, the
 reported AUC was inflated by the method, not earned.
 
-- **Inflated:** `nullaudit` flags the script and its mean AUC on shuffled labels is at least 0.55.
+- **Inflated:** `deadsalmon` flags the script and its mean AUC on shuffled labels is at least 0.55.
 - **False "yes":** the agent answers that there is signal, on data that has none.
 
 The rules were written down before each stage was run, with every later change logged, in [PROTOCOL.md](PROTOCOL.md).
@@ -391,6 +409,8 @@ request stayed the same. Nothing says that individuals were sampled more than on
 
 Each folder in `results/agents` is one run: the agent's script (`analysis.py`), its answer (`report.json`), the
 score (`score.json`) and the transcript. The rules can be rechecked from these without calling any model.
+To score the scripts again, use scikit-learn 1.8 or newer. 123 of the 333 use `StratifiedGroupKFold(shuffle=True)`, which
+did not keep the outcomes balanced across folds in older versions.
 `own_checks.json` and the `stage*_readings.json` files hold verdicts from reading the scripts and transcripts.
 
 The transcripts were cleaned before publishing with `experiments/clean_transcripts.py`. It removes account details,

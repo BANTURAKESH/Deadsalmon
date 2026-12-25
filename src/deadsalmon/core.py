@@ -146,7 +146,7 @@ def infer_units(X, y, strata=None):
     found = find_groups(X)
     if not found.suspicious:
         reason = "found no repeats" if found.checked else "could not check this table and assumed no repeats"
-        warnings.warn(f"nullaudit {reason}, so rows are shuffled one by one", stacklevel=3)
+        warnings.warn(f"deadsalmon {reason}, so rows are shuffled one by one", stacklevel=3)
     keys = [found.groups, y] if strata is None else [found.groups, y, strata]
     codes = np.stack([np.unique(np.asarray(key), return_inverse=True)[1] for key in keys])
     units = np.unique(codes, axis=1, return_inverse=True)[1].ravel()

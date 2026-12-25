@@ -1,4 +1,4 @@
-"""Export datasets for compare_bioleak.R and run nullaudit on exactly the same data.
+"""Export datasets for compare_bioleak.R and run deadsalmon on exactly the same data.
 
 Usage: python experiments/compare_bioleak.py <dir> [--jobs 6]     then run compare_bioleak.R <dir> ...
 
@@ -17,7 +17,7 @@ from kill_test import N_SELECTED, cv_auc, make_data, make_pipelines
 from sklearn.feature_selection import SelectKBest, f_classif
 from sklearn.model_selection import StratifiedGroupKFold
 
-from nullaudit import audit
+from deadsalmon import audit
 
 DATASETS = {"clean": 24, "patient_overlap": 24, "selection_leak": 40, "genuine_signal": 40}
 FIRST_SEED = 10_000

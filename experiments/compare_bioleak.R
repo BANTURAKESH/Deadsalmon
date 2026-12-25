@@ -63,7 +63,7 @@ audit_one <- function(seed, pipeline) {
   s <- a@info$perm_gap_summaries; s <- s[s$summary == "fold_mean", ]
   mv <- a@info$target_multivariate
   data.frame(seed, pipeline, real = s$metric_obs, null_mean = s$perm_mean, null_sd = s$perm_sd, p = s$p_value,
-    # nullaudit's rule applied to bioLeak's own null scores
+    # deadsalmon's rule applied to bioLeak's own null scores
     null_above_chance = s$perm_mean - qt(.95, 19) * s$perm_sd / sqrt(20) > 0.5,
     target_flags = sum(a@target_assoc$flag %in% TRUE), duplicates = nrow(a@duplicates),
     multivariate_p = if (is.data.frame(mv) && "p_value" %in% names(mv)) mv$p_value[1] else NA,

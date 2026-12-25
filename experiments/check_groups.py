@@ -14,7 +14,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[1] / "src"), str(Path(__fil
 
 from agent_tasks import make_real_task, make_task  # noqa: E402
 
-from nullaudit import find_groups  # noqa: E402
+from deadsalmon import find_groups  # noqa: E402
 
 SEEDS = {"simulated": range(800, 806), "voice": range(900, 903), "mouse": range(1000, 1005), "blood": range(1100, 1105)}
 

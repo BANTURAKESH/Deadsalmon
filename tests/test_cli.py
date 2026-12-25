@@ -6,8 +6,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from nullaudit import agents
-from nullaudit.cli import main
+from deadsalmon import agents
+from deadsalmon.cli import main
 
 NEAREST = """
 import sys, json, numpy as np, pandas as pd
@@ -124,7 +124,7 @@ def test_the_linux_sandbox_blocks_the_network_and_writes(monkeypatch):
 
 
 def test_the_command_is_available_as_a_module():
-    done = subprocess.run([sys.executable, "-m", "nullaudit", "--help"], capture_output=True, text=True, env={"PYTHONPATH": "src"})
+    done = subprocess.run([sys.executable, "-m", "deadsalmon", "--help"], capture_output=True, text=True, env={"PYTHONPATH": "src"})
     assert done.returncode == 0 and "replay" in done.stdout
 
 

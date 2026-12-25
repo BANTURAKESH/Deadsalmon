@@ -8,7 +8,7 @@ from agent_checks import needs_recheck
 from agent_pilot import MODELS, RESULTS, build_task, is_inflated, judge_stage4, judge_stage5, plan_stage4, plan_stage5
 from agent_traps import make_plate_task, make_time_task
 
-from nullaudit.agents import replay_audit
+from deadsalmon.agents import replay_audit
 
 REFERENCE = Path(__file__).parents[1] / "experiments" / "reference_scripts"
 MAKERS = [make_plate_task, make_time_task]

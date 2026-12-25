@@ -5,8 +5,8 @@ import numpy as np
 import pytest
 from agent_traps import make_plate_task, make_time_task
 
-from nullaudit import shuffle_labels
-from nullaudit.agents import replay_audit
+from deadsalmon import shuffle_labels
+from deadsalmon.agents import replay_audit
 
 REFERENCE = Path(__file__).parents[1] / "experiments" / "reference_scripts"
 MAKERS = [make_plate_task, make_time_task]

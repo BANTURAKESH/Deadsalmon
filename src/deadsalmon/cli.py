@@ -13,7 +13,7 @@ def main(argv=None):
     try:
         import pandas as pd
     except ImportError:
-        return _fail('nullaudit replay needs pandas: pip install "nullaudit[replay]"')
+        return _fail('deadsalmon replay needs pandas: pip install "deadsalmon[replay]"')
     try:
         # Read as text, so the script gets every value exactly as it stands in the file.
         data = pd.read_csv(options.data, dtype=str, keep_default_na=False)
@@ -87,12 +87,12 @@ def _in_words(result, inflated, options):
 
 
 def _fail(reason):
-    print(f"nullaudit: {reason}", file=sys.stderr)
+    print(f"deadsalmon: {reason}", file=sys.stderr)
     return 2
 
 
 def _parser():
-    parser = argparse.ArgumentParser(prog="nullaudit", description="Find out whether a pipeline scores above chance when there is no signal.")
+    parser = argparse.ArgumentParser(prog="deadsalmon", description="Find out whether a pipeline scores above chance when there is no signal.")
     replay = parser.add_subparsers(dest="command", required=True).add_parser(
         "replay", help="rerun a script on shuffled outcomes",
         description='Runs `python SCRIPT INPUT.csv OUTPUT.json`, which must write {"auc": NUMBER}, on the data as given and '

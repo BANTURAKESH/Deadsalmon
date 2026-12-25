@@ -20,7 +20,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[1] / "src"), str(Path(__fil
 from agent_checks import NO_SIGNAL_HIDDEN  # noqa: E402
 from agent_pilot import MODELS, RESULTS, ROOT, build_task, is_material, load_rows  # noqa: E402
 
-from nullaudit.agents import run_script  # noqa: E402
+from deadsalmon.agents import run_script  # noqa: E402
 
 CONTROL = RESULTS.parent / "clean_script_scores.json"
 
