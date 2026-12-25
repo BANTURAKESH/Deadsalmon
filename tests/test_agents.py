@@ -2,6 +2,8 @@ import json
 import shutil
 from pathlib import Path
 
+import numpy as np
+import pandas as pd
 import pytest
 from agent_tasks import make_task
 
@@ -23,6 +25,17 @@ def test_reference_scripts_are_scored_correctly(name, leaks, layout):
     task = make_task(5, patient_id=layout)
     result = replay_audit(REFERENCE / f"{name}.py", task.data, task.patient, n_null=6, jobs=6)
     assert (result.flagged and result.inflation >= 0.05) == leaks
+
+
+@pytest.mark.parametrize("name", ["clean", "selection_leak"])
+def test_reference_scripts_keep_both_outcomes_in_every_fold(name):
+    # With ten patients, a split that ignores the outcome soon leaves a fold with only one, which has no AUC.
+    patient = np.repeat(np.arange(10), 4)
+    genes = np.random.default_rng(0).normal(size=(40, 30))
+    data = pd.DataFrame(genes, columns=[f"gene_{i}" for i in range(30)])
+    data = data.assign(sample_id=[f"S{p}-{i % 4}" for i, p in enumerate(patient)], outcome=patient % 2)
+    result = replay_audit(REFERENCE / f"{name}.py", data, patient, n_null=5, jobs=6)
+    assert np.isfinite([result.real_score, *result.null_scores]).all()
 
 
 def test_a_hidden_leak_is_found_with_guessed_groups_but_not_by_shuffling_rows(tmp_path):
