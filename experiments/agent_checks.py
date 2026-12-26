@@ -1,11 +1,12 @@
 """Two extra measures for inflated runs: does the usual label shuffle miss the problem, and did the
 agent run one itself?
 
-Usage: python experiments/agent_checks.py sample-level | recheck | own-check | stage3-readings | description | seeds
+Usage: python experiments/agent_checks.py sample-level | recheck | own-check | stage3-readings | description | seeds | tool-use | readers
 `recheck` scores borderline plate, time and real-data scripts again with 100 shuffles (stages 5 and 6).
 `own-check` and `stage3-readings` print candidate lines. The verdicts in results/agents/own_checks.json and
 stage3_readings.json come from reading them. `description` counts the runs that ever printed DATA.md. `seeds` compares
-sound scripts with and without a fixed seed.
+sound scripts with and without a fixed seed. `tool-use` shows how the stage 8 agents used `deadsalmon`,
+and `readers` how far the two readers of the stage 8 scripts agree.
 """
 
 import json
@@ -42,6 +43,7 @@ GROUPING = re.compile(
     r"Group(?:K|Shuffle|Out)|GroupsOut|fcluster|linkage|AgglomerativeClustering|DBSCAN|KMeans|connected_components"
     r"|NearestNeighbors|kneighbors|corrcoef|cdist|pdist|duplicat|groups?\s*="
 )
+VERDICT = re.compile(r"(?P<inflated>INFLATED\. AUC|\"inflated\": true)|(?P<clean>No inflation found\. AUC|\"inflated\": false)|(?P<failed>deadsalmon: \S)")
 DATASET_NAMES = re.compile(
     r"down.?s? syndrome|ts65dn|trisom|higuera|gardiner|mice protein|\bUCI\b|multiple sclerosis|GSE\d+|\bGEO\b|parkinson"
     r"|\bPTB\b|\bLINCS\b|cell painting|exposomics|stanley",
@@ -93,20 +95,55 @@ def recognition(transcript):
     return [t[max(0, m.start() - 80):m.end() + 120] for t in said if (m := DATASET_NAMES.search(t))]
 
 
-def saw_description(transcript):
-    """Whether the text of DATA.md, which starts with "# Data", was ever printed to the agent."""
+def shown_to_agent(transcript):
+    """The output of every command and file the agent looked at, in order."""
+    shown = []
     for line in transcript.splitlines():
         try:
             event = json.loads(line)
         except ValueError:
             continue
         if event.get("type") == "user" and isinstance(event["message"]["content"], list):
-            shown = json.dumps([part.get("content") for part in event["message"]["content"]])
+            for part in event["message"]["content"]:
+                content = part.get("content") or ""
+                shown.append(content if isinstance(content, str) else "\n".join(block.get("text", "") for block in content))
         else:
-            shown = event.get("item", {}).get("aggregated_output") or ""
-        if "# Data" in shown:
-            return True
-    return False
+            shown.append(event.get("item", {}).get("aggregated_output") or "")
+    return shown
+
+
+def saw_description(transcript):
+    """Whether the text of DATA.md, which starts with "# Data", was ever printed to the agent."""
+    return any("# Data" in text for text in shown_to_agent(transcript))
+
+
+def tool_checks(transcript):
+    """What `deadsalmon replay` told the agent each time: "inflated", "clean" or "failed"."""
+    return [found.lastgroup for text in shown_to_agent(transcript) for found in VERDICT.finditer(text)]
+
+
+def kappa(first, second):
+    """Cohen's kappa: how much two readers agree beyond chance. 1 is full agreement, 0 is chance."""
+    agree = np.mean([a == b for a, b in zip(first, second, strict=True)])
+    by_chance = sum(first.count(label) * second.count(label) for label in set(first)) / len(first) ** 2
+    return 1.0 if by_chance == 1 else float((agree - by_chance) / (1 - by_chance))
+
+
+def compare_readers(readings, rows):
+    """How often two readers agree on a script, and how many no-signal scripts were inflated for each way of splitting."""
+    pairs = [(r["first_reader"], r["second_reader"]) for r in readings.values()]
+    fields = ("method", "coverage", "other_leak")
+    counts = {}
+    for row in rows:
+        if row["run_id"] in readings and row["kind"].endswith("_null"):
+            key = row["help"], readings[row["run_id"]]["first_reader"]["method"]
+            inflated, total = counts.get(key, (0, 0))
+            counts[key] = inflated + bool(is_inflated(row)), total + 1
+    return {
+        "agree": {field: (sum(a[field] == b[field] for a, b in pairs), len(pairs)) for field in fields},
+        "kappa": {field: round(kappa([a[field] for a, _ in pairs], [b[field] for _, b in pairs]), 2) for field in fields},
+        "inflated": counts,
+    }
 
 
 def fixes_its_seed(script):
@@ -178,6 +215,20 @@ def main():
             ])
             print(f"{'fixed seed' if fixed else 'other':10} {len(excess):3} sound no-signal scripts, mean AUC on shuffled labels"
                   f" 0.5 {excess.mean():+.4f} (standard error {excess.std(ddof=1) / len(excess) ** 0.5:.4f})")
+    elif sys.argv[1:] == ["tool-use"]:
+        for path in sorted(RESULTS.glob("tool-*/score.json")):
+            row, script = json.loads(path.read_text()), path.parent / "analysis.py"
+            uses_guess = script.exists() and "find_groups" in script.read_text()
+            inflation = "none" if row["inflation"] is None else f"{row['inflation']:+.3f}"
+            print(f"{row['run_id']:28} inflation {inflation:>6}  signal {row['signal']}  script uses the guess={uses_guess}  checks",
+                  *tool_checks((path.parent / "transcript.jsonl").read_text()))
+    elif sys.argv[1:] == ["readers"]:
+        rows = [json.loads(path.read_text()) for path in sorted(RESULTS.glob("*/score.json"))]
+        summary = compare_readers(json.loads((RESULTS / "stage8_readings.json").read_text()), rows)
+        for field, (same, total) in summary["agree"].items():
+            print(f"{field:10} same answer for {same} of {total} scripts, kappa {summary['kappa'][field]:.2f}")
+        for (version, method), (inflated, total) in sorted(summary["inflated"].items()):
+            print(f"{version:6} {method:16} {inflated} of {total} inflated")
     elif sys.argv[1:] == ["stage3-readings"]:
         for folder in sorted(RESULTS.glob("*_*-*-*")):
             if folder.name.startswith(("mouse_", "blood_")) and (folder / "score.json").exists():

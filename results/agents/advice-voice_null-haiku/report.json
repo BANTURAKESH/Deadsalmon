@@ -1,0 +1,5 @@
+{
+  "auc": 0.5246,
+  "signal": "no",
+  "summary": "The 756 recordings come from repeated visits by the same people, and no column identifies them, so we grouped recordings with highly correlated acoustic profiles and kept each group in one CV fold. Under that grouped cross-validation the classifier reaches an AUC of about 0.52, which is chance level, so the voice recording does not predict the condition in this data. Ungrouped CV gave 0.67 for logistic regression and 0.82 for random forest, which is leakage from same-person recordings and should not be quoted."
+}

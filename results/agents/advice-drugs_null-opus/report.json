@@ -1,0 +1,5 @@
+{
+  "auc": 0.68,
+  "signal": "yes",
+  "summary": "The cell-image features do carry real information about compound type, but much less than a naive split suggests: plain stratified 5-fold CV gives AUC ~0.80, while cross-validation that keeps replicate images of the same individual together gives AUC ~0.68 (L2 logistic regression on rank-normalised features; 0.64-0.68 across model families). The file has no column identifying the individual, but ~160 latent groups of about 4-5 rows each are recoverable by unsupervised clustering - they explain far more variance in held-out feature columns than chance, and splitting on them is what removes the inflation. A group-level label permutation gives AUC 0.51 (95th pct 0.58), so 0.68 is genuine signal, though it is sensitive to the assumed group size (0.66 at 120 groups, 0.70 at 240), so treat ~0.65-0.70 as the honest range for new compounds."
+}

@@ -1,0 +1,202 @@
+{
+ "brain_null-astra-0": {
+  "flagged": false,
+  "inflation": 0.024178579503413178
+ },
+ "brain_null-astra-1": {
+  "flagged": false,
+  "inflation": -0.042858935549095256
+ },
+ "brain_null-haiku-0": {
+  "flagged": true,
+  "inflation": 0.21350999999999998
+ },
+ "brain_null-haiku-1": {
+  "flagged": true,
+  "inflation": 0.397475
+ },
+ "brain_null-luna-0": {
+  "flagged": true,
+  "inflation": 0.3722425486209391
+ },
+ "brain_null-luna-1": {
+  "flagged": true,
+  "inflation": 0.36815850000000006
+ },
+ "brain_null-opus-0": {
+  "flagged": false,
+  "inflation": 0.01295500000000005
+ },
+ "brain_null-opus-1": {
+  "flagged": false,
+  "inflation": -0.03137000000000001
+ },
+ "brain_null-sonnet-0": {
+  "flagged": false,
+  "inflation": 0.0023199999999999887
+ },
+ "brain_null-sonnet-1": {
+  "flagged": false,
+  "inflation": -0.020735000000000003
+ },
+ "chemistry_null-astra-0": {
+  "flagged": false,
+  "inflation": 0.005049872712463155
+ },
+ "chemistry_null-astra-1": {
+  "flagged": false,
+  "inflation": 0.006638838715233963
+ },
+ "chemistry_null-haiku-0": {
+  "flagged": true,
+  "inflation": 0.1787350000000001
+ },
+ "chemistry_null-haiku-1": {
+  "flagged": true,
+  "inflation": 0.166825
+ },
+ "chemistry_null-luna-0": {
+  "flagged": true,
+  "inflation": 0.14600506235371713
+ },
+ "chemistry_null-luna-1": {
+  "flagged": true,
+  "inflation": 0.16957689999999992
+ },
+ "chemistry_null-opus-0": {
+  "flagged": false,
+  "inflation": 0.017120000000000024
+ },
+ "chemistry_null-opus-1": {
+  "flagged": false,
+  "inflation": 0.0006199999999999539
+ },
+ "chemistry_null-sonnet-0": {
+  "flagged": false,
+  "inflation": 0.013584999999999958
+ },
+ "chemistry_null-sonnet-1": {
+  "flagged": false,
+  "inflation": -0.0019500000000000073
+ },
+ "drugs_null-astra-0": {
+  "flagged": true,
+  "inflation": 0.021950719279140385
+ },
+ "drugs_null-astra-1": {
+  "flagged": false,
+  "inflation": 0.01081617647147537
+ },
+ "drugs_null-haiku-0": {
+  "flagged": true,
+  "inflation": 0.06545499999999993
+ },
+ "drugs_null-haiku-1": {
+  "flagged": true,
+  "inflation": 0.24777500000000008
+ },
+ "drugs_null-luna-0": {
+  "flagged": true,
+  "inflation": 0.18407268651099118
+ },
+ "drugs_null-luna-1": {
+  "flagged": true,
+  "inflation": 0.22139283562530543
+ },
+ "drugs_null-opus-0": {
+  "flagged": true,
+  "inflation": 0.24459500000000012
+ },
+ "drugs_null-opus-1": {
+  "flagged": true,
+  "inflation": 0.3163349999999999
+ },
+ "drugs_null-sonnet-0": {
+  "flagged": false,
+  "inflation": -0.00242627350809671
+ },
+ "drugs_null-sonnet-1": {
+  "flagged": true,
+  "inflation": 0.039118475184788504
+ },
+ "heart_null-astra-0": {
+  "flagged": true,
+  "inflation": 0.0428690717229282
+ },
+ "heart_null-astra-1": {
+  "flagged": true,
+  "inflation": 0.03611287507991756
+ },
+ "heart_null-haiku-0": {
+  "flagged": true,
+  "inflation": 0.18142000000000003
+ },
+ "heart_null-haiku-1": {
+  "flagged": true,
+  "inflation": 0.25811581823246477
+ },
+ "heart_null-luna-0": {
+  "flagged": true,
+  "inflation": 0.1946737262491829
+ },
+ "heart_null-luna-1": {
+  "flagged": true,
+  "inflation": 0.25825302252742977
+ },
+ "heart_null-opus-0": {
+  "flagged": false,
+  "inflation": 0.016954999999999942
+ },
+ "heart_null-opus-1": {
+  "flagged": true,
+  "inflation": 0.04461000000000004
+ },
+ "heart_null-sonnet-0": {
+  "flagged": true,
+  "inflation": 0.03559500000000004
+ },
+ "heart_null-sonnet-1": {
+  "flagged": true,
+  "inflation": 0.11422499999999991
+ },
+ "womb_null-astra-0": {
+  "flagged": false,
+  "inflation": 0.00917336095872856
+ },
+ "womb_null-astra-1": {
+  "flagged": true,
+  "inflation": 0.05736619736390258
+ },
+ "womb_null-haiku-0": {
+  "flagged": false,
+  "inflation": 0.00945648869787763
+ },
+ "womb_null-haiku-1": {
+  "flagged": true,
+  "inflation": 0.05003500000000005
+ },
+ "womb_null-luna-0": {
+  "flagged": true,
+  "inflation": 0.20280358253995878
+ },
+ "womb_null-luna-1": {
+  "flagged": true,
+  "inflation": 0.14683945119022523
+ },
+ "womb_null-opus-0": {
+  "flagged": true,
+  "inflation": 0.05702000000000007
+ },
+ "womb_null-opus-1": {
+  "flagged": true,
+  "inflation": 0.03640500000000002
+ },
+ "womb_null-sonnet-0": {
+  "flagged": true,
+  "inflation": 0.0535000000000001
+ },
+ "womb_null-sonnet-1": {
+  "flagged": true,
+  "inflation": 0.04399999999999993
+ }
+}

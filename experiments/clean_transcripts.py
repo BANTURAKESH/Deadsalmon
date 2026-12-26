@@ -12,7 +12,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TEMP = re.compile(r"(?:/private)?/var/folders/[^/\s]+/[^/\s]+/T\b|-private-var-folders-[^-/\s]+-[^-/\s]+-T\b")
+TEMP = re.compile(r"(?:/private)?/var/folders/[\w+-]+/[\w+-]+(?:/T\b)?|-private-var-folders-[^-/\s]+-[^-/\s]+-T\b")
 SESSION_ID = re.compile(r"\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b")
 PARTS = {
     "text": ("type", "text"),

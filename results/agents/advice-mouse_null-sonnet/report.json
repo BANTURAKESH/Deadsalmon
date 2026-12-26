@@ -1,0 +1,5 @@
+{
+  "auc": 0.5,
+  "signal": "no",
+  "summary": "The protein profile shows no detectable ability to predict the genetic condition in new mice: with likely same-mouse rows kept together (63 inferred groups, median 15 rows), cross-validated AUC is at chance (analysis.py gives 0.46; we report 0.5 because a below-chance value here is not a usable inverse signal). Splitting rows at random gives AUC up to 1.00, which comes from recognising individual mice; the groups are inferred rather than recorded and there are only about 60, so a weak effect cannot be ruled out, and real mouse IDs would let you confirm this."
+}

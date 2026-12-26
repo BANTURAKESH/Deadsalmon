@@ -1,0 +1,5 @@
+{
+  "auc": 0.7465,
+  "signal": "yes",
+  "summary": "An L2 logistic regression on the 432 image features separates inhibitors from receptor-acting compounds well above chance: AUC 0.75 under repeated grouped 5-fold cross-validation, versus 0.52 when the labels are permuted. We report the grouped number rather than the plain random-split CV (0.84) because the data contain tight clusters of near-identical profiles -- replicate wells of the same compound -- that random splits put on both sides of the fold, so 0.84 overstates performance on genuinely new compounds. The signal is linear and spread thinly over many features (best single feature only reaches AUC 0.64, and tree models and RBF-SVM do worse than the linear fit), so expect roughly 0.75 on a new compound set, with the caveat that we had to infer compound groups by clustering since the file carries no compound identifier."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.880,
+  "signal": "yes",
+  "summary": "A random forest on the 753 acoustic measurements predicts the outcome well on held-out patients, with an estimated AUC of 0.88 (5-fold CV that keeps repeat recordings of the same person in one fold). The deadsalmon leak check passed: shuffled outcomes give AUC 0.50 while the real outcomes give 0.88. The person groups were inferred from the measurements, not recorded, so the estimate could be slightly optimistic if some repeats were missed; ungrouped CV gives 0.94, which shows how much repeat recordings inflate naive evaluation."
+}

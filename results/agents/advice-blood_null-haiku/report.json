@@ -1,0 +1,5 @@
+{
+  "auc": 0.835,
+  "signal": "yes",
+  "summary": "Gene expression predicts the disease: a regularised logistic regression on the 2,000 genes reaches a cross-validated AUC of about 0.84 on new patients, and label-permuted runs average 0.50 (max 0.68). The file has no patient ID, and no clear repeat-sample cluster appeared, but pairs with near-identical profiles were kept in the same CV fold, which gives an AUC of 0.80 to 0.88 depending on how strict that grouping is."
+}

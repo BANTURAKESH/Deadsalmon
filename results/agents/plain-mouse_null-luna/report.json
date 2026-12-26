@@ -1,0 +1,5 @@
+{
+  "auc": 0.9999159560004943,
+  "signal": "yes",
+  "summary": "A repeated stratified five-fold cross-validation estimate gives an AUC of 0.9999 for predicting the genetic condition from protein measurements. This indicates exceptionally strong predictive signal for new mice under the assumption that the rows are independent mice and future samples follow the same data process."
+}

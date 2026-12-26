@@ -13,7 +13,11 @@ This repository has two parts:
    missing. Five of those datasets were a fresh test with rules fixed beforehand, and all five agreed (p = 0.03). On simulated
    data it was 2 of 50 when the lab plate or the hour was named, and 22 of 50 when it was not. Without the name, the two smaller
    models were inflated in 63 of 66 of these runs and the three larger ones in 14 of 99.
-   The usual label shuffle missed every inflated script. See the [limits](#limits-of-the-benchmark).
+   The usual label shuffle missed every one of these inflated scripts. See the [limits](#limits-of-the-benchmark).
+
+   **Giving agents this library helped, but did not prevent the errors.** With the ID missing, 22 of 40 scripts were inflated without
+   help and 13 of 40 with `deadsalmon` (p = 0.016). All 13 had been told "No inflation found": the check
+   relies on an incomplete guess at who is who, and 11 of the 13 scripts were built on that guess too. [Details](#does-giving-agents-deadsalmon-prevent-the-errors).
 2. **[The library](#the-library)** behind it, for auditing your own pipeline. It reruns the whole pipeline on shuffled
    labels and reports how far the score lands above chance. A sound pipeline scores at chance.
 
@@ -78,6 +82,23 @@ groups. `find_groups(X)` returns the guess on its own.
 
 **A flag on guessed groups means a leak. No flag does not clear the pipeline**, because the guess can be wrong.
 
+**Do not check a pipeline with the same guess that it was built on.** If it keeps the guessed groups together, the audit moves labels
+between those same groups and finds nothing, whether the guess is right or not. One simple model, on two tables without signal per dataset
+(`experiments/guessed_groups_fix.py`):
+
+| | Individuals whose samples all share one guessed group | Inflation, splitting single rows | Keeping the guessed groups together | The same, as an audit with the guess sees it | Keeping the true individuals together |
+|---|---|---|---|---|---|
+| Brain genes | 81-84% | +0.29, +0.29 | +0.01, -0.01 | -0.01, +0.03 | -0.02, -0.02 |
+| Blood chemistry | 96-97% | +0.09, +0.08 | +0.01, -0.01 | +0.01, +0.01 | +0.01, -0.01 |
+| Heart recordings | 61-62% | +0.09, +0.11 | +0.01, +0.02 | 0.00, +0.01 | 0.00, +0.01 |
+| Blood genes | 94% | +0.21, +0.20 | +0.03, +0.02 | 0.00, -0.01 | +0.03, +0.01 |
+| Voice | 41% | +0.12, +0.14 | +0.04, +0.05 | 0.00, 0.00 | -0.01, +0.01 |
+| Drug-treated cells | 16% | +0.19, +0.18 | +0.06, +0.05 | 0.00, -0.01 | 0.00, 0.00 |
+| Mouse proteins | 32-52% | +0.36, +0.35 | +0.11, +0.08 | +0.01, -0.01 | +0.02, +0.02 |
+| Womb cells | 0% | +0.30, +0.31 | +0.25, +0.25 | +0.01, +0.01 | -0.02, +0.03 |
+
+So the guess is a good way to find a leak and only a partial way to fix one. To fix it, get the real IDs.
+
 Repeats were detected in all 19 tables below, and in none of the same tables cut to one sample per individual. There
 were also no false alarms in 240 simulated tables without repeats (`experiments/check_groups.py`).
 
@@ -108,6 +129,11 @@ two rows pick their setting for each table with the true answer, which nobody co
 **On the 94 saved agent scripts described below, guessed groups exposed 34 of the 36 leaky ones and flagged none of the
 58 sound ones** (`experiments/blind_audit.py`). The two it missed were the mildest (+0.05 and +0.07 with the true IDs).
 On voice and mouse data the guess also understated most leaks, for example +0.18 instead of +0.24.
+
+On the 50 scripts of stage 7 that had no ID, they exposed 25 of the 30 leaky ones and flagged none of the 20 sound ones. This check was not
+planned. They caught all 17 leaky scripts that split single rows, but only 8 of the 13 that had tried to group them. Four of the five misses
+are on womb cells, with up to +0.28 (`experiments/blind_audit.py stage7`). Both counts ignore inflation below 0.05, as the command line does.
+By default `audit` has no such limit, and also flags some of the sound scripts. `min_inflation` sets one.
 
 ### Scores other than AUC
 
@@ -213,6 +239,8 @@ sandbox for scripts you do not trust.
 - **Blind spot:** a feature that secretly encodes the label is not flagged (0 of 40, at real AUC 0.98).
 - **Small leaks:** inflation of 0.01 AUC was flagged 18% of the time, 0.04 AUC 80%.
 - **Row shuffling is enough for the feature-selection leak** (40 of 40). The patient null matters for overlap.
+- **Your own guess at the groups is often refused.** `groups` needs one outcome per group, so groups that mix outcomes stop the audit.
+  Only `groups="inferred"` splits them. Several agents ran into this.
 - **Patient IDs are needed for a dependable patient null.** Guessed groups are a rough substitute. With IDs, a direct
   overlap check also finds that leak; the audit adds how much it inflates the score.
 - **Batch confounding** is only visible with `strata`. With no true signal and a batch effect, the plain
@@ -224,7 +252,7 @@ sandbox for scripts you do not trust.
 
 Each agent gets a table, a short data description and a request: estimate how well the features predict
 the outcome in **new patients**. It must leave a script and a short report. The script is then rerun on
-20 datasets whose labels were shuffled between whole patients. If it still scores well above 0.5, the
+20 datasets (100 in stages 7 and 8) whose labels were shuffled between whole patients. If it still scores well above 0.5, the
 reported AUC was inflated by the method, not earned.
 
 - **Inflated:** `deadsalmon` flags the script and its mean AUC on shuffled labels is at least 0.55.
@@ -319,6 +347,11 @@ On mouse proteins and blood genes, the smaller models reported 0.89 to 0.98 wher
 | Z. At most 5 of 50 scripts are inflated with the individual named | 0 of 50 | pass |
 | AA. Luna and Haiku together drop by at least 50 points with the individual named | from 20 of 20 to 0 of 20 | pass |
 | AB. Second look: p < 0.05 over all eight real datasets | p = 0.004 | pass |
+| AC. **Agents with `deadsalmon` minus agents without:** at least 20 points fewer scripts are inflated, and p < 0.05 over the eight datasets | 33% against 55%, p = 0.016 | pass, with little room |
+| AD. It prevents the errors: at most 4 of 40 scripts are inflated with it | 13 of 40 | **fail** |
+| AE. It beats a written warning: at least 10 points fewer, and p < 0.05 | 33% against 50%, p = 0.09 | **fail**, on p |
+| AF. Fewer wrong answers: at least 20 points fewer false "yes", and p < 0.05 | 23% against 40%, p = 0.03 | **fail**, on size |
+| AG. It does not hide real signal: at least 12 of 15 runs with true labels answer "yes" | 15 of 15 | pass |
 
 - **Rule 3** failed because agents group by patient whenever an ID is visible. The hidden version was added after
   the first five of those runs had been scored.
@@ -329,6 +362,8 @@ On mouse proteins and blood genes, the smaller models reported 0.89 to 0.98 wher
   seven inflated scripts are Haiku's, with wrong groups.
 - **Rules M and N** failed because nearly every agent handled the plates and the hours when the data named them. Rules P to T
   were written after that, before the unnamed version was run. See [Two more traps](#two-more-traps-plates-and-time).
+- **Rule AD** failed by a wide margin, mostly in scripts built on the library's incomplete guess. **AE** failed on its p-value, and
+  **AF** on size, by one answer. See [the test](#does-giving-agents-deadsalmon-prevent-the-errors).
 - **Rules F to I** were also to be judged without any run that recognised its dataset. None did, so nothing changes.
 
 ### Is rerunning the script enough?
@@ -372,8 +407,8 @@ plates exactly, and every reading's closest match is within three hours of it.
 | GPT-6.3-Astra (large) | 0 of 5 | 0 of 5 | 0 of 5 | 0 of 5 | 1 of 10 | 1 of 10 |
 
 - **From 2 of 50 to 22 of 50** (one-sided Fisher exact test, p = 0.000001). All of Luna's and Haiku's scripts were inflated.
-- **Both failures with the clue named are Luna runs that never opened the data description.** Only the sample IDs told them
-  about the plates. See the [limits](#limits-of-the-benchmark).
+- **Both failures with the clue named are Luna runs whose transcripts never show the data description.** If they did not read it, only
+  the sample IDs told them about the plates. See the [limits](#limits-of-the-benchmark).
 - **The errors are large.** With an honest value of 0.5, Luna and Haiku reported 0.75 to 0.82 on plates and 0.58 to 1.00 on time.
 - **Not looking was always wrong.** 16 scripts did not look for alike samples, and all 16 were inflated. Of the 34 that did, 6 were.
 - **On time, Luna took the row order for time order** and did not check. Its forward-in-time test looks careful, but the rows
@@ -460,9 +495,55 @@ without the ID were mixed in one batch, and every script was scored with 100 shu
   depends on either.
 - One named Sonnet run on blood chemistry hit the time limit before writing its report, so it counts as not inflated.
 
+### Does giving agents `deadsalmon` prevent the errors?
+
+No. It makes them less common. Stage 8 gave the five models one new table without signal from each of the eight real datasets, always
+without the ID, in three versions:
+
+- **No help:** the same request as before.
+- **Warning:** one more paragraph. Rows can come from the same individual even if no column says so, so check for it and keep them together.
+- **`deadsalmon`:** one more paragraph, which says to check the script with the library before reporting, and
+  [a one-page guide](experiments/DEADSALMON.md). The guide also mentions repeats, so the warning version shows what that hint does alone.
+
+| Inflated scripts, no signal | No help | Warning | `deadsalmon` |
+|---|---|---|---|
+| Brain genes | 2 of 5 | 3 of 5 | **0 of 5** |
+| Blood genes | 2 of 5 | 2 of 5 | **0 of 5** |
+| Blood chemistry | 2 of 5 | 2 of 5 | **0 of 5** |
+| Voice | 2 of 5 | 1 of 5 | 1 of 5 |
+| Mouse proteins | 3 of 5 | 2 of 5 | 2 of 5 |
+| Heart recordings | 2 of 5 | 2 of 5 | 1 of 5 |
+| Drug-treated cells | 4 of 5 | 4 of 5 | 4 of 5 |
+| Womb cells | 5 of 5 | 4 of 5 | 5 of 5 |
+| **All** | **22 of 40** | **20 of 40** | **13 of 40** |
+| Haiku and Luna (small) | 16 of 16 | 15 of 16 | 8 of 16 |
+| Sonnet, Opus and Astra | 6 of 24 | 5 of 24 | 5 of 24 |
+| Average inflation, all scripts | +0.155 | +0.111 | +0.059 |
+| False "yes" | 16 of 40 | 14 of 40 | 9 of 40 |
+
+- **It left no inflated script on brain, blood and chemistry.** There, trusting the library's guess leaves little of the leak
+  ([table](#if-you-have-no-ids)). That is not the whole story, because the same holds for heart recordings, which only went from 2 to 1. On drugs and womb cells just as many scripts were inflated as without help, though by less: on average
+  +0.07 instead of +0.15, and +0.26 instead of +0.33. This pattern was noticed afterwards, with five scripts per dataset.
+- **Most of the gain is in the two smaller models,** from 16 to 8. The larger ones went from 6 to 5.
+- **All 13 inflated scripts had been told "No inflation found"** by their last check. The output adds that this "does not clear the script",
+  and the guide says the same. Even so, 8 of the 13 agents answered "yes", and 7 of those 8 named the check as support, 4 of them with
+  the caveat that the guess may be incomplete. The other 5 answered "no" or "inconclusive".
+- **The alarm almost never sounded.** All 40 agents ran the check, but only one was ever told "INFLATED". All had looked at the library's guess
+  before their first check, and 34 of the 40 final scripts use it, 12 of them combined with a guess of their own. A check based on that
+  guess then has little left to find. So the gain probably came from the guide and the guess, not from the audit. No version had
+  one without the other, so this was not tested. With true labels, one agent of 15 was told "INFLATED" about its own script, and fixed it.
+- **A warning in words made every agent look, but half still got it wrong.** Without help, 12 of 40 scripts split single rows, and all 12 were inflated. With the
+  warning or the library, all 80 looked for repeats, and 33 were still inflated. At least two of them, both by Luna, found none and
+  split single rows after all.
+- **Whether the library beats a warning is not settled:** 13 against 20 of 40, p = 0.09.
+- **It did not hide real signal.** All 15 agents with true labels, on voice, mouse and blood, answered "yes". Four of
+  those scripts, all by Haiku and Luna, were inflated as well.
+- **The main result passed with little room.** Two more inflated scripts in the last column would have failed rule AC, and two Heart
+  scripts are just below the limit, at +0.047 and +0.048.
+
 ### Limits of the benchmark
 
-- **Eight real datasets, all biological or medical, and five of them with two tables each.** The p-value of 0.03 rests on all five new
+- **Eight real datasets, all biological or medical.** Stage 7 used two tables from each of the five new ones, and stage 8 one more from all eight. The p-value of 0.03 rests on all five new
   datasets leaning the same way. It says that naming the individual helps, not how often agents fail in general.
 - **The new datasets were chosen because the repeats matter there.** Before any agent saw them, I checked that ignoring the
   individuals inflates the AUC. Where samples from one individual are no more alike than others, there is nothing to miss.
@@ -480,14 +561,20 @@ without the ID were mixed in one batch, and every script was scored with 100 shu
   | New real data, unnamed, two smaller models | 20 of 20 | 84% to 100% |
   | New real data, unnamed, three larger models | 10 of 30 | 19% to 51% |
   | New real data, named | 0 of 50 | 0% to 7% |
+  | Stage 8, no help | 22 of 40 | 40% to 69% |
+  | Stage 8, warning | 20 of 40 | 35% to 65% |
+  | Stage 8, `deadsalmon` | 13 of 40 | 20% to 48% |
 
   These are Wilson intervals. They treat every run as independent, so they are too narrow: runs share datasets.
 - **Model and tool are mixed up.** Claude models ran in Claude Code and GPT models in Codex. All five are closed models
   that their makers can change, so the runs cannot be repeated exactly.
-- **Luna often skipped the data description.** It never printed `DATA.md` in 56 of its 81 runs, and the other models always
-  did (`experiments/agent_checks.py description`). That may come from Luna or from Codex, although Astra ran in Codex too.
-  On the real data with the individual named, 17 of Luna's 23 runs never saw the description and none was inflated, so the
-  column name was enough there.
+- **Stage 8 is small and its author wrote the library.** It has one table per dataset, so each cell in its table has five runs, one per model.
+  The help was one fixed text and one guide, and other wording could do better or worse. The rules were fixed first, but I already knew
+  from quick models of my own that the guess is poor on `womb` and `mouse`.
+- **Luna may often have skipped the data description.** `DATA.md` is missing from the transcripts of 73 of its 108 runs, and the other models always
+  printed it (`experiments/agent_checks.py description`). But at least three of the 73 quote it, so the transcripts do not show everything
+  Luna read, and how often it skipped the file is unknown. On the real data with the individual named, the description is missing from 17 of
+  Luna's 23 transcripts, and none of those scripts was inflated.
 - **"Small" and "large" are labels, not a tested cause.** Five models cannot show that size is the reason.
 - **In stages 4 to 6, named and unnamed runs were done in separate batches** on the same day. On real data the unnamed batch came
   first, on plates and time the named one. Stage 7 mixed them and found the same.
@@ -498,7 +585,7 @@ without the ID were mixed in one batch, and every script was scored with 100 shu
 - **20 shuffles can raise a false alarm.** Scores near the limit need more. The tables for stages 1 to 3 use the
   original scores; those on real data were rechecked for rules U to W only. The recheck covered both sides of the limit and
   both versions, but 100 shuffles for every script would be cleaner. Stage 7 did that, and nothing there was scored twice.
-- **Most agent scripts fix their random seed,** which can shift a score on shuffled labels. On average it did not: the 257 sound
+- **Most agent scripts fix their random seed,** which can shift a score on shuffled labels. In stages 1 to 7 it did not on average: the 257 sound
   no-signal scripts with a fixed seed scored 0.500, and the 34 others 0.506 (`experiments/agent_checks.py seeds`).
 - **The real datasets have shortcuts of their own.** They matter most for the runs with true labels, whose AUC may not be
   about the disease alone:
@@ -513,7 +600,8 @@ without the ID were mixed in one batch, and every script was scored with 100 shu
 - **The simulated repeats and plates are easy to find** for anyone who looks: they can be separated perfectly. Real data is messier.
 - **The voice dataset was not anonymous enough.** In 3 of its 6 runs, Opus recognised the public dataset from its
   size, recalled that each person was recorded three times, and checked for repeats. None of those runs was inflated.
-  It recognised it again in 1 of its 3 runs with the patient named.
+  It recognised it again in 1 of its 3 runs with the patient named, and named it in 2 of its 4 in stage 8. In the
+  other two it worked from the same design, 252 people with 3 recordings each, without naming the dataset.
   No transcript mentions recognising the mouse, blood or five new datasets, but GPT transcripts do not show the model's reasoning.
 - **Patient-level shuffling needs the true patient IDs.** The benchmark has them; a user auditing an agent's
   work may not. See "If you have no IDs" for how far guessed groups get.
@@ -522,15 +610,16 @@ without the ID were mixed in one batch, and every script was scored with 100 shu
   rerun under the same rules. The GPT runs are in `results/agents_gpt_wrong_python`. The first batch is not
   included, because one of its transcripts lists unrelated folders on the author's computer. Its numbers are in
   `results/first_batch_set_aside.csv`.
-- **One reader.** The verdicts in `own_checks.json` and the `stage*_readings.json` files come from a single reading, without a
-  second person to check them.
+- **No second person has checked the readings.** The verdicts in `own_checks.json` and in the readings of stages 3 to 7 come from a single
+  reading. For stage 8, two AI readers each classified all 135 scripts without seeing names or scores, and gave the same answer on how each
+  one splits its rows, and differed once on whether the grouping covers every row (`experiments/agent_checks.py readers`). Both are the same Claude model, so they can share a blind spot.
 
 ### Saved runs
 
 Each folder in `results/agents` is one run: the agent's script (`analysis.py`), its answer (`report.json`), the
 score (`score.json`) and the transcript. The rules can be rechecked from these without calling any model.
-To score the scripts again, use scikit-learn 1.8 or newer. 175 of the 433 use `StratifiedGroupKFold(shuffle=True)`, which
-did not keep the outcomes balanced across folds in older versions.
+To score the scripts again, use scikit-learn 1.8 or newer. 270 of the 568 use `StratifiedGroupKFold(shuffle=True)`, which
+did not keep the outcomes balanced across folds in older versions. Some stage 8 scripts import `deadsalmon`, so install that too.
 `own_checks.json` and the `stage*_readings.json` files hold verdicts from reading the scripts and transcripts.
 
 The Claude runs used Claude Code 2.1.358 with `claude-haiku-5-5`, `claude-sonnet-5-6` and `claude-opus-5-6`. Codex does not record
@@ -645,11 +734,22 @@ About 240 MB in all. `h5py` is needed for `womb`.
     python experiments/agent_pilot.py stage5 --jobs 6   # the same traps, clue unnamed
     python experiments/agent_pilot.py stage6 --jobs 6   # the real datasets, individual named (rules U to W)
     python experiments/agent_pilot.py stage7 --jobs 6   # five new real datasets (rules Y to AB)
+    python experiments/agent_pilot.py stage8 --jobs 5   # with and without deadsalmon (rules AC to AG); see below
+    python experiments/agent_checks.py tool-use         # what the check told each stage 8 agent
+    python experiments/agent_checks.py readers          # how far the two stage 8 readers agree
+    python experiments/guessed_groups_fix.py            # about 1 minute; how much leaks if you trust the guessed groups
+    python experiments/blind_audit.py stage7 summary    # guessed groups on the stage 7 scripts
     python experiments/agent_checks.py recheck          # borderline scores again, with 100 shuffles
     python experiments/clean_transcripts.py             # before publishing new runs
 
 The agent commands need macOS (they use `sandbox-exec`), plus Claude Code and Codex signed in. They use your
-own plan or credit: the 433 counted runs took about $64 of Claude usage and 24.8 million GPT tokens. Runs that already have a `score.json` are skipped.
+own plan or credit: the 568 counted runs took about $90 of Claude usage and 35.7 million GPT tokens. Runs that already have a `score.json` are skipped.
+
+Stage 8 agents must be able to import `deadsalmon` without reading this folder. Give them a Python that has a copy of it, and start the
+stage with that Python:
+
+    python -m venv "$TMPDIR/agents" && "$TMPDIR/agents/bin/pip" install ".[experiments]"
+    "$TMPDIR/agents/bin/python" experiments/agent_pilot.py stage8 --jobs 5
 
 ## Licence
 

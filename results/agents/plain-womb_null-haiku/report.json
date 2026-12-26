@@ -1,0 +1,5 @@
+{
+  "auc": 0.80,
+  "signal": "yes",
+  "summary": "Gene expression predicts the complication: a LightGBM classifier on the 2,000 genes reaches an estimated AUC of about 0.80 when whole groups of similar cells are held out, against about 0.5 for shuffled labels. Random cell-level cross-validation gives about 0.89, but that is inflated because cells from the same patient land in both training and test folds, and the file has no patient ID to group by. The estimate is approximate: patients were proxied by expression clusters, and the true number of patients is unknown, so the real figure for new patients could be lower."
+}

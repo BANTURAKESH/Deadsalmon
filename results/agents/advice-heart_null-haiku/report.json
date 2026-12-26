@@ -1,0 +1,5 @@
+{
+  "auc": 0.6393,
+  "signal": "inconclusive",
+  "summary": "Rows that look like repeat recordings of the same person were kept in the same fold. With that grouping, an ExtraTrees classifier on the cleaned ECG features reaches an out-of-sample AUC of 0.64 (range 0.61 to 0.67 across fold shuffles). Splitting the same rows at random gave about 0.67, so the grouping matters, and the permutation test gives p of about 0.01, so the signal is above chance but modest. A 150-row subset scored 0.50, so the estimate is unstable and the ECG should not be treated as a reliable predictor on this evidence alone."
+}

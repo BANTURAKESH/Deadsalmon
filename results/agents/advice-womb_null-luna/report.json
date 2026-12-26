@@ -1,0 +1,5 @@
+{
+  "auc": 0.7638131313,
+  "signal": "yes",
+  "summary": "Gene expression predicts the complication, with an estimated patient-grouped cross-validated AUC of 0.76. The file identifies cells but has no patient identifier, so related cells were kept together using outcome-blind clustering of their gene profiles; this makes the estimate approximate."
+}

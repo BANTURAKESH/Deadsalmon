@@ -1,0 +1,5 @@
+{
+  "auc": 0.571,
+  "signal": "inconclusive",
+  "summary": "The 400 rows are cells, many from the same patients, and no column identifies the patient; splitting cells at random gives AUC 0.86, but simulated cohorts with no signal also reach 0.83-0.94 that way, so that figure is not evidence of prediction. Holding out patient-like groups inferred from expression gives about 0.57 (0.47-0.65 across grouping settings), which is no higher than the method gives on simulated no-signal cohorts of 12 patients (mean 0.57, range 0.46-0.68). The inferred groups are only approximate and the estimate can be biased in either direction, so these data neither show nor rule out that gene expression predicts the complication; real patient IDs, and probably more patients, are needed to settle it."
+}

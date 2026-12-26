@@ -1,0 +1,5 @@
+{
+  "auc": 0.537,
+  "signal": "inconclusive",
+  "summary": "We cannot show that the ECG predicts the heart condition: on recordings kept apart by likely patient, the AUC is about 0.54 (approximate 95% interval 0.46 to 0.62), which includes chance. Splitting recording by recording gives about 0.72, but that is inflated because many recordings appear to be repeats from the same person; there is no patient ID, so we guessed the groups from the measurements. Please get patient IDs and, if possible, recordings from more patients; a weak effect is not ruled out."
+}

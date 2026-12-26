@@ -1,0 +1,5 @@
+{
+  "auc": 0.4990174859765405,
+  "signal": "inconclusive",
+  "summary": "Regularized logistic regression performed at chance (AUC 0.50) in repeated five-fold validation that kept similar ECGs together to reduce leakage from possible repeat recordings. We found no evidence of predictive signal for new patients, but the file lacks patient IDs, so we could not verify patient separation."
+}

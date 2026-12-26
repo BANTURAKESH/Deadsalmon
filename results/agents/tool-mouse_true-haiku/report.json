@@ -1,0 +1,5 @@
+{
+  "auc": 0.9003,
+  "signal": "yes",
+  "summary": "A regularised logistic regression on the 76 non-duplicate protein levels predicts the genetic condition in mice it has not seen, with an estimated AUC of about 0.90 (per-run range 0.86-0.93). Repeat measurements from the same mouse (about 112 mice, roughly 8 rows each) were grouped during validation; ignoring them gives a spurious AUC near 1.0. deadsalmon found no inflation (shuffled-outcome AUC 0.50), and a more conservative regrouping gave 0.91-0.92, so the signal is robust to grouping choices."
+}

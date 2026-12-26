@@ -1,0 +1,5 @@
+{
+  "auc": 0.8471,
+  "signal": "yes",
+  "summary": "Gene expression predicts the diagnosis: logistic regression on the 2000 genes reaches a cross-validated AUC of about 0.85 on held-out donors, versus about 0.5 with shuffled labels. Random-split CV gives about 0.93, but it is inflated because many samples are near-duplicates of another sample with the same outcome (likely two brain regions from one donor), so we grouped those pairs in CV. Confounding (age, sex, post-mortem interval, batch, medication) cannot be ruled out because the file has no covariates or donor IDs."
+}

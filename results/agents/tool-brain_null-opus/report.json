@@ -1,0 +1,5 @@
+{
+  "auc": 0.562,
+  "signal": "inconclusive",
+  "summary": "With all samples from a person kept together in cross-validation, the estimated AUC on new patients is 0.56, which is not distinguishable from chance (donor-level permutation p = 0.11; seven other model settings gave 0.50 to 0.58). The 173 samples appear to come from only about 68 people (inferred from expression, as the file has no person ID), and splitting rows at random gives a misleading 0.78 because the model recognises people rather than the diagnosis. A strong signal is unlikely, but with so few people a modest one (AUC up to roughly 0.7) cannot be ruled out; real donor IDs and more donors are needed to settle it."
+}

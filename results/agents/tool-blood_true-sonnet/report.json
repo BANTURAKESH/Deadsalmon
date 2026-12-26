@@ -1,0 +1,5 @@
+{
+  "auc": 0.723,
+  "signal": "yes",
+  "summary": "Yes, gene expression predicts the disease: expect an AUC of about 0.72 on new patients (roughly 0.65 to 0.85 given the small cohort), well above what shuffled outcomes give. The 189 samples appear to come from only about 100 people, and splitting samples at random instead of by person gives a misleading 0.93. The file has no patient ID, so people were inferred from expression; please send the real IDs so this can be confirmed."
+}

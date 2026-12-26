@@ -1,0 +1,5 @@
+{
+  "auc": 0.6267394516757844,
+  "signal": "yes",
+  "summary": "Blood chemistry shows a modest predictive signal for the trait, with an estimated out-of-sample AUC of about 0.63. The estimate uses nested stratified cross-validation with feature selection and regularization performed within training folds; no exact repeated chemistry profiles were found among these 249 samples. Because the dataset is small relative to the 2,000 features, the estimate is uncertain and should be confirmed in a larger independent cohort."
+}

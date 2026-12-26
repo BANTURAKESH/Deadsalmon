@@ -1,0 +1,5 @@
+{
+  "auc": 0.8601529643196311,
+  "signal": "yes",
+  "summary": "Grouped five-fold validation estimates an AUC of 0.86, indicating that cell image features predict whether a compound is an inhibitor or receptor acting. Repeated extreme values in feature_0220 were treated as shared-sample markers and kept in the same fold to reduce leakage."
+}

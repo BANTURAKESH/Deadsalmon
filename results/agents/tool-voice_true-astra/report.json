@@ -1,0 +1,5 @@
+{
+  "auc": 0.8064051418439716,
+  "signal": "yes",
+  "summary": "Voice recordings predicted the condition with an estimated AUC of 0.806 for new patients, compared with 0.507 after shuffling outcomes. We inferred patient groups from acoustic similarity because patient IDs were unavailable, so some repeat recordings may still have crossed folds. Excluding 12 close matches per test recording instead of five gave a similar AUC of 0.797."
+}

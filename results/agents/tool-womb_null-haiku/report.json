@@ -1,0 +1,5 @@
+{
+  "auc": 0.815,
+  "signal": "yes",
+  "summary": "Gene expression predicts the complication: a regularised logistic regression on all 2,000 genes reaches a held-out AUC of about 0.82 (0.815 averaged over repeated grouped 5-fold CV), against 0.50 for shuffled outcomes. The estimate holds with much coarser groups (AUC about 0.79-0.81 with 10-50 clusters) and deadsalmon found no inflation. Cells from the same patient are not labelled, so grouping relies on an inferred guess that is imperfect (some guessed groups mix outcomes), so the true AUC on new patients may be somewhat lower than this estimate."
+}

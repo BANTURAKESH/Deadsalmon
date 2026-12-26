@@ -1,0 +1,5 @@
+{
+  "auc": 0.454,
+  "signal": "no",
+  "summary": "We found no evidence that the protein profile predicts the genetic condition in new mice: the AUC is 0.45, consistent with chance (p = 0.59 when labels are shuffled between mice; chance range about 0.32 to 0.64). The 900 rows are really about 60 mice measured 15 times each, which no column states; a random row split gives an AUC of up to 1.00 only because the model recognises the same mouse, so we recovered the mice from the protein values and kept each one entirely in training or test. With only about 60 mice a weak effect cannot be excluded, but a planted shift of 0.5 SD in ten proteins was clearly detected (AUC 0.87)."
+}

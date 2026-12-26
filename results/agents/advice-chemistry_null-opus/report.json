@@ -1,0 +1,5 @@
+{
+  "auc": 0.519,
+  "signal": "no",
+  "summary": "We found no evidence that blood chemistry predicts the trait: cross-validated AUC on new people is 0.52, within the 0.45-0.58 range seen in five runs with outcomes shuffled between people, and no single molecule stands out (permutation p = 0.60). The 249 samples appear to be mostly unlabelled pairs from the same person (roughly 125 people, inferred from the chemistry itself); ignoring this gives a misleading AUC of 0.63-0.71, which disappears once pairs are kept together. With so few people, a weak effect (AUC up to roughly 0.6) cannot be ruled out."
+}

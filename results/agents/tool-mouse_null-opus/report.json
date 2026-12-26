@@ -1,0 +1,5 @@
+{
+  "auc": 0.50,
+  "signal": "no",
+  "summary": "On held-out mice the classifier is at chance: AUC 0.50 (mouse-level permutation p = 0.50), so we found no evidence that the protein profile predicts the genetic condition. The 900 rows appear to be only 60 mice measured 15 times each (inferred from the measurements, as no mouse column exists); splitting rows at random instead gives a misleading AUC of up to 1.00 because the model recognises individual mice. With 60 mice chance AUCs vary by about +/-0.09 (SD), so a strong effect is unlikely but a weak one cannot be excluded; real mouse IDs and more mice would be needed to settle that."
+}

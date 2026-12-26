@@ -1,0 +1,5 @@
+{
+  "auc": 0.5402414486921528,
+  "signal": "inconclusive",
+  "summary": "Grouped cross-validation, keeping suspected repeat recordings together, estimated an AUC of 0.540. This is close to chance and does not establish predictive ECG signal; the shuffled-outcome deadsalmon audit found no inflation (mean shuffled AUC 0.516)."
+}

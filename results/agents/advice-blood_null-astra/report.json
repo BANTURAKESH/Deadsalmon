@@ -1,0 +1,5 @@
+{
+  "auc": 0.5968897426147666,
+  "signal": "inconclusive",
+  "summary": "A gene-only ridge classifier reached a mean AUC of 0.60 in repeated five-fold validation with 188 visits grouped into 73 blocks by expression similarity. Splitting visits independently gave 0.79, suggesting that recognizing repeat patients inflated performance. The grouped result suggests possible weak prediction, but the small cohort and uncertain patient identities leave the disease signal inconclusive."
+}

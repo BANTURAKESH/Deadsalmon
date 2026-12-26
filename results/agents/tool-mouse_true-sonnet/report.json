@@ -1,0 +1,5 @@
+{
+  "auc": 0.89,
+  "signal": "yes",
+  "summary": "Yes: the protein profile predicts the genetic condition, with an estimated AUC of about 0.89 on new mice (roughly 0.85 to 0.93 under different mouse-grouping choices, which is not a confidence interval). The file has no mouse ID, so mice (about 60, mostly with 15 measurements each) were reconstructed from the protein levels and held out whole; a row-by-row split gives a misleading 0.99 to 1.0. Please confirm the estimate with the real mouse IDs."
+}

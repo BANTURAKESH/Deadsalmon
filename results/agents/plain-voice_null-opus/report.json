@@ -1,0 +1,5 @@
+{
+  "auc": 0.5195,
+  "signal": "no",
+  "summary": "On new patients the classifier is at chance: AUC 0.52, where shuffled labels give 0.50 with a standard deviation of about 0.05, so this data shows no evidence that the voice recording predicts the condition. The file appears to contain about three shuffled recordings per patient that DATA.md does not mention; ordinary cross-validation puts the same person in training and test and gives a misleading 0.78, so we inferred patient groups from the acoustic features (without using outcome) and kept each group in one fold. The groups are inferred, not known, and a weak effect (AUC up to roughly 0.6) cannot be excluded; real patient IDs would confirm the result."
+}

@@ -1,6 +1,9 @@
 import json
+import os
+import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -182,3 +185,14 @@ def test_order_does_not_mix_with_strata_or_guessed_groups(files, capsys):
     assert stopped.value.code == 2 and "--strata" in capsys.readouterr().err
     code, out = run(capsys, *files(COIN), "--order", "f0", "--infer-groups")
     assert code == 2 and "--infer-groups" in out.err
+
+
+@pytest.mark.skipif(shutil.which("sandbox-exec") is None, reason="macOS only")
+def test_inside_another_sandbox_it_says_what_to_do(files):
+    script, data = files(COIN)
+    outer = ["sandbox-exec", "-p", "(version 1)(allow default)"]
+    command = [*outer, sys.executable, "-m", "deadsalmon", "replay", script, data, "--groups", "patient", "--n-null", "2"]
+    env = {**os.environ, "PYTHONPATH": str(Path(__file__).parents[1] / "src")}
+    refused = subprocess.run(command, capture_output=True, text=True, env=env)
+    assert refused.returncode == 2 and "already inside one" in refused.stderr and "--no-sandbox" in refused.stderr
+    assert subprocess.run([*command, "--no-sandbox"], capture_output=True, text=True, env=env).returncode == 0

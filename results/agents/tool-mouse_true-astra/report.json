@@ -1,0 +1,5 @@
+{
+  "auc": 0.8719073721340388,
+  "signal": "yes",
+  "summary": "Protein profiles predicted genetic condition with an estimated AUC of 0.872 for a single measurement from a new mouse in repeated grouped cross-validation. Shuffling outcomes between inferred groups gave a mean AUC of 0.490. Because mouse IDs were unavailable, missed links between repeat measurements could still make the estimate optimistic."
+}

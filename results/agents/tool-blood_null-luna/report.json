@@ -1,0 +1,5 @@
+{
+  "auc": 0.6394335511982571,
+  "signal": "yes",
+  "summary": "Repeated nested, patient-grouped cross-validation estimates a patient-level AUC of 0.639, suggesting gene expression carries predictive information, though discrimination is modest. Deadsalmon found no inflation (mean shuffled AUC 0.482); the estimate should still be treated as uncertain given the small cohort and imperfect inferred repeat links."
+}

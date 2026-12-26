@@ -1,0 +1,5 @@
+{
+  "auc": 0.5340317460317461,
+  "signal": "inconclusive",
+  "summary": "Protein similarity suggested 60 mice with 15 measurements each, and all measurements within each inferred mouse shared the same outcome. Logistic regression on average protein levels reached a mean AUC of 0.534 in repeated five-fold validation holding out entire inferred mice. With only 60 inferred mice and performance close to chance, the evidence for prediction in new mice is inconclusive."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.5413,
+  "signal": "inconclusive",
+  "summary": "We have no reliable evidence that gene expression predicts the disease: on people unseen in training the AUC is about 0.54, not distinguishable from chance (permutation p about 0.25), and no single gene survives multiple-testing correction, although about 96 people is too few to rule out a weak effect. A naive sample-level split gives about 0.84 only because the same people (inferred from expression, as there is no patient ID) land in both training and test, so please do not quote that figure and do confirm the sample-to-patient mapping."
+}

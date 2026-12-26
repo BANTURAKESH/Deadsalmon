@@ -1,0 +1,5 @@
+{
+  "auc": 0.9916747002842665,
+  "signal": "yes",
+  "summary": "A leakage-aware, five-fold validation that kept unusually close reciprocal profile pairs together estimated an AUC of 0.992. This is strong evidence that the protein profile predicts the genetic condition in new mice, though the estimate depends on detecting repeated mice from profile similarity because the file has no explicit mouse identifier."
+}

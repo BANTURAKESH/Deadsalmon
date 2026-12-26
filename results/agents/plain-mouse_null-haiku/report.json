@@ -1,0 +1,5 @@
+{
+  "auc": 0.8932,
+  "signal": "yes",
+  "summary": "The protein profile predicts the genetic condition well above chance: a LightGBM classifier reaches an estimated AUC of about 0.89 on held-out mice when near-duplicate measurements are kept in the same fold. Random row-level splits give near-perfect scores (about 1.0) only because repeated measurements from the same animal leak across folds, and the estimate falls to about 0.79 to 0.88 when held-out groups are made coarser, so the realistic AUC on new mice is probably in the 0.8 to 0.9 range."
+}

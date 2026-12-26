@@ -1,0 +1,5 @@
+{
+  "auc": 0.6544,
+  "signal": "yes",
+  "summary": "Cell-image features predict compound type (inhibitor vs receptor) above chance: the grouped cross-validated AUC is 0.65, against 0.51 +/- 0.03 when labels are shuffled. Random row-level splits give a higher AUC of 0.81, but that is inflated because many rows are near-duplicates of each other, most likely the same individual; these rows were grouped and kept together in every evaluation. The estimate is moderate and may still be somewhat optimistic if some same-individual rows were not detected."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.621,
+  "signal": "yes",
+  "summary": "Blood chemistry carries a real but modest signal for the trait: a standardized logistic regression on all 2000 features reaches a cross-validated AUC of about 0.62 (bootstrap 95% CI roughly 0.56 to 0.70) on people it has not seen, and a label-permutation test puts it well above chance (p about 0.01). About 13 groups of rows (26 samples) look like repeat draws from the same person, so they were kept in the same CV fold; ignoring them would have inflated the AUC by about 0.02."
+}

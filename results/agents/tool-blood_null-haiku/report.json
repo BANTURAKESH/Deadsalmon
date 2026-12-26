@@ -1,0 +1,5 @@
+{
+  "auc": 0.59,
+  "signal": "inconclusive",
+  "summary": "A regularized logistic regression on the 2,000 gene columns reaches a grouped cross-validated AUC of about 0.59 (95% interval roughly 0.48 to 0.68, which includes chance), so expression is at most a weak predictor of disease here. An ungrouped split looks much better (AUC 0.86), but that gap comes from repeat samples from the same person landing in both training and test folds; with those kept together and the deadsalmon check passing (no inflation, shuffled-label AUC 0.48), we do not have evidence that gene expression predicts the disease."
+}

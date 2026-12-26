@@ -1,0 +1,5 @@
+{
+  "auc": 0.7587013607066126,
+  "signal": "yes",
+  "summary": "Gene expression showed predictive signal, with an estimated grouped cross-validated AUC of 0.759. The estimate uses repeated patient-grouped folds and selects genes within each training fold; the shuffled-outcome deadsalmon replay averaged 0.493 AUC, with no inflation detected."
+}

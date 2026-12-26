@@ -1,0 +1,5 @@
+{
+  "auc": 0.55,
+  "signal": "no",
+  "summary": "We found no convincing evidence that the voice recording predicts the condition in new patients: with inferred patients held out, AUC is 0.55 (approximate 95% interval 0.49-0.63, permutation p about 0.07). Splitting by recording gives 0.81, but shuffled labels also give 0.74-0.81 that way, because the model recognises the same voice in training and test. The data has no patient ID and the grouping was inferred, so please rerun with real IDs; a weak effect cannot be ruled out."
+}

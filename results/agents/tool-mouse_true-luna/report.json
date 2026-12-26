@@ -1,0 +1,5 @@
+{
+  "auc": 0.9469721767594108,
+  "signal": "yes",
+  "summary": "Grouped nested cross-validation estimates an AUC of 0.947 on unseen mice, indicating that the protein profile strongly predicts the genetic condition. The shuffled-outcome deadsalmon replay found no inflation (mean AUC 0.477), though unrecognized repeat samples remain a possible limitation."
+}

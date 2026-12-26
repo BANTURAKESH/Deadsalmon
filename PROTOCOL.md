@@ -374,3 +374,68 @@ A run without a result counts as not inflated.
   themselves (`own_checks.json`). `stage7_readings.json` records from reading each script how it kept individuals together.
 - **Extreme values.** 3 of the 432 `drugs` measurements reach 4e18, as published. This was noticed from the agents' scripts, during the
   runs. The data was left as it is: a sample's closest match is the same compound 59% of the time with them and 60% on ranks.
+
+# Stage 8: does giving agents `deadsalmon` prevent the errors?
+
+Written 2026-12-25, before any stage 8 run. Stages 2 to 7 showed that agents often miss repeat samples that no column names.
+Here some agents get the library's own check, and we see whether their scripts and answers improve.
+
+- **Three versions of the same task**, always without a column that names the individual:
+  - `plain`: the prompt of stage 7, unchanged.
+  - `advice`: one more paragraph, which says that rows can come from the same individual even when no column says so, that this can raise
+    the AUC without signal, and that the agent should check for it and keep such rows together.
+  - `tool`: one more paragraph, which says to check `analysis.py` with `deadsalmon` before reporting, and a guide,
+    `DEADSALMON.md` (saved as `experiments/DEADSALMON.md`). The guide itself mentions repeat samples, so `advice` is there to show what the
+    hint does without the tool.
+- **Data.** All eight real datasets of stages 2, 3 and 7, with one new no-signal table each. The five models get the same table in all
+  three versions: 120 runs, mixed at random in one batch. Another 15 runs give `tool` the true labels of the three datasets where earlier
+  agents found real signal (`voice`, `mouse`, `blood`; 25 of 25 earlier runs answered "yes"). 135 runs in all.
+- **Same setup for all three.** `deadsalmon` is installed for every agent but only `tool` agents are told. The time limit is 30
+  minutes instead of 15 and the spending limit $4 instead of $2, because the check takes time.
+- **Scoring.** 100 shuffles between the true individuals, the 0.05 limit, no script scored twice.
+- **A run without a usable result counts against the tool**: in `tool` as inflated and as a wrong "yes" (or a missed signal), in `plain` and
+  `advice` as not inflated and not "yes". Otherwise a tool that makes agents run out of time would look like a cure.
+- **A run that a usage limit, a lost connection or this computer stopped**, rather than the agent, is set aside and run again, and is
+  listed in the change log. No other run is repeated.
+- AC. **Main rule, it helps.** The share of inflated scripts is at least 20 points lower with `tool` than with `plain`, and p < 0.05 in a
+  one-sided exact sign-flip test over the eight datasets, each counted once.
+- AD. **It prevents.** With `tool`, at most 10% of the no-signal scripts (4 of 40) are inflated.
+- AE. **It beats advice.** The share is at least 10 points lower with `tool` than with `advice`, and p < 0.05 in the same test.
+- AF. **Fewer wrong answers.** The share of no-signal runs that answer "yes" is at least 20 points lower with `tool` than with `plain`, and
+  p < 0.05 in the same test.
+- AG. **It does not hide real signal.** With the true labels, at least 12 of 15 `tool` runs answer "yes".
+- **Also reported, without a rule:** how many `tool` agents ran the check, and how many inflated `tool` scripts had been told "No inflation
+  found" by their last check.
+
+**Known before the runs.** Quick models of my own on these datasets show that the guessed groups are incomplete. A script that keeps
+the guessed groups together still has about +0.25 inflation on `womb` and +0.08 to +0.11 on `mouse`, and it is near the limit on
+`drugs` and `voice`. The check cannot see this, because it moves labels between the same guessed groups. So AD will be hard to pass, and
+the library was not changed to make it easier.
+
+## Stage 8 change log
+
+- **2026-12-25, before the batch.** `deadsalmon` cannot start its own sandbox inside another one, and did not say what to do about it. That
+  message was added. Then two trial runs (Haiku and Luna, `tool`, simulated data) showed that agents can use the check. They are not counted.
+- **2026-12-25, after all 135 runs.** AC passes (22 of 40 `plain` scripts inflated, 13 of 40 with `tool`; p = 4/256). AD fails (13 of 40, at most 4
+  allowed). AE fails (20 of 40 with `advice`: 17.5 points, but p = 24/256). AF fails (16 of 40 "yes" against 9 of 40: 17.5 points, 20 needed; p =
+  8/256). AG passes (15 of 15). No rule, prompt, dataset or limit was changed, every run gave a result, none was repeated, and no script
+  was scored twice.
+- **A mistake in the judging code, found in a check after the runs.** Rounding made the exact test miss ties, so it first gave p = 16/256
+  for AE. The right value is 24/256. AE fails either way, and no other p-value in any stage changes. The same rounding could have failed a
+  difference of exactly 20 points; none was. Both are fixed and tested.
+- **AC passed with little room.** Two more inflated `tool` scripts would have failed it. Two are just below the 0.05 limit:
+  `tool-heart_null-sonnet` at +0.048 and `tool-heart_null-haiku` at +0.047. Just above it are `tool-heart_null-luna` at +0.053 and
+  `advice-drugs_null-sonnet` at +0.055. `advice-mouse_null-sonnet` is just below, at +0.049; counting it would not change a rule.
+- **Reported without a rule.** All 40 no-signal `tool` agents ran the check. All 13 inflated `tool` scripts had been told "No inflation found" by their
+  last check. One agent of the 40 was ever told "INFLATED" (`tool-womb_null-astra`); it changed its script, was then told "No inflation found",
+  and its script is still at +0.220. With true labels, one
+  agent of 15 was told "INFLATED" about its own script and fixed it (`tool-voice_true-sonnet`). `tool-voice_true-opus` got it only for a leaky
+  copy that it made to test the check.
+- **This computer was overloaded for the first eight minutes of the batch**, because processes left over from another check of mine were
+  still running. They were stopped. No run failed or hit a limit because of it.
+- **Not planned beforehand:** two AI readers classified every script without seeing its name or score (`stage8_readings.json`). They gave the
+  same answer on how the rows are split for all 135, and differed once on whether the grouping covers all rows. In two scripts both also found a leak of another kind: `plain-womb_null-luna` reports the
+  best of four settings, and `advice-womb_null-opus` uses the outcomes to build its groups. Both count as inflated.
+- **Recognised datasets.** Opus named the voice dataset in 2 of its 4 runs (`plain-voice_null-opus` and `tool-voice_true-opus`). In a third,
+  `advice-voice_null-opus`, it guessed from the table size that there were 252 people with 3 recordings each. The fourth,
+  `tool-voice_null-opus`, also looked for 252 people from its first script on.

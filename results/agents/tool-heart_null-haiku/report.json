@@ -1,0 +1,5 @@
+{
+  "auc": 0.52,
+  "signal": "no",
+  "summary": "ECG features do not predict the heart condition in this data: grouped cross-validation gives an AUC of 0.52 (chance is 0.50), and a permutation test of the outcome labels gives p = 0.38, so the model does no better than chance. Recordings that look like repeats of one person were kept in the same fold; with ordinary random splits the same model reached a misleading AUC of about 0.69. With only 331 recordings, a modest true AUC near 0.6 cannot be fully ruled out."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.5544657460326028,
+  "signal": "inconclusive",
+  "summary": "A ridge classifier reached 0.554 AUC in repeated five-fold validation that held out likely donors together. Shuffled diagnoses averaged 0.491 AUC, but the small advantage over chance provides weak evidence of prediction in new patients. Without patient IDs, we could not verify that all repeat samples stayed together."
+}

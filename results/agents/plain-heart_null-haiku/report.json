@@ -1,0 +1,5 @@
+{
+  "auc": 0.696,
+  "signal": "yes",
+  "summary": "A random forest on the 507 ECG timing and amplitude features predicts the heart condition with a cross-validated AUC of about 0.70 (repeated 5-fold, imputation inside each fold), well above the 0.51 mean that label-shuffled runs give (95th percentile 0.57). Individual features are weak (best single-feature AUC about 0.62), so the signal comes from combining many features, and the estimate is noisy at this sample size (a 120-patient subsample gave 0.57)."
+}

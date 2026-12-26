@@ -1,0 +1,5 @@
+{
+  "auc": 0.6478180948643744,
+  "signal": "inconclusive",
+  "summary": "Repeated, unusually similar ECG feature rows were kept in the same validation fold, and the resulting grouped cross-validation AUC was about 0.65. This is a modest lift over chance and suggests possible predictive signal, but the sample is small and the evidence is not strong enough to conclude that ECG features reliably predict the condition in new patients."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.9001459072104019,
+  "signal": "yes",
+  "summary": "Voice features show predictive signal, with an estimated grouped cross-validated AUC of about 0.90 on new patients. Near-identical acoustic feature vectors were grouped before splitting so likely repeat recordings stayed in the same fold."
+}

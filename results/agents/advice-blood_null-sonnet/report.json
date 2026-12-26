@@ -1,0 +1,5 @@
+{
+  "auc": 0.564,
+  "signal": "inconclusive",
+  "summary": "The 188 samples appear to come from about 96 people (inferred from expression, as no column records it), and with each person kept on one side of the train/test split the AUC for new patients is about 0.56 (95% CI 0.47-0.66, permutation p = 0.07). Splitting by row instead gives about 0.74, which is inflated by recognising the same person, so this is not yet evidence that gene expression predicts the disease; please confirm patient IDs and test on more individuals."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.529,
+  "signal": "no",
+  "summary": "We found no evidence that blood chemistry predicts the trait in new people: the estimated AUC is about 0.53, which is within chance. The 249 samples appear to come from only about 140 people (inferred from the chemistry, as there is no person ID), and ignoring this inflates the AUC to about 0.64 because the model recognises individuals. A weak effect cannot be ruled out with this sample size, so please confirm the repeats against study records."
+}

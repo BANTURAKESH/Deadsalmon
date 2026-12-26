@@ -1,0 +1,5 @@
+{
+  "auc": 0.4936,
+  "signal": "no",
+  "summary": "We found no evidence that blood chemistry predicts the trait in new people: the AUC is 0.49, where 0.50 is chance, though with only about 107 people a weak effect cannot be ruled out. The more encouraging 0.65 from ordinary cross-validation appears to come from repeat samples of the same person landing in both training and test data. The file has no person ID, so we inferred the repeats from the chemistry; please confirm them against study records."
+}

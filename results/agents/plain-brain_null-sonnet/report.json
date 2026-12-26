@@ -1,0 +1,5 @@
+{
+  "auc": 0.583,
+  "signal": "inconclusive",
+  "summary": "Expected AUC on new patients is about 0.58 (95% CI roughly 0.46-0.67, permutation p = 0.07), so we cannot say that gene expression predicts the diagnosis, nor rule out a weak effect. Ordinary cross-validation gives 0.79, but that is inflated because the 173 samples appear to come from only about 74 people (inferred from expression, as there is no donor column). Please get the real donor IDs to confirm this; more donors, not more samples per donor, would settle the question."
+}

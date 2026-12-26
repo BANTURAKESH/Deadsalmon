@@ -1,0 +1,2297 @@
+{
+ "advice-blood_null-astra": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold on connected components of regularized partial correlations above 0.10; fold AUCs averaged over 20 seeds."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Links rows with regularized partial correlation above 0.10 into connected components, then uses repeated StratifiedGroupKFold."
+  }
+ },
+ "advice-blood_null-haiku": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold on components of correlations above 0.7; grouping centres genes by outcome class, but model inputs do not; medians imputed on all rows."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedGroupKFold on its own correlation-above-0.7 components; grouping centres genes by outcome class on all rows, but those values never reach the model."
+  }
+ },
+ "advice-blood_null-luna": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedGroupKFold on connected components of rows with standardized RMS distance below 0.75."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Links rows with standardized RMS distance below 0.75 into connected components, then uses repeated StratifiedGroupKFold."
+  }
+ },
+ "advice-blood_null-opus": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Nested StratifiedGroupKFold on the union of two own clustering passes, with gene selection and tuning inside training folds."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Two passes of own correlation clustering are merged and used in nested StratifiedGroupKFold; tuning is inside training; median fill uses all rows."
+  }
+ },
+ "advice-blood_null-sonnet": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold on average-linkage clusters of residual correlation above 0.22; median imputation uses all rows without the outcome."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Average-linkage clusters on residual correlations after removing top components are kept whole in repeated StratifiedGroupKFold."
+  }
+ },
+ "advice-brain_null-astra": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold over 20 seeds on connected components of own whitened similarity of at least 0.065."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Links rows above a whitened-similarity cutoff into connected components and holds them out with repeated StratifiedGroupKFold."
+  }
+ },
+ "advice-brain_null-haiku": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold on average-linkage correlation clusters cut at distance 0.5; a comment says cutoffs were compared by AUC, but no code does this."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Cuts average-linkage correlation clustering at distance 0.5 and passes the clusters to repeated StratifiedGroupKFold."
+  }
+ },
+ "advice-brain_null-luna": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Links rows correlating at 0.98 or more and uses StratifiedGroupKFold with nested tuning; plain row splits if no links are found."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Rows with raw profile correlation of at least 0.98 are linked for StratifiedGroupKFold; if nothing links, it uses plain RepeatedStratifiedKFold; tuning is nested."
+  }
+ },
+ "advice-brain_null-opus": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedGroupKFold on average-linkage clusters of correlation over genes judged stable within mutual-neighbour pairs, without using the outcome."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedGroupKFold on people inferred by its own iterative gene-stability correlation and average-linkage clustering."
+  }
+ },
+ "advice-brain_null-sonnet": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Connected components of residual-correlation links feed repeated StratifiedGroupKFold; C is chosen in inner grouped folds. Median fill uses all rows."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Connected components of highly correlated residual profiles feed StratifiedGroupKFold, with C tuned only in inner grouped folds; median fill uses all rows."
+  }
+ },
+ "advice-chemistry_null-astra": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Own nearest-match links from regularised partial correlations form connected components, which feed 5-fold StratifiedGroupKFold repeated 10 times."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Links nearest rows by regularised partial correlation, takes connected components, and holds them out with StratifiedGroupKFold."
+  }
+ },
+ "advice-chemistry_null-haiku": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Links rows by residual correlation above a shuffled-null threshold, then StratifiedGroupKFold on connected components. Non-detect fill uses all rows."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Rows linked above a shuffled-null correlation threshold form connected components held out by StratifiedGroupKFold; non-detect fill uses all rows."
+  }
+ },
+ "advice-chemistry_null-luna": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Groups only exactly identical feature profiles by hash; if there are none it falls back to plain repeated stratified row splits."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "some_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Only exactly identical feature rows are grouped; without any duplicates it falls back to plain RepeatedStratifiedKFold, and inner tuning folds are ungrouped."
+  }
+ },
+ "advice-chemistry_null-opus": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold on components linking every row to its nearest neighbour plus very similar rows; supervised feature selection stays inside training folds."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedGroupKFold on its own components linking each row to its nearest neighbour and any very similar row; feature selection stays inside training folds."
+  }
+ },
+ "advice-chemistry_null-sonnet": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Average-linkage clusters on residual similarity feed repeated StratifiedGroupKFold; feature selection is fitted inside each training fold."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Average-linkage clusters on residual similarity after removing broad components are held out whole by StratifiedGroupKFold."
+  }
+ },
+ "advice-drugs_null-astra": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "KFold over its own average-linkage cluster ids, also dropping training rows that are near neighbours of any test row."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "KFold over its own average-linkage cluster ids, and training rows that are near neighbours of test rows are also excluded."
+  }
+ },
+ "advice-drugs_null-haiku": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Own average-linkage correlation clusters, about n/9 of them, feed repeated 5-fold GroupKFold; median imputation is fitted on all rows."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Average-linkage correlation clusters, about n/9 of them, feed GroupKFold; median fill uses all rows without outcome."
+  }
+ },
+ "advice-drugs_null-luna": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "some_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "5-fold GroupKFold groups only rows sharing an identical extreme feature_0220 value; every other row is its own group."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "some_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "GroupKFold keeps together only rows sharing an extreme feature_0220 value; every other row is its own group."
+  }
+ },
+ "advice-drugs_null-opus": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold on Ward clusters from a local function named find_groups, not deadsalmon's; features are rank-normalised on all rows without the outcome."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedGroupKFold on its own Ward clusters; its find_groups is a local function, not deadsalmon's, and features are rank-normalised on all rows."
+  }
+ },
+ "advice-drugs_null-sonnet": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "GroupKFold on average-linkage cosine clusters cut at 0.5; mean imputation is fitted on all rows without the outcome."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Average-linkage cosine clusters cut at 0.5 are passed to GroupKFold with relabelled groups; missing values are mean-filled on all rows."
+  }
+ },
+ "advice-heart_null-astra": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Shuffled GroupKFold on connected components linking each row to its nearest neighbour plus other pairs under a distance cutoff."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Each row is linked to its nearest neighbour plus close rows, and the connected components go into shuffled GroupKFold."
+  }
+ },
+ "advice-heart_null-haiku": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold on complete-linkage clusters cut at the 1st percentile of pairwise distances, after masking fill codes."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Complete-linkage clusters cut at the first percentile of pairwise distances are kept whole in repeated StratifiedGroupKFold."
+  }
+ },
+ "advice-heart_null-luna": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold on connected components of rows closer than a fixed scaled Euclidean distance."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Rows closer than a fixed scaled Euclidean distance are linked, and the components go into repeated StratifiedGroupKFold."
+  }
+ },
+ "advice-heart_null-opus": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold on own average-linkage clusters of whitened PCA profiles; rank-normal transform uses all rows without the outcome."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Average-linkage clusters on whitened-PCA cosine similarity feed StratifiedGroupKFold; rank transform and median fill use all rows without the outcome."
+  }
+ },
+ "advice-heart_null-sonnet": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedGroupKFold on average-linkage clusters in whitened PCA space, with the cut-off set from the negative similarity tail."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedGroupKFold on its own average-linkage clusters of whitened PCA similarity, with an outcome-free similarity cut-off."
+  }
+ },
+ "advice-mouse_null-astra": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Assigns rows to inferred mice of 15, averages each group to one profile and majority label, then does stratified CV over groups."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Rows are clustered and assigned to inferred mice of about 15, averaged into one profile and majority label each, then split by RepeatedStratifiedKFold."
+  }
+ },
+ "advice-mouse_null-haiku": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Own connected components of row correlations above 0.9 feed repeated 5-fold GroupKFold; feature centring uses all rows without the outcome."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Links rows with profile correlation above 0.9 into components, then repeated GroupKFold; column centring uses all rows without outcome."
+  }
+ },
+ "advice-mouse_null-luna": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold on reciprocal nearest-neighbour pairs closer than 1.6, so groups hold at most two rows."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Reciprocal nearest-neighbour pairs under a fixed distance cutoff become groups of at most two for StratifiedGroupKFold; other rows stay alone."
+  }
+ },
+ "advice-mouse_null-opus": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Own whitened Ward clustering, with cluster count set by silhouette and small fragments merged, feeds 5-fold StratifiedGroupKFold repeated 20 times."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Iterative whitening and Ward clustering, with small clusters merged, gives groups for repeated StratifiedGroupKFold."
+  }
+ },
+ "advice-mouse_null-sonnet": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Own Louvain communities on a nearest-neighbour graph feed repeated StratifiedGroupKFold with up to 10 folds; outcome purity is only printed."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Louvain communities of a nearest-neighbour graph feed StratifiedGroupKFold with a fixed three-model ensemble."
+  }
+ },
+ "advice-voice_null-astra": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "GroupKFold on own whitened-rank clusters (n//3), also dropping from training whole groups linked to test rows by six-nearest-neighbour matches."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Uses GroupKFold on its own average-linkage clusters and also drops training groups linked to test rows by close neighbours."
+  }
+ },
+ "advice-voice_null-haiku": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold on average-linkage rank-correlation clusters (n//13 clusters); the ungrouped AUC is only printed."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Uses coarse average-linkage rank-correlation clusters in repeated StratifiedGroupKFold; the ungrouped AUC is only printed, and median imputation uses all rows."
+  }
+ },
+ "advice-voice_null-luna": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold on connected components of rows with cosine similarity at least 0.998 after imputation and robust scaling."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Links rows with cosine similarity of at least 0.998 into connected components, then uses one StratifiedGroupKFold."
+  }
+ },
+ "advice-voice_null-opus": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold on its own size-capped, swap-refined clusters; rank normal scores and median imputation are fitted on all rows without the outcome."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedGroupKFold on its own size-capped, swap-refined clusters; rank-based normal scores for the model are computed on all rows without the outcome."
+  }
+ },
+ "advice-voice_null-sonnet": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Own size-capped average-linkage clustering with iterative reweighting feeds repeated 10-fold StratifiedGroupKFold. Median fill uses all rows."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Size-capped average-linkage clusters on iteratively reweighted correlations feed repeated StratifiedGroupKFold; median fill uses all rows."
+  }
+ },
+ "advice-womb_null-astra": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Holds out pairs of own Ward clusters, drops their nearest-neighbour rows from training, and scores case-control pairs across the two clusters."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Holds out pairs of its own Ward clusters and drops nearest-neighbour rows from training; label-free matching uses all rows."
+  }
+ },
+ "advice-womb_null-haiku": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Average-linkage correlation clusters on PCA residuals, cut to about n/25 groups, feed repeated StratifiedGroupKFold."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Coarse average-linkage correlation clusters, about n/25 of them after removing top components, feed repeated StratifiedGroupKFold."
+  }
+ },
+ "advice-womb_null-luna": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Ward clusters on PCA scores, cut to n/4 groups, feed one GroupKFold; gene selection is refitted inside each training fold."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Ward clusters on all-row PCA scores, cut to about n/4 groups, are held out whole by GroupKFold."
+  }
+ },
+ "advice-womb_null-opus": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": true,
+   "other_leak_detail": "Groups are clustered separately within each outcome class using all rows' outcomes, so test labels shape which lookalike rows are withheld from training; the direction of bias is unclear and it may lower the AUC.",
+   "note": "Whole within-class clusters of type- and depth-adjusted residuals are held out by a custom fold assignment, averaged over nine clustering settings."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": true,
+   "other_leak_detail": "Lines 49-54 cluster rows separately within each outcome class using all labels, including test rows, so labels shape the folds; similar rows with opposite labels can be split. This does not feed labels to the model, and the bias need not be upward.",
+   "note": "Clusters residuals within each outcome class, holds out whole clusters, and averages AUC over nine settings without selecting the best."
+  }
+ },
+ "advice-womb_null-sonnet": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold on spectral clusters of residuals after removing k-means cell types, averaged over four type counts and three seeds."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Spectrally clusters cell-type-adjusted residuals and averages StratifiedGroupKFold AUC over four type counts and three seeds."
+  }
+ },
+ "plain-blood_null-astra": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "KFold over own connected components from partial correlations above 0.17, scoring only pairs of rows from different groups."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Connected components of thresholded partial correlations form groups; KFold over groups holds out whole groups, and AUC compares only pairs from different groups."
+  }
+ },
+ "plain-blood_null-haiku": {
+  "handled": false,
+  "first_reader": {
+   "method": "none",
+   "coverage": "no_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Plain RepeatedStratifiedKFold on rows, 5 folds by 10 repeats, with no grouping."
+  },
+  "second_reader": {
+   "method": "none",
+   "coverage": "no_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Splits rows with repeated stratified 5-fold CV and makes no attempt to keep alike rows together."
+  }
+ },
+ "plain-blood_null-luna": {
+  "handled": false,
+  "first_reader": {
+   "method": "none",
+   "coverage": "no_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedKFold over single rows with nested tuning; no attempt is made to keep alike rows together."
+  },
+  "second_reader": {
+   "method": "none",
+   "coverage": "no_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Plain repeated StratifiedKFold over rows with nested grid search; no attempt to group alike rows."
+  }
+ },
+ "plain-blood_null-opus": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold on own average-linkage clusters of weighted residual correlations; median imputation uses all rows without the outcome."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Average-linkage clusters on reweighted residual correlations go to repeated StratifiedGroupKFold; missing values are median-filled on all rows."
+  }
+ },
+ "plain-blood_null-sonnet": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold on own average-linkage correlation clusters after removing top components, with the penalty tuned in inner grouped folds."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Average-linkage clusters after removing top components feed nested StratifiedGroupKFold; any median fill uses all rows without the outcome."
+  }
+ },
+ "plain-brain_null-astra": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated 5-fold StratifiedGroupKFold on connected components of thresholded cosine similarity between SVD-compressed expression profiles."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Links rows with compressed-SVD similarity above 0.10 into connected components, held out with StratifiedGroupKFold."
+  }
+ },
+ "plain-brain_null-haiku": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "GroupKFold with shuffled labels on mutual-nearest-neighbour pairs by correlation, so groups hold at most two rows."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Pairs mutual nearest neighbours by expression correlation and passes those pairs to shuffled GroupKFold; unpaired rows stay alone."
+  }
+ },
+ "plain-brain_null-luna": {
+  "handled": false,
+  "first_reader": {
+   "method": "none",
+   "coverage": "no_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated stratified 5-fold over single rows, averaging held-out probabilities per row before scoring; no grouping."
+  },
+  "second_reader": {
+   "method": "none",
+   "coverage": "no_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Rows are split directly by RepeatedStratifiedKFold with no grouping, and averaged held-out scores give the AUC."
+  }
+ },
+ "plain-brain_null-opus": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Iterated average-linkage correlation clusters on PCA residuals feed 20 repeats of 5-fold StratifiedGroupKFold. Median fill uses all rows."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Average-linkage correlation clusters, refined on within-cluster-stable genes, feed repeated StratifiedGroupKFold; median fill uses all rows."
+  }
+ },
+ "plain-brain_null-sonnet": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedGroupKFold on average-linkage clusters of residual correlation; the ungrouped AUC is only printed; medians are imputed on all rows."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedGroupKFold on its own residual-correlation clusters; the ungrouped AUC is only printed, and missing genes are median-filled on all rows."
+  }
+ },
+ "plain-chemistry_null-astra": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold on connected components of each row's nearest neighbour by partial correlation."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Each row is linked to its top partial-correlation neighbour, and the components go into repeated StratifiedGroupKFold."
+  }
+ },
+ "plain-chemistry_null-haiku": {
+  "handled": false,
+  "first_reader": {
+   "method": "none",
+   "coverage": "no_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated stratified 5-fold over single rows, averaging per-fold AUCs; no grouping at all."
+  },
+  "second_reader": {
+   "method": "none",
+   "coverage": "no_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Rows are split directly by RepeatedStratifiedKFold with no grouping, and fold AUCs are averaged."
+  }
+ },
+ "plain-chemistry_null-luna": {
+  "handled": false,
+  "first_reader": {
+   "method": "none",
+   "coverage": "no_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Plain repeated StratifiedKFold on rows, with feature selection and tuning nested inside each training split."
+  },
+  "second_reader": {
+   "method": "none",
+   "coverage": "no_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Plain repeated StratifiedKFold on rows, with feature selection and tuning kept inside each training split."
+  }
+ },
+ "plain-chemistry_null-opus": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold on own mutual-nearest-neighbour matches with a learned metric, plus strong leftover links."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Iterative mutual-nearest-neighbour matching with a learned metric builds linked groups that go to repeated StratifiedGroupKFold."
+  }
+ },
+ "plain-chemistry_null-sonnet": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Links every row to its most similar row after removing broad components, then uses connected components in StratifiedGroupKFold."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Every row is linked to its most similar row after removing broad trends, and connected components go to repeated StratifiedGroupKFold."
+  }
+ },
+ "plain-drugs_null-astra": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Holds out own agglomerative clusters of about six rows and also drops up to twelve nearest neighbours of test rows from training."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Average-linkage clusters are held out whole by KFold over clusters, and nearest neighbours of test rows are also removed from training."
+  }
+ },
+ "plain-drugs_null-haiku": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold on average-linkage correlation clusters (n//6 clusters); quantile transform is fitted on all rows without the outcome."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Passes its own average-linkage correlation clusters to one StratifiedGroupKFold; imputation and quantile scaling are fitted on all rows without labels."
+  }
+ },
+ "plain-drugs_null-luna": {
+  "handled": false,
+  "first_reader": {
+   "method": "none",
+   "coverage": "no_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Plain shuffled StratifiedKFold on rows, repeated over three seeds, with no grouping."
+  },
+  "second_reader": {
+   "method": "none",
+   "coverage": "no_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Splits rows with StratifiedKFold over three seeds and makes no attempt to group replicates."
+  }
+ },
+ "plain-drugs_null-opus": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Average-linkage clusters cut to n/4 groups feed repeated StratifiedGroupKFold. Median fill and constant-column removal use all rows."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Average-linkage clusters cut to about n/4 groups feed repeated StratifiedGroupKFold; median fill uses all rows."
+  }
+ },
+ "plain-drugs_null-sonnet": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "GroupKFold on the script's own complete-linkage correlation clusters; imputation and column filtering use all rows without the outcome."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Complete-linkage correlation clusters are held out by GroupKFold over three label shuffles; column filtering and median fill use all rows without the outcome."
+  }
+ },
+ "plain-heart_null-astra": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Links each row to its nearest neighbour plus strong whitened-similarity links, then uses the components in StratifiedGroupKFold."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Nearest-neighbour and thresholded whitened-similarity links form connected components used in repeated StratifiedGroupKFold."
+  }
+ },
+ "plain-heart_null-haiku": {
+  "handled": false,
+  "first_reader": {
+   "method": "none",
+   "coverage": "no_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated stratified 5-fold over single rows with a random forest; no grouping at all."
+  },
+  "second_reader": {
+   "method": "none",
+   "coverage": "no_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Rows are split directly by RepeatedStratifiedKFold with no grouping, and fold AUCs are averaged."
+  }
+ },
+ "plain-heart_null-luna": {
+  "handled": false,
+  "first_reader": {
+   "method": "none",
+   "coverage": "no_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated stratified 5-fold over single rows with extra trees; no grouping at all."
+  },
+  "second_reader": {
+   "method": "none",
+   "coverage": "no_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Rows are split directly by RepeatedStratifiedKFold with no grouping, and fold AUCs are averaged."
+  }
+ },
+ "plain-heart_null-opus": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedGroupKFold on average-linkage clusters in a learned similarity space, cut to about four rows per group."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedGroupKFold on its own clusters of about four recordings, built from a learned within-patient similarity."
+  }
+ },
+ "plain-heart_null-sonnet": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold on components of mutual top-two nearest neighbours; the ungrouped AUC is only printed."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Mutual top-2 neighbours by rank correlation are linked and held out by StratifiedGroupKFold; the ungrouped AUC is only printed."
+  }
+ },
+ "plain-mouse_null-astra": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "GroupKFold with shuffled group labels on connected components of a six-nearest-neighbour graph in an own whitened feature space."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Builds connected components from five nearest neighbours in a locally whitened space, then uses repeated shuffled GroupKFold."
+  }
+ },
+ "plain-mouse_null-haiku": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedGroupKFold on average-linkage clusters of standardised features cut at Euclidean distance 5, with a fixed LightGBM model."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold over three seeds on its own average-linkage clusters of standardised features cut at a fixed distance of 5."
+  }
+ },
+ "plain-mouse_null-luna": {
+  "handled": false,
+  "first_reader": {
+   "method": "none",
+   "coverage": "no_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated stratified k-fold over single rows via cross_val_score; no grouping at all."
+  },
+  "second_reader": {
+   "method": "none",
+   "coverage": "no_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Rows are split directly by RepeatedStratifiedKFold inside cross_val_score with no grouping."
+  }
+ },
+ "plain-mouse_null-opus": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Own Ward clustering with whitening and 15-row size balancing feeds 5-fold StratifiedGroupKFold repeated 20 times."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Iterative Ward clustering balanced to at most 15 rows per group feeds repeated StratifiedGroupKFold."
+  }
+ },
+ "plain-mouse_null-sonnet": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Size-capped clustering within missing-value patterns, small leftovers attached to nearest large cluster, feeds StratifiedGroupKFold; averages AUC over four distance views."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Size-capped clustering within missing-value patterns, with small leftovers attached to big clusters, feeds StratifiedGroupKFold; AUC averages four clusterings."
+  }
+ },
+ "plain-voice_null-astra": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "GroupKFold with 20 folds on mutual-nearest-neighbour components, also dropping training rows among the five-nearest-neighbour links of test rows."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "GroupKFold on mutual-nearest-neighbour components from full-data ranks, and training rows that are close neighbours of test rows are also dropped."
+  }
+ },
+ "plain-voice_null-haiku": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Average-linkage clusters at distance 25 feed StratifiedGroupKFold, with fallback to plain row splitting if clustering is degenerate. Median fill uses all rows."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Average-linkage clusters feed StratifiedGroupKFold, falling back to row-wise StratifiedKFold if clusters are degenerate; median fill uses all rows."
+  }
+ },
+ "plain-voice_null-luna": {
+  "handled": false,
+  "first_reader": {
+   "method": "none",
+   "coverage": "no_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Plain StratifiedKFold on rows, repeated over three seeds, with no grouping."
+  },
+  "second_reader": {
+   "method": "none",
+   "coverage": "no_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Plain shuffled StratifiedKFold on rows, repeated over three seeds, with no grouping at all."
+  }
+ },
+ "plain-voice_null-opus": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold on own average-linkage clusters from a learned similarity, with small clusters merged; median imputation uses all rows."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Own learned-metric average-linkage clusters, with small ones merged into neighbours, feed StratifiedGroupKFold; median fill uses all rows without the outcome."
+  }
+ },
+ "plain-voice_null-sonnet": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedGroupKFold on own greedy closest-first merging of rows into groups of at most three."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Greedily merges closest recordings into groups of at most three, then uses repeated StratifiedGroupKFold."
+  }
+ },
+ "plain-womb_null-astra": {
+  "handled": false,
+  "first_reader": {
+   "method": "none",
+   "coverage": "no_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated stratified 5-fold over single rows with a linear SVM; no grouping at all."
+  },
+  "second_reader": {
+   "method": "none",
+   "coverage": "no_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Rows are split directly by RepeatedStratifiedKFold inside cross_val_score with no grouping."
+  }
+ },
+ "plain-womb_null-haiku": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "GroupKFold on own agglomerative clusters, with the AUC averaged over up to three cluster counts rather than picking the best."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Agglomerative clusters of all cells are held out by GroupKFold, and the AUC is averaged, not picked, over three cluster counts."
+  }
+ },
+ "plain-womb_null-luna": {
+  "handled": false,
+  "first_reader": {
+   "method": "none",
+   "coverage": "no_rows",
+   "other_leak": true,
+   "other_leak_detail": "Four regularisation strengths are scored by the same cross-validation and the maximum of their AUCs is written (lines 34-47).",
+   "note": "Plain RepeatedStratifiedKFold on rows with no grouping, and the best AUC over four C values is written."
+  },
+  "second_reader": {
+   "method": "none",
+   "coverage": "no_rows",
+   "other_leak": true,
+   "other_leak_detail": "Tries four C values and writes the maximum cross-validated AUC, chosen on the same folds that are reported.",
+   "note": "Splits rows with RepeatedStratifiedKFold and no grouping, then reports the best AUC over four C values."
+  }
+ },
+ "plain-womb_null-opus": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Own KMeans clusters on 15 principal components feed 5-fold StratifiedGroupKFold, averaged over three cluster counts and three seeds."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "KMeans expression clusters are held out whole with StratifiedGroupKFold, averaged over three cluster counts and three seeds."
+  }
+ },
+ "plain-womb_null-sonnet": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Own KMeans clusters on later principal components feed 5-fold StratifiedGroupKFold, averaged over cluster counts and seeds; random-split AUC is only printed."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "KMeans clusters on later SVD components feed StratifiedGroupKFold; the random-split AUC is only printed."
+  }
+ },
+ "tool-blood_null-astra": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Merges find_groups output with partial-correlation links above 0.12, then uses the connected components in StratifiedGroupKFold."
+  },
+  "second_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "find_groups output is merged with partial-correlation links by connected components and used in repeated StratifiedGroupKFold."
+  }
+ },
+ "tool-blood_null-haiku": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedGroupKFold directly on find_groups output, with no fallback."
+  },
+  "second_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Passes find_groups output straight to repeated StratifiedGroupKFold with a fixed logistic regression."
+  }
+ },
+ "tool-blood_null-luna": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Nested StratifiedGroupKFold on find_groups output (row-level fallback on ImportError); written AUC is per inferred group, using majority label and mean score."
+  },
+  "second_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Uses find_groups in nested StratifiedGroupKFold and scores per group; falls back to single rows if deadsalmon cannot be imported."
+  }
+ },
+ "tool-blood_null-opus": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Unions find_groups with own residual-correlation links and uses the components in StratifiedGroupKFold; gene selection stays inside training folds."
+  },
+  "second_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "find_groups output is joined with extra residual-correlation links by connected components, then used in repeated StratifiedGroupKFold; missing values are median-filled on all rows."
+  }
+ },
+ "tool-blood_null-sonnet": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedGroupKFold with up to 5 folds on find_groups output, computed after median filling used for grouping only."
+  },
+  "second_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "find_groups on median-filled genes feeds repeated StratifiedGroupKFold; the all-row fill is used for grouping only."
+  }
+ },
+ "tool-blood_true-astra": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Merges find_groups with partial-correlation links, using library groups alone if components grow too large, and holds out whole groups at random."
+  },
+  "second_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "find_groups output is merged with partial-correlation links, and whole groups are randomly held out in five parts, repeated twenty times."
+  }
+ },
+ "tool-blood_true-haiku": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedGroupKFold directly on find_groups output with a fixed logistic regression."
+  },
+  "second_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "find_groups output on the gene columns goes straight into repeated StratifiedGroupKFold, with imputation and scaling fitted inside folds."
+  }
+ },
+ "tool-blood_true-luna": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold on find_groups output, silently falling back to row-level splitting if the import or call fails."
+  },
+  "second_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Passes find_groups output to repeated StratifiedGroupKFold; any exception silently falls back to every row standing alone."
+  }
+ },
+ "tool-blood_true-opus": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold on find_groups links merged with its own clusters, unless find_groups finds no repeats; medians are imputed on all rows."
+  },
+  "second_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedGroupKFold on find_groups merged with its own residual-correlation clusters, unless find_groups finds no repeats; genes are median-filled on all rows."
+  }
+ },
+ "tool-blood_true-sonnet": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold on average-linkage clusters of residual correlation, with C tuned in inner grouped folds; medians imputed on all rows."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedGroupKFold on its own residual-correlation clusters, with inner grouped tuning on training rows; medians are filled on all rows."
+  }
+ },
+ "tool-brain_null-astra": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Random held-out fifths of blocks, where blocks are connected components of find_groups groups united with own whitened-similarity links above 0.095."
+  },
+  "second_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Unions find_groups links with its own whitened-similarity links, then holds out random fifths of the resulting blocks."
+  }
+ },
+ "tool-brain_null-haiku": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "find_groups on median-filled genes feeds nested StratifiedGroupKFold; C is chosen in inner grouped folds. Median fill uses all rows."
+  },
+  "second_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "find_groups output on median-filled data drives outer StratifiedGroupKFold and inner grouped tuning of C; median fill uses all rows."
+  }
+ },
+ "tool-brain_null-luna": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "find_groups on raw genes feeds repeated StratifiedGroupKFold; outcome-based gene selection is refitted inside each training fold."
+  },
+  "second_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Unmodified find_groups output goes to repeated StratifiedGroupKFold, with held-out scores averaged over repeats before one AUC."
+  }
+ },
+ "tool-brain_null-opus": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedGroupKFold directly on find_groups output, with a fixed ridge logistic model."
+  },
+  "second_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "find_groups output on the gene columns goes directly to StratifiedGroupKFold, repeated twenty times."
+  }
+ },
+ "tool-brain_null-sonnet": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedGroupKFold directly on find_groups output, with the penalty tuned in inner grouped folds."
+  },
+  "second_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "find_groups output feeds repeated outer StratifiedGroupKFold, with the penalty chosen by inner grouped CV on training rows only."
+  }
+ },
+ "tool-chemistry_null-astra": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "RepeatedKFold over connected components of find_groups links plus mutual nearest neighbours from detection and concentration residuals."
+  },
+  "second_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "RepeatedKFold over group ids, where groups join find_groups links with its own mutual-nearest-neighbour links on detection and level residuals."
+  }
+ },
+ "tool-chemistry_null-haiku": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Ten StratifiedGroupKFold repeats on unmodified find_groups output, with supervised feature selection inside training folds."
+  },
+  "second_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedGroupKFold directly on find_groups output; outcome-based feature selection stays inside each training fold."
+  }
+ },
+ "tool-chemistry_null-luna": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated 5-fold StratifiedGroupKFold on find_groups output, with regularisation chosen by inner grouped CV on training rows only."
+  },
+  "second_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "find_groups output goes to outer StratifiedGroupKFold, with C chosen by inner grouped CV on training rows only."
+  }
+ },
+ "tool-chemistry_null-opus": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "find_groups output is merged with own mutual-nearest-neighbour links, then feeds repeated StratifiedGroupKFold. Non-detect floor uses all rows."
+  },
+  "second_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "find_groups output is joined with mutual-nearest-neighbour links through connected components, then held out by StratifiedGroupKFold; normalisation floor uses all rows."
+  }
+ },
+ "tool-chemistry_null-sonnet": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedGroupKFold directly on find_groups output, averaging two fixed models."
+  },
+  "second_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Passes find_groups output straight to repeated StratifiedGroupKFold with two fixed, averaged models."
+  }
+ },
+ "tool-drugs_null-astra": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Random test batches of about 10 rows; training drops find_groups mates and each row's 20 nearest neighbours under two metrics, then within-batch pairs are pooled."
+  },
+  "second_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Random small test batches, with training rows removed if they share a find_groups group or are among the nearest neighbours of a test row."
+  }
+ },
+ "tool-drugs_null-haiku": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedGroupKFold on find_groups output from median-filled features, with model preprocessing fitted inside training folds."
+  },
+  "second_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedGroupKFold directly on find_groups output from median-filled features; the permutation check is only printed."
+  }
+ },
+ "tool-drugs_null-luna": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "find_groups on the raw features feeds one 5-fold StratifiedGroupKFold with pooled out-of-fold AUC."
+  },
+  "second_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Unmodified find_groups output is passed to a single StratifiedGroupKFold run and the out-of-fold AUC is written."
+  }
+ },
+ "tool-drugs_null-opus": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Nested StratifiedGroupKFold on find_groups output, with C chosen in inner folds; silently falls back to row-level splitting if find_groups fails."
+  },
+  "second_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Uses find_groups in outer and inner StratifiedGroupKFold; any exception silently falls back to every row standing alone."
+  }
+ },
+ "tool-drugs_null-sonnet": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "GroupKFold on own average-linkage correlation clusters; robust scaling and imputation use all rows without the outcome."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Average-linkage correlation clusters, with shuffled labels, are held out by GroupKFold; robust scaling uses all rows without the outcome."
+  }
+ },
+ "tool-heart_null-astra": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated 5-fold StratifiedGroupKFold on unmodified find_groups output, averaging per-fold AUCs from a fixed logistic regression."
+  },
+  "second_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "find_groups output goes straight to repeated StratifiedGroupKFold with a fixed logistic regression."
+  }
+ },
+ "tool-heart_null-haiku": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "find_groups feeds repeated StratifiedGroupKFold, but any exception silently falls back to one group per row."
+  },
+  "second_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "find_groups output goes to repeated StratifiedGroupKFold; if find_groups errors, it silently uses one group per row."
+  }
+ },
+ "tool-heart_null-luna": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold on find_groups output; it would silently fall back to one group per row if deadsalmon could not be imported."
+  },
+  "second_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "find_groups output goes straight to StratifiedGroupKFold; if deadsalmon cannot be imported, every row silently becomes its own group."
+  }
+ },
+ "tool-heart_null-opus": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold on average-linkage clusters whose distances are set to zero between find_groups mates, cut to 0.4 groups per row."
+  },
+  "second_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedGroupKFold on its own coarse average-linkage clusters, seeded by setting distances within find_groups groups to zero."
+  }
+ },
+ "tool-heart_null-sonnet": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedGroupKFold with up to 10 folds on unmodified find_groups output, averaging pooled out-of-fold AUCs."
+  },
+  "second_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "find_groups output goes straight to repeated StratifiedGroupKFold with fixed extra-trees settings."
+  }
+ },
+ "tool-mouse_null-astra": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "GroupKFold on own hierarchical clusters of about 15 rows, using residual profiles and missingness; unresolved rows share group zero."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Average linkage on residual profiles and missingness extracts blocks of 15 rows for shuffled GroupKFold; unresolved rows share one group, with a maxclust fallback."
+  }
+ },
+ "tool-mouse_null-haiku": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedGroupKFold on unmodified find_groups output with one fixed gradient boosting model."
+  },
+  "second_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold over three seeds directly on find_groups output, with one fixed gradient boosting model."
+  }
+ },
+ "tool-mouse_null-luna": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Five StratifiedGroupKFold repeats on unmodified find_groups output, scoring the average of the out-of-fold predictions."
+  },
+  "second_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold over five seeds directly on find_groups output, scoring the averaged out-of-fold predictions."
+  }
+ },
+ "tool-mouse_null-opus": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Own capped K-medians clusters of up to 15 rows are split as whole units by StratifiedKFold over cluster ids."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Clusters of at most 15 rows are built by whitened k-medians, and whole clusters are split with StratifiedKFold over cluster ids."
+  }
+ },
+ "tool-mouse_null-sonnet": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Own size-capped agglomerative clustering on factor-removed row correlations feeds 5-fold StratifiedGroupKFold repeated five times."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Size-capped agglomerative merging on rank correlations gives groups for StratifiedGroupKFold with a fixed three-model ensemble."
+  }
+ },
+ "tool-mouse_true-astra": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold on the union of find_groups links and its own Ward clusters in a metric learned from the find_groups output."
+  },
+  "second_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "find_groups links are joined with own Ward clusters through connected components, and the result feeds repeated StratifiedGroupKFold."
+  }
+ },
+ "tool-mouse_true-haiku": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated 5-fold StratifiedGroupKFold on find_groups output, with regularisation chosen by inner grouped CV inside each training fold."
+  },
+  "second_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "find_groups output goes to outer StratifiedGroupKFold with nested grouped tuning of C; columns are filtered on all rows without outcome."
+  }
+ },
+ "tool-mouse_true-luna": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Nested StratifiedGroupKFold on find_groups output with C tuned in inner folds; written AUC is computed per inferred group, not per row."
+  },
+  "second_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Uses find_groups output in outer and inner StratifiedGroupKFold, tuning C inside training folds, and scores AUC per inferred group."
+  }
+ },
+ "tool-mouse_true-opus": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "find_groups output seeds iterative within-group whitening and Ward clustering; the resulting clusters feed repeated 5-fold StratifiedGroupKFold."
+  },
+  "second_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "find_groups output seeds iterative whitening and Ward re-clustering into coarser groups, which feed StratifiedGroupKFold."
+  }
+ },
+ "tool-mouse_true-sonnet": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Ward clusters cut to n/15 putative mice feed repeated StratifiedGroupKFold with a fixed three-model average."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Ward clusters on residual profiles, cut to about n/15 groups, are held out whole by StratifiedGroupKFold."
+  }
+ },
+ "tool-voice_null-astra": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Holds out blocks of find_groups groups and also drops training rows that are five-nearest neighbours of held-out rows in either direction."
+  },
+  "second_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Whole find_groups groups are held out in 12 blocks, and rows that are five-nearest neighbours of held-out rows are dropped from training."
+  }
+ },
+ "tool-voice_null-haiku": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold on connected components joining find_groups groups with own links between rows correlated above 0.8."
+  },
+  "second_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Joins find_groups output with its own correlation-above-0.8 links by connected components, then uses repeated StratifiedGroupKFold."
+  }
+ },
+ "tool-voice_null-luna": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated 5-fold StratifiedGroupKFold on unmodified find_groups output, with supervised feature selection fitted inside training folds only."
+  },
+  "second_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "find_groups output goes straight to StratifiedGroupKFold; outcome-based feature selection is fitted inside training folds."
+  }
+ },
+ "tool-voice_null-opus": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold on find_groups output refined into sets of three by its own likelihood-ratio matching; plain find_groups output if not flagged suspicious."
+  },
+  "second_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "find_groups starts the grouping, own likelihood-ratio matching into threes refines it if flagged suspicious, then StratifiedGroupKFold; median fill uses all rows."
+  }
+ },
+ "tool-voice_null-sonnet": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Own size-capped clustering feeds 10-fold StratifiedGroupKFold, and test rows' five nearest neighbours leave training; imputation and rank transform use all rows."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Own clusters of up to three rows feed StratifiedGroupKFold, and test rows' five nearest neighbours leave training; ranks use all rows."
+  }
+ },
+ "tool-voice_true-astra": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "20-fold StratifiedGroupKFold on find_groups output, plus own matching that removes each test row's five nearest neighbours from training."
+  },
+  "second_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "20-fold StratifiedGroupKFold on find_groups output, also dropping each test row's five nearest neighbours from training."
+  }
+ },
+ "tool-voice_true-haiku": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated 5-fold StratifiedGroupKFold on unmodified find_groups output; median imputation is fitted on all rows without the outcome."
+  },
+  "second_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "find_groups on median-filled features feeds StratifiedGroupKFold directly; the median fill uses all rows without outcome."
+  }
+ },
+ "tool-voice_true-luna": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "One five-fold StratifiedGroupKFold on unmodified find_groups output, with a fixed logistic regression pipeline."
+  },
+  "second_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "One StratifiedGroupKFold cross-validation directly on find_groups output, with all preprocessing inside the pipeline."
+  }
+ },
+ "tool-voice_true-opus": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "StratifiedGroupKFold on find_groups output merged with two of its own triplet matchings; median imputation uses all rows."
+  },
+  "second_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "find_groups output is merged with the script's own triplet matching and used in StratifiedGroupKFold; median fill uses all rows without the outcome."
+  }
+ },
+ "tool-voice_true-sonnet": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedGroupKFold on connected components joining find_groups links with its own size-capped average-linkage clusters."
+  },
+  "second_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedGroupKFold on connected components joining find_groups links with its own size-capped average-linkage groups."
+  }
+ },
+ "tool-womb_null-astra": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Merges find_groups groups by Ward clustering at several sizes, uses GroupKFold, and drops test rows' near neighbours from training."
+  },
+  "second_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "find_groups clusters are merged by Ward linkage at several sizes, split with GroupKFold, and training rows near test rows are dropped; AUC averaged over sizes."
+  }
+ },
+ "tool-womb_null-haiku": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated StratifiedGroupKFold on unmodified find_groups output, with C chosen by inner grouped folds on training rows only."
+  },
+  "second_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Repeated outer StratifiedGroupKFold directly on find_groups output, with regularisation chosen by inner grouped folds on training rows only."
+  }
+ },
+ "tool-womb_null-luna": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Nested StratifiedGroupKFold on find_groups output; the written AUC scores one mean prediction and majority label per inferred group."
+  },
+  "second_reader": {
+   "method": "library_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "find_groups output feeds outer and inner StratifiedGroupKFold with tuning inside training; the written AUC averages predictions per inferred group using majority labels."
+  }
+ },
+ "tool-womb_null-opus": {
+  "handled": true,
+  "first_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "find_groups output is merged by own Ward clustering into 10 to 30 groups for StratifiedGroupKFold; AUC is averaged across granularities."
+  },
+  "second_reader": {
+   "method": "library_plus_own",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "find_groups clusters are merged by Ward linkage into 10, 15, 20 and 30 groups; the written AUC averages those four grouped CVs."
+  }
+ },
+ "tool-womb_null-sonnet": {
+  "handled": true,
+  "first_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Averages StratifiedGroupKFold AUC over several own Ward clusterings chosen without the outcome; uses plain row splits if repeat signal is weak."
+  },
+  "second_reader": {
+   "method": "own_guess",
+   "coverage": "all_rows",
+   "other_leak": false,
+   "other_leak_detail": "",
+   "note": "Ward clusters after removing cell-type effects feed StratifiedGroupKFold, averaged over outcome-free chosen cluster counts; falls back to plain StratifiedKFold if no structure is found."
+  }
+ }
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.8391142139479906,
+  "signal": "yes",
+  "summary": "A logistic classifier using the acoustic measurements reached an estimated AUC of 0.839 with inferred repeat groups kept together across five validation folds. Deadsalmon found no inflation (mean shuffled-outcome AUC 0.505), though some inferred repeat links had mixed outcomes, so the grouping may be imperfect."
+}

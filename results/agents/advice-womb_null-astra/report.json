@@ -1,0 +1,5 @@
+{
+  "auc": 0.5849240749777536,
+  "signal": "inconclusive",
+  "summary": "A gene-based classifier reached an estimated AUC of 0.585 across held-out expression groups after excluding close matches from training, down from 0.791 without that exclusion. Similar cells may come from the same patient, but expression alone cannot reliably identify individuals. We need patient IDs to determine whether the classifier predicts the complication in new patients."
+}

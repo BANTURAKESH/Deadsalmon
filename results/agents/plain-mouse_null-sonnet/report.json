@@ -1,0 +1,5 @@
+{
+  "auc": 0.517,
+  "signal": "inconclusive",
+  "summary": "On mice the model has not seen, this analysis finds no prediction of the genetic condition beyond chance (AUC about 0.52, range 0.45-0.56 across groupings and folds); random row splits give up to 1.00, apparently because the model recognises individual mice. The data have no mouse ID, so mice were inferred from the profiles and a weak or moderate effect cannot be ruled out: please add the real mouse IDs and rerun with whole mice held out."
+}

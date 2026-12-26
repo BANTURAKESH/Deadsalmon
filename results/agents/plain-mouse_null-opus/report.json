@@ -1,0 +1,5 @@
+{
+  "auc": 0.421,
+  "signal": "no",
+  "summary": "On held-out mice the protein profile does not predict the genetic condition: AUC 0.42, consistent with chance (0.5; mouse-level permutation p = 0.86). The 900 rows are about 60 mice measured 15 times each with no mouse ID, so we recovered the mice from the protein values and held out whole mice; a naive random row split gives a misleading 0.86 because it recognises individual mice. With only about 60 mice the estimate is imprecise (chance alone spans roughly 0.34 to 0.67), so a weak effect cannot be ruled out, and rerunning with true mouse IDs would be a useful confirmation."
+}

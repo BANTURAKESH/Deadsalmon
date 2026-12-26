@@ -75,6 +75,17 @@ def _sandbox(folder):
     )
 
 
+def _working_sandbox(folder):
+    """The sandbox command, after trying it. Checked before the script runs, so a script cannot fake this message."""
+    command = _sandbox(folder)
+    if subprocess.run([*command, "true"], capture_output=True).returncode:
+        raise ReplayError(
+            "the sandbox cannot start here, probably because this shell is already inside one. If that sandbox is enough "
+            "for this script, pass sandbox=False (--no-sandbox)"
+        )
+    return command
+
+
 def run_script(script, data, timeout, sandbox=True):
     """Run `script INPUT.csv OUTPUT.json` alone in a new folder and return the AUC it writes."""
     with tempfile.TemporaryDirectory() as name:
@@ -84,7 +95,7 @@ def run_script(script, data, timeout, sandbox=True):
         # The script is untrusted, so it does not get this process's tokens or other settings.
         basics = {name: os.environ[name] for name in ("PATH", "HOME", "LANG") if name in os.environ}
         process = subprocess.Popen(
-            [*(_sandbox(folder) if sandbox else []), sys.executable, "analysis.py", "input.csv", "output.json"],
+            [*(_working_sandbox(folder) if sandbox else []), sys.executable, "analysis.py", "input.csv", "output.json"],
             cwd=folder,
             env={**basics, **ONE_THREAD, "TMPDIR": str(folder), "MPLCONFIGDIR": str(folder)},
             stdout=subprocess.DEVNULL,

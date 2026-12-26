@@ -1,0 +1,5 @@
+{
+  "auc": 0.69,
+  "signal": "yes",
+  "summary": "Yes, the cell image carries a modest but real signal for inhibitor vs receptor compounds: a regularised logistic regression reaches an AUC of about 0.69 on compounds whose replicates were held out (a label-permutation null gives 0.49 +/- 0.04, max 0.61 over 60 shuffles). Many samples are near-duplicates with matching labels, and ordinary random CV overstates performance (0.77 for logistic regression, 0.82 for random forest), so 0.69 is the number to expect on new compounds. Some columns contain corrupted values (~1e17) that the script masks, and replicate groups are inferred from feature correlation because no compound ID is provided, so the estimate is approximate."
+}

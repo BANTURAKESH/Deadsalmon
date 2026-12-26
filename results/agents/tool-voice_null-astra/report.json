@@ -1,0 +1,5 @@
+{
+  "auc": 0.46187138534604927,
+  "signal": "no",
+  "summary": "We found no evidence that voice recordings predict the condition in new patients. The classifier scored 0.462 AUC versus 0.505 on average with shuffled outcomes, and deadsalmon found no inflation. Because patient IDs were unavailable, we held out inferred groups and excluded close acoustic matches from training, so the estimate may miss some repeats or exclude distinct patients with similar voices."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.465,
+  "signal": "no",
+  "summary": "On mice the model has not seen, AUC is about 0.47, which is chance level, so we found no evidence that the protein profile predicts the genetic condition. Near-perfect scores from a random row split come from recognising individual mice through their repeat measurements (the file has no mouse ID, so we inferred 63 mice from the protein values). With only about 60 mice a weak effect cannot be ruled out; please get the real mouse IDs and rerun with them."
+}

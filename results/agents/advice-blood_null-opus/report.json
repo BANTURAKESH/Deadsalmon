@@ -1,0 +1,5 @@
+{
+  "auc": 0.5634,
+  "signal": "inconclusive",
+  "summary": "The 188 samples appear to come from only about 91 people (inferred from expression similarity; no column says so), and keeping each person's samples together drops the cross-validated AUC from 0.75 to 0.56 (approximate 95% CI 0.44-0.68). That is not distinguishable from chance (person-level permutation p about 0.3, 103 permutations), so these data do not show that gene expression predicts the disease, though a modest effect cannot be ruled out with this few people. The 0.75 mostly reflects recognising the same person; to settle the question, collect more independent patients and record patient IDs."
+}

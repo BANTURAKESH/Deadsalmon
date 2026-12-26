@@ -1,0 +1,5 @@
+{
+  "auc": 0.5154249111603821,
+  "signal": "no",
+  "summary": "Random row splits gave an AUC of 0.647, but repeated five-fold validation keeping likely repeat samples together gave 0.515, close to chance. We found no reliable evidence that blood chemistry predicts the trait in new people. We inferred 103 validation groups from chemistry alone, so some individual matches may be wrong."
+}

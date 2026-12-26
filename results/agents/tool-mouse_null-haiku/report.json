@@ -1,0 +1,5 @@
+{
+  "auc": 0.666,
+  "signal": "yes",
+  "summary": "The protein profile predicts the genetic condition only modestly: grouped cross-validation (rows kept together by inferred mouse, gradient boosting) gives AUC about 0.67 on new mice. That is above a group-shuffled null (mean 0.52, 95th percentile 0.61) and deadsalmon found no inflation, but the estimate moves between about 0.65 and 0.77 with the grouping choice, and the mouse IDs are not in the data, so treat it as a rough estimate. Ignoring the repeat measurements inflates the AUC to about 0.85, so any evaluation must keep each mouse on one side of the split."
+}

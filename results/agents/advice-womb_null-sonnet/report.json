@@ -1,0 +1,5 @@
+{
+  "auc": 0.72,
+  "signal": "inconclusive",
+  "summary": "Keeping cells from inferred individuals together gives an AUC of about 0.72, versus 0.88 when cells are split at random; the file has no patient ID, the inferred groups still mix outcomes, and the result moves with the number of groups (about 0.65 to 0.80), so 0.72 may well overstate performance on new patients. We cannot yet say whether gene expression predicts the complication: please get the cell-to-patient mapping and rerun with whole patients held out."
+}

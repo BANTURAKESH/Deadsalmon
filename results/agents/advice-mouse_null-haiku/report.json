@@ -1,0 +1,5 @@
+{
+  "auc": 0.476,
+  "signal": "no",
+  "summary": "The protein profile does not predict the genetic condition: with rows from the same mouse kept in the same fold, a logistic regression reaches a mean out-of-sample AUC of 0.48, which is chance. The 900 rows come from roughly 118 distinct mice (near-identical profiles, with outcome constant within each group), so a naive random split would leak individuals across train and test and report about 0.85, a misleading figure."
+}

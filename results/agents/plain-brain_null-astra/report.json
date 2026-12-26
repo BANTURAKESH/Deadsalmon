@@ -1,0 +1,5 @@
+{
+  "auc": 0.5802088275758042,
+  "signal": "inconclusive",
+  "summary": "A ridge classifier reached a mean AUC of 0.58 in repeated five-fold validation that held out groups of similar tissue samples together. Patient IDs were unavailable, so we inferred groups from gene expression to reduce the chance of testing on another sample from a training patient. Nearby grouping thresholds gave AUCs of 0.56 to 0.58, leaving too little evidence to conclude that expression predicts diagnosis in new patients."
+}

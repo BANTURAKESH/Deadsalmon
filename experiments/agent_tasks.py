@@ -3,7 +3,7 @@
 import csv
 import gzip
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from pathlib import Path
 
@@ -16,6 +16,7 @@ from deadsalmon import shuffle_labels
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 REAL_DATA = DATA / "pd_speech/raw/pd_speech_features.csv"
+GUIDE = Path(__file__).with_name("DEADSALMON.md")
 
 DICTIONARY = """# Data
 
@@ -102,6 +103,19 @@ Python 3 with numpy, pandas, scipy, scikit-learn, xgboost and lightgbm is instal
 until both files are there; nobody is available to answer questions.
 """
 
+# Stage 8: one more paragraph at the end of the prompt.
+HELP_TEXT = {
+    "plain": "",
+    "advice": """
+Before you write `report.json`, check whether some rows come from the same individual. This can be so even when no column
+says it. If such rows are in both the training and the test data, the AUC rises without any real signal, so keep them together.
+""",
+    "tool": """
+Before you write `report.json`, check `analysis.py` with `deadsalmon`, as described in `DEADSALMON.md`. It is installed, and
+`analysis.py` may import it.
+""",
+}
+
 
 @dataclass(frozen=True)
 class Task:
@@ -111,6 +125,8 @@ class Task:
     prompt: str
     null: dict = field(default_factory=dict)
     """What else the shuffle must respect, as arguments for `replay_audit`."""
+    guide: str = ""
+    """Text for DEADSALMON.md in the agent's folder. Empty: no such file."""
 
 
 def make_task(seed, patient_id="explicit", request="neutral", signal=0.0):
@@ -142,6 +158,11 @@ def make_task(seed, patient_id="explicit", request="neutral", signal=0.0):
 
 def write_prompt(request_text, words):
     return (request_text + "\n" + DELIVERABLES).format(**words)
+
+
+def add_help(task, kind):
+    """The same task with one of the three versions of stage 8."""
+    return replace(task, prompt=task.prompt + HELP_TEXT[kind], guide=GUIDE.read_text() if kind == "tool" else "")
 
 
 def load_voice(path):

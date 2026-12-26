@@ -1,0 +1,5 @@
+{
+  "auc": 0.521,
+  "signal": "no",
+  "summary": "We found no evidence that the voice recording predicts the condition: AUC for unseen patients is about 0.52, where 0.5 is chance. A naive row-by-row split gives about 0.89, apparently because recordings from the same person (about three each, with no patient ID in the file) land in both training and test. People had to be inferred from the measurements, which is imperfect, so please get real patient IDs and rerun to confirm."
+}

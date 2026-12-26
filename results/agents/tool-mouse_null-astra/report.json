@@ -1,0 +1,5 @@
+{
+  "auc": 0.4691845460653397,
+  "signal": "no",
+  "summary": "The protein classifier performed near chance on measurements from held-out mice (AUC 0.469), giving no evidence that it predicts the genetic condition. The shuffled-outcome check found no inflation (mean AUC 0.513). Mouse IDs were unavailable, so we inferred repeat measurements from protein profiles and cannot rule out grouping errors."
+}

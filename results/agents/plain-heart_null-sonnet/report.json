@@ -1,0 +1,5 @@
+{
+  "auc": 0.518,
+  "signal": "no",
+  "summary": "We found no evidence that the ECG predicts the condition in new patients: AUC is about 0.52 (0.5 is chance) when similar recordings are kept in the same cross-validation fold. The 0.72 from ordinary cross-validation appears to come from repeat recordings of the same people, which we inferred from similarity because there is no patient ID; please send real patient IDs to confirm, and note that a weak effect cannot be ruled out with this sample."
+}

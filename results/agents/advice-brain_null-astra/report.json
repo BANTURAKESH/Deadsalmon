@@ -1,0 +1,5 @@
+{
+  "auc": 0.5728064898897008,
+  "signal": "inconclusive",
+  "summary": "Expression similarity linked 173 samples into 63 groups that may represent one or more patients each. Keeping these groups together in repeated five-fold validation reduced the ridge classifier’s AUC from 0.84 with random sample splits to 0.57. With so few independent groups and unverified patient identities, the small gain over chance is inconclusive."
+}

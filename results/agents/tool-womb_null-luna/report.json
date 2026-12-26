@@ -1,0 +1,5 @@
+{
+  "auc": 0.8091269841269841,
+  "signal": "yes",
+  "summary": "Gene expression predicts the complication in grouped, out-of-fold validation, with an estimated patient-level AUC of 0.809. The shuffled-outcome deadsalmon replay averaged AUC 0.497, although inferred repeat groups may be incomplete."
+}

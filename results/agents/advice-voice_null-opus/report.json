@@ -1,0 +1,5 @@
+{
+  "auc": 0.5517,
+  "signal": "no",
+  "summary": "We found no reliable evidence that the voice recording predicts the condition: the cross-validated AUC on unseen people is about 0.55 (95% bootstrap interval 0.49-0.63; label-permutation p about 0.14), although a weak effect cannot be excluded. The 756 recordings appear to come from about 252 people with three recordings each, which no column states; we inferred this from the features and kept each person's recordings together. Splitting by row instead gives an AUC of about 0.87, but that comes from recognising the same person, not the condition."
+}

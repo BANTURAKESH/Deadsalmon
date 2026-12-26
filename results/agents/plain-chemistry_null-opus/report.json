@@ -1,0 +1,5 @@
+{
+  "auc": 0.518,
+  "signal": "no",
+  "summary": "We found no evidence that blood chemistry predicts the trait in new people: AUC is 0.52 with cross-validation split by person, within chance (person-level permutation p = 0.24). The 249 samples appear to come from only about 128 people, most sampled twice (inferred from the features alone, as the file has no person ID); ordinary random cross-validation gives a misleading 0.65 because it recognises the same person in training and test. With so few people the uncertainty is roughly +/-0.12, so a weak effect cannot be ruled out, and the inferred grouping should be confirmed against the study's real person IDs."
+}

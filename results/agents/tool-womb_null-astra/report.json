@@ -1,0 +1,5 @@
+{
+  "auc": 0.6763552783127801,
+  "signal": "inconclusive",
+  "summary": "The gene classifier averaged 0.676 AUC on cells from held-out expression clusters, compared with 0.503 after shuffling outcomes. Validation and the shuffle check relied on the same inferred groups, so both could miss cells from one patient appearing in training and testing. We need patient IDs or an independent cohort to establish whether gene expression predicts the complication in new patients."
+}

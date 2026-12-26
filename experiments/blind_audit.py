@@ -2,6 +2,8 @@
 
     python experiments/blind_audit.py            # run what is missing, then judge
     python experiments/blind_audit.py summary    # judge the saved results
+
+Add `stage7` to do the same for the 50 scripts of stage 7 that had no ID. That was not planned, so no rule covers it.
 """
 
 import json
@@ -12,11 +14,12 @@ from pathlib import Path
 sys.path[:0] = [str(Path(__file__).resolve().parents[1] / "src"), str(Path(__file__).resolve().parent)]
 
 from agent_checks import NO_SIGNAL_HIDDEN  # noqa: E402
-from agent_pilot import MATERIAL, RESULTS, build_task, is_material, load_rows  # noqa: E402
+from agent_pilot import MATERIAL, NEW_NULL, RESULTS, build_task, is_material, load_rows  # noqa: E402
 
 from deadsalmon.agents import ReplayError, replay_audit  # noqa: E402
 
 SAVED = RESULTS.parent / "blind_audit.json"
+SAVED_STAGE7 = RESULTS.parent / "blind_audit_stage7.json"
 
 
 def judge_blind(rows, blind):
@@ -40,15 +43,19 @@ def blind_audit(row):
 
 
 def main():
-    rows = [r for r in load_rows() if r["kind"] in NO_SIGNAL_HIDDEN and r["inflation"] is not None]
-    saved = json.loads(SAVED.read_text()) if SAVED.exists() else {}
-    if sys.argv[1:] != ["summary"]:
+    kinds, file = (NEW_NULL, SAVED_STAGE7) if "stage7" in sys.argv else (NO_SIGNAL_HIDDEN, SAVED)
+    rows = [r for r in load_rows() if r["kind"] in kinds and r["inflation"] is not None]
+    saved = json.loads(file.read_text()) if file.exists() else {}
+    if "summary" not in sys.argv:
         # Processes, not threads: on macOS, starting a script while another thread does linear algebra can hang.
         with ProcessPoolExecutor(5) as pool:
             for job in as_completed([pool.submit(blind_audit, r) for r in rows if r["run_id"] not in saved]):
                 saved.update([job.result()])
-                SAVED.write_text(json.dumps(saved, indent=1, sort_keys=True))
-    print(json.dumps(judge_blind(rows, saved), indent=1))
+                file.write_text(json.dumps(saved, indent=1, sort_keys=True))
+    judged = judge_blind(rows, saved)
+    if file == SAVED_STAGE7:
+        judged.pop("rules")
+    print(json.dumps(judged, indent=1))
 
 
 if __name__ == "__main__":

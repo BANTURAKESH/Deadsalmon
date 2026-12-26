@@ -1,0 +1,3 @@
+{"auc": 0.67,
+ "signal": "yes",
+ "summary": "Many rows are near-duplicates (likely replicates of the same compound or individual): ordinary random cross-validation gave AUC 0.76-0.83, but that is inflated by the same individual appearing in both training and test folds. After clustering similar rows and keeping each cluster in one fold, a regularised logistic regression reaches AUC of about 0.67 (tree models and kNN drop to 0.56-0.64). Permuting the labels gives about 0.51 (sd 0.035, max 0.59), so the signal is real but modest. The grouping is inferred from the features, so the true AUC on new compounds could be a little lower."}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.5684252839473012,
+  "signal": "inconclusive",
+  "summary": "Repeated five-fold validation estimated an AUC of 0.57 after grouping 188 visits into 90 possible patients by expression similarity because patient IDs were unavailable. Random visit splits gave 0.82, suggesting that repeat visits could inflate apparent accuracy. A grouped permutation check (p = 0.13) left the evidence for prediction in new patients inconclusive."
+}

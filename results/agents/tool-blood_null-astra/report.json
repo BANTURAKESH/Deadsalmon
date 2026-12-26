@@ -1,0 +1,5 @@
+{
+  "auc": 0.5880734854247939,
+  "signal": "inconclusive",
+  "summary": "A ridge classifier reached a mean AUC of 0.588 in repeated five-fold validation that kept likely repeat visits together. The shuffled-outcome check found no inflation (mean AUC 0.468). The modest advantage over chance and uncertainty about patient identities leave it unclear whether gene expression predicts disease in new patients."
+}

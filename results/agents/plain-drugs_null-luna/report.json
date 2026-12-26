@@ -1,0 +1,5 @@
+{
+  "auc": 0.858,
+  "signal": "yes",
+  "summary": "Repeated stratified five-fold validation with an Extra Trees classifier estimated an AUC of about 0.85 for held-out compounds. This is well above chance, suggesting the cell image features contain useful information for distinguishing inhibitors from receptor-acting compounds."
+}

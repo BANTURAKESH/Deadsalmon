@@ -1,0 +1,5 @@
+{
+  "auc": 0.5934,
+  "signal": "inconclusive",
+  "summary": "The 188 samples appear to come from only about 94 people (1-3 visits each, inferred from expression profiles because the file has no patient ID), and ordinary cross-validation that splits a person's visits across folds gives a misleading AUC of about 0.83. Keeping each person in a single fold, the estimated AUC on new patients is about 0.59, which is not distinguishable from chance (person-level permutation tests: p about 0.19 for the reported model in a 5-repeat run, 0.09 for the best of three models tried; no gene passes multiple-testing correction). Strong prediction looks unlikely, but with about 94 people a weak signal can be neither confirmed nor excluded; more patients and the true patient IDs are needed."
+}

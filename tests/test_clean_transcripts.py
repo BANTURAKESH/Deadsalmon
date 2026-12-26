@@ -88,3 +88,8 @@ def test_the_original_is_kept_and_never_overwritten(tmp_path):
     with pytest.raises(FileExistsError):
         keep_original_and_clean(path, tmp_path, home=HOME, user="pat")
     assert original.read_text() == lines(CLAUDE) and path.read_text() == lines(CODEX)
+
+
+def test_a_temp_path_that_an_agent_cut_short_is_still_replaced():
+    line = json.dumps({"type": "assistant", "message": {"content": [{"type": "text", "text": "cd /private/var/folders/8t/abc123_x0000gn, then ls"}]}})
+    assert "cd <temp>, then ls" in clean(line, "/Users/someone", "someone")

@@ -1,0 +1,5 @@
+{
+  "auc": 0.4712619527111611,
+  "signal": "no",
+  "summary": "A ridge classifier scored 0.471 AUC in repeated five-fold validation that kept likely repeat samples together, giving no evidence that blood chemistry predicts the trait in new people. The deadsalmon check found no inflation, with a mean shuffled AUC of 0.485. We inferred repeat samples from chemistry because person identifiers were unavailable, so the estimate could miss a weak effect or reflect grouping errors."
+}

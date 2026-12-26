@@ -1,0 +1,5 @@
+{
+  "auc": 0.631,
+  "signal": "yes",
+  "summary": "The voice recordings carry a real but modest signal: a tree ensemble reaches an AUC of about 0.63 on new people, with repeat recordings of one person kept in the same fold, versus about 0.45 when the labels are shuffled. The estimate moves between about 0.62 and 0.69 depending on how repeat recordings are grouped, and a 95% bootstrap interval runs from about 0.53 to 0.66, so the signal is real but too weak to use for diagnosis without a larger dataset with patient IDs. A stratified split that ignores repeat recordings gives 0.82, which is inflated."
+}

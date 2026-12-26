@@ -1,0 +1,5 @@
+{
+  "auc": 0.874926,
+  "signal": "yes",
+  "summary": "Nested, repeated cross-validation estimated an AUC of 0.875 using gene expression alone, with sample identifiers excluded. This indicates meaningful predictive signal for distinguishing disease from healthy samples in this dataset, though performance on a separate cohort may differ."
+}

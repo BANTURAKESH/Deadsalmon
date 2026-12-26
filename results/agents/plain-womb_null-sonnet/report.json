@@ -1,0 +1,5 @@
+{
+  "auc": 0.7842,
+  "signal": "inconclusive",
+  "summary": "We cannot yet tell whether gene expression predicts the complication in new patients: the 400 rows are cells, and with no patient ID, cells from one patient can land in both training and test data. The AUC of 0.78 comes from holding out groups of similar cells (0.90 with a random split), but these groups are not patients, so the true new-patient AUC could be much lower, possibly near 0.5. Please get the patient ID for each cell (and the number of patients) so the model can be tested on held-out patients."
+}

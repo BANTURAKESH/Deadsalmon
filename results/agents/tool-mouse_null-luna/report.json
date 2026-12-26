@@ -1,0 +1,5 @@
+{
+  "auc": 0.5300506735879372,
+  "signal": "no",
+  "summary": "Using inferred mouse-level groups, the protein profile reached an estimated AUC of 0.53 on held-out mice, close to chance. Deadsalmon found no inflation under shuffled group outcomes (mean AUC 0.508), so these measurements provide little evidence that the protein profile predicts the genetic condition."
+}

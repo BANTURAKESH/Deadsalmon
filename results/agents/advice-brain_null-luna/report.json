@@ -1,0 +1,5 @@
+{
+  "auc": 0.8515,
+  "signal": "yes",
+  "summary": "Nested cross-validation estimates an AUC of 0.852, indicating that gene expression predicts diagnosis in these samples. This estimate uses three repeats of stratified five-fold validation, with feature selection and model tuning confined to each training fold. No exact or near-identical gene profiles suggesting repeated individuals were found."
+}

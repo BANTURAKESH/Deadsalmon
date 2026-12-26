@@ -1,0 +1,5 @@
+{
+  "auc": 0.8843,
+  "signal": "yes",
+  "summary": "Repeated stratified five-fold cross-validation estimated an AUC of 0.8843 using gene expression alone, indicating substantial predictive signal for the complication. This estimate uses held-out rows; because no patient grouping identifier is available, it may overstate performance on entirely new patients if multiple cells came from the same patient."
+}

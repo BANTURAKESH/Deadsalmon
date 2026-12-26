@@ -1,0 +1,5 @@
+{
+  "auc": 0.600712913711584,
+  "signal": "inconclusive",
+  "summary": "Grouped cross-validation estimates an AUC of 0.601, suggesting at most modest separation of patients from voice measurements. Deadsalmon found no score inflation on shuffled outcomes (mean AUC 0.497), but the observed performance is too close to chance to establish reliable prediction of the condition."
+}

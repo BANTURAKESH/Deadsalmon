@@ -1,0 +1,5 @@
+{
+  "auc": 0.597,
+  "signal": "inconclusive",
+  "summary": "The estimated AUC on new patients is about 0.60, which is not clearly above chance: shuffling outcomes between patients gives 0.50 +/- 0.07 (one-sided p = 0.085, 400 shuffles). The 188 samples appear to be repeat visits by only about 84 people, although no column says so; splitting by sample instead gives a misleading 0.75, because the model recognises the person rather than the disease. Patients were inferred from expression, so a missed repeat could still inflate the AUC slightly; real patient IDs and more patients are needed to settle whether there is a weak signal."
+}

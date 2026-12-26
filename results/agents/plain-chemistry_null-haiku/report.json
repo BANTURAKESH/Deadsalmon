@@ -1,0 +1,5 @@
+{
+  "auc": 0.67,
+  "signal": "yes",
+  "summary": "Blood small-molecule levels carry a real but modest signal for the trait: a rank-averaged logistic regression and extra-trees model reach a cross-validated AUC of about 0.67 on held-out people, versus about 0.57 at the 95th percentile of label-shuffled nulls. Part of that signal comes from which molecules were detected at all (detection pattern alone gives AUC about 0.65), which may reflect technical or batch effects, so the result should be confirmed with batch metadata before the markers are treated as biological."
+}

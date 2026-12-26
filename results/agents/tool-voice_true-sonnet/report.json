@@ -1,0 +1,5 @@
+{
+  "auc": 0.861,
+  "signal": "yes",
+  "summary": "The voice recording does predict the condition: estimated AUC on new patients is about 0.86, against 0.50 on average with shuffled outcomes (deadsalmon). The file has no patient ID but contains repeat recordings, so patients had to be inferred from the measurements (splitting by row gives a misleading 0.95); some repeats may still be missed, so treat 0.86 as possibly slightly optimistic and confirm with real patient IDs and an external cohort before relying on it."
+}

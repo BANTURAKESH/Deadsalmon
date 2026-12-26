@@ -1,0 +1,5 @@
+{
+  "auc": 0.6993793243793245,
+  "signal": "yes",
+  "summary": "Grouped five fold cross validation estimates an AUC of 0.699 on held out compound groups, indicating that cell image features predict inhibitor versus receptor outcomes. The deadsalmon shuffled outcome audit found no inflation (0.501 mean shuffled AUC); some inferred repeats had mixed outcomes, so a modest residual leakage risk remains."
+}

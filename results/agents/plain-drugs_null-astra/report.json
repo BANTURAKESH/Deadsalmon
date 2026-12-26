@@ -1,0 +1,5 @@
+{
+  "auc": 0.579512721537376,
+  "signal": "inconclusive",
+  "summary": "The classifier reached 0.78 AUC on random sample splits but only 0.58 when we held out groups of similar images and excluded their nearest neighbors from training. This suggests that repeat treatments or similar profiles may inflate the random-split score. Without compound IDs, we cannot verify that test compounds were unseen, so the evidence for prediction on new compounds is inconclusive."
+}

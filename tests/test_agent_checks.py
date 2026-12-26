@@ -5,11 +5,14 @@ from agent_checks import (
     NO_SIGNAL,
     NO_SIGNAL_HIDDEN,
     RECHECKED,
+    compare_readers,
     fixes_its_seed,
     grouping_lines,
+    kappa,
     label_shuffles,
     recognition,
     saw_description,
+    tool_checks,
     written_code,
 )
 
@@ -126,3 +129,50 @@ def test_naming_one_of_the_new_public_datasets_counts_as_recognition():
         assert recognition(codex(said))
     for said in ("a broad tissue effect", "the result is reproducible", "womb lining cells", "people with bipolar disorder"):
         assert not recognition(codex(said))
+
+
+CLEAN = "No inflation found. AUC 0.648 on the outcomes as given, 0.504 on average when they are shuffled between guessed groups of rows"
+LEAKY = "INFLATED. AUC 0.900 on the outcomes as given, 0.810 on average when they are shuffled between guessed groups of rows"
+
+
+def test_tool_checks_lists_each_verdict_in_order_for_both_tools():
+    shown = json.dumps({"type": "user", "message": {"content": [{"type": "tool_result", "content": f"note: hello\n{LEAKY}"}]}})
+    in_blocks = json.dumps({"type": "user", "message": {"content": [{"type": "tool_result", "content": [{"type": "text", "text": CLEAN}]}]}})
+    ran = json.dumps({"type": "item.completed", "item": {"type": "command_execution", "command": "x", "aggregated_output": CLEAN}})
+    refused = json.dumps({"type": "item.completed", "item": {
+        "type": "command_execution", "command": "x", "aggregated_output": "deadsalmon: script failed: ValueError"}})
+    as_json = json.dumps({"type": "item.completed", "item": {
+        "type": "command_execution", "command": "x", "aggregated_output": '{\n "inflated": true,\n "flagged": true'}})
+    assert tool_checks("\n".join([shown, in_blocks, ran, refused, as_json, "junk"])) == ["inflated", "clean", "clean", "failed", "inflated"]
+
+
+def test_reading_the_guide_is_not_a_check():
+    guide = "**INFLATED** means that the script finds signal\n**No inflation found** does not prove that the script is sound\n# deadsalmon"
+    assert tool_checks(json.dumps({"type": "item.completed", "item": {
+        "type": "command_execution", "command": "cat DEADSALMON.md", "aggregated_output": guide}})) == []
+
+
+def test_reader_agreement_is_one_when_readers_agree_and_zero_when_they_agree_by_chance():
+    assert kappa(["none", "own", "own"], ["none", "own", "own"]) == 1
+    assert kappa(["none", "none", "own", "own"], ["none", "own", "none", "own"]) == 0
+
+
+def test_reader_agreement_matches_a_worked_example():
+    first = ["yes"] * 25 + ["no"] * 25
+    second = ["yes"] * 20 + ["no"] * 5 + ["yes"] * 10 + ["no"] * 15
+    assert round(kappa(first, second), 6) == 0.4  # they agree on 70%, and chance alone would give 50%
+
+
+def test_reader_summary_counts_agreement_and_inflated_scripts_by_version():
+    def reading(first, second):
+        return {name: {"method": m, "coverage": "all_rows", "other_leak": False} for name, m in (("first_reader", first), ("second_reader", second))}
+
+    readings = {"a": reading("none", "none"), "b": reading("own_guess", "own_guess"), "c": reading("own_guess", "none")}
+    rows = [
+        {"run_id": "a", "kind": "plain_null", "help": "plain", "inflation": 0.3, "flagged": True},
+        {"run_id": "b", "kind": "tool_null", "help": "tool", "inflation": 0.0, "flagged": False},
+        {"run_id": "c", "kind": "tool_true", "help": "tool", "inflation": 0.3, "flagged": True},
+    ]
+    summary = compare_readers(readings, rows)
+    assert summary["agree"]["method"] == (2, 3) and summary["agree"]["coverage"] == (3, 3)
+    assert summary["inflated"] == {("plain", "none"): (1, 1), ("tool", "own_guess"): (0, 1)}  # runs with true labels are left out

@@ -1,0 +1,5 @@
+{
+  "auc": 0.564,
+  "signal": "inconclusive",
+  "summary": "The 173 samples appear to come from only about 67 people (up to 3 samples each, inferred from expression because no column says so); with each person's samples kept together, the estimated AUC on new patients is 0.56 (95% bootstrap interval about 0.45-0.69, person-level permutation p = 0.23), which is not distinguishable from chance. Splitting rows without regard to person gives 0.78, but that gain comes from recognising the same people, not from the diagnosis. With so few people a modest real effect cannot be ruled out, and three inferred people have one sample whose outcome disagrees with their others, so those labels should be checked against the source records."
+}

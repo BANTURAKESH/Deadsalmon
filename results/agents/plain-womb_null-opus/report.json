@@ -1,0 +1,5 @@
+{
+  "auc": 0.79,
+  "signal": "inconclusive",
+  "summary": "The 0.79 is not a validated AUC for new patients and is probably too high: the 400 rows are single cells, the outcome belongs to the patient, and the file has no patient identifier, so we cannot keep one patient's cells out of both training and testing. Random cell splits give 0.84, but purely random labels attached to expression clusters give about 0.88 the same way, so that score can come from recognising patients or cell groups; holding out whole expression clusters gives 0.79, which only partly removes the problem because one patient can span several clusters. To answer the question we need the patient ID for each cell (and the number of patients per group), then patient-level cross-validation and ideally an independent cohort."
+}

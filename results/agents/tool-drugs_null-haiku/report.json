@@ -1,0 +1,5 @@
+{
+  "auc": 0.648,
+  "signal": "yes",
+  "summary": "Cell-image features predict compound type, but only weakly: a regularised logistic regression reaches a grouped cross-validated AUC of 0.65 on held-out samples, against about 0.50 when outcomes are shuffled. Plain random cross-validation gives about 0.8, but that figure is inflated by repeated samples that share source material, so it should not be quoted. The result held when the corrupted feature_0220 column was dropped and when the grouping was coarsened, and deadsalmon found no inflation."
+}

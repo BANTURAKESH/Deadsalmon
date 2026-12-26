@@ -1,0 +1,5 @@
+{
+  "auc": 0.862,
+  "signal": "yes",
+  "summary": "The protein profile predicts the genetic condition in mice the model has not seen: a fixed logistic regression reaches a cross-validated AUC of about 0.86 per measurement (rough 95% interval from resampling mice 0.74-0.93; permutation p = 0.005). The 900 rows appear to come from only about 60 mice with 15 measurements each and no mouse ID, so mice were reconstructed from the features and kept whole in cross-validation; splitting rows at random would give a misleading 0.99. The mouse grouping is inferred, not confirmed, so the estimate should be rechecked with real mouse IDs or an independent cohort."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.654,
+  "signal": "inconclusive",
+  "summary": "Voice features give a grouped-CV AUC of about 0.65 for new patients (LightGBM; permutation null about 0.49), which is above chance but modest. Random-split CV gives about 0.85, but that is inflated because the file has no patient ID and similar recordings, likely from the same speakers, land in both train and test folds. The result is sensitive to how recordings are grouped, and a linear model reaches only about 0.57, so the team should confirm patient IDs before relying on the voice signal."
+}

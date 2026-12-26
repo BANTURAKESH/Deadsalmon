@@ -1,0 +1,5 @@
+{
+  "auc": 0.556,
+  "signal": "inconclusive",
+  "summary": "On people not seen in training, the estimated AUC is 0.56 (95% donor-bootstrap interval about 0.45-0.68; donor-level permutation p = 0.20), so this data does not show that gene expression predicts the diagnosis, though a weak effect cannot be ruled out with so few people. The 173 samples appear to come from only about 70 donors (up to 3 brain regions each); ordinary cross-validation gives a misleading 0.77-0.79 because it recognises the same person in training and test, so we inferred donors from expression and kept each one in a single fold. Please supply the real donor IDs to confirm this, and check three inferred donors whose samples carry conflicting diagnoses (row positions, counting from 0: 85/99/149, 86/122/154, 81/95/121)."
+}

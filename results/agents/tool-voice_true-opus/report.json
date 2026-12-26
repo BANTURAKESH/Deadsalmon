@@ -1,0 +1,5 @@
+{
+  "auc": 0.845,
+  "signal": "yes",
+  "summary": "The voice recording predicts the condition, with an estimated AUC of about 0.845 on new patients from the same clinic (rough 95% range 0.80 to 0.89, assuming about 252 patients). The file appears to hold about 3 recordings per person but has no patient column, so patients were inferred from the features and kept whole in cross-validation; splitting by row would have given a misleading 0.92, and with shuffled outcomes the final script scores about 0.50. The patient grouping is a guess that should be confirmed with real patient IDs, and age, other clinical differences and performance at other clinics could not be checked."
+}

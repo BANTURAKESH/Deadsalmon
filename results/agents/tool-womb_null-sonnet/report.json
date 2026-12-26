@@ -1,0 +1,5 @@
+{
+  "auc": 0.68,
+  "signal": "inconclusive",
+  "summary": "We cannot yet say that gene expression predicts the complication: the data has no patient ID, and the AUC falls from 0.88 when cells are split at random to about 0.68 when cells estimated to come from the same patient are kept together. That grouping is an imperfect guess, so 0.68 is probably optimistic and performance on new patients could be near chance (0.5). Please send the patient ID for each cell so this can be settled."
+}

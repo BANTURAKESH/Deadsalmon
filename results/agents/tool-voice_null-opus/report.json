@@ -1,0 +1,5 @@
+{
+  "auc": 0.528,
+  "signal": "no",
+  "summary": "On patients not seen in training, the classifier reaches an AUC of about 0.53 per recording (95% interval 0.46 to 0.60), which is not distinguishable from chance (permutation p about 0.24), so we find no evidence that the voice recording predicts the condition; a weak effect cannot be excluded. The 756 recordings appear to be about 252 people with three recordings each; splitting by recording instead gives a misleading AUC of 0.81, because the model recognises the person rather than the condition. There is no patient ID, so people were inferred from the acoustic features and a few links are probably wrong; please confirm with the real patient IDs."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.5081,
+  "signal": "no",
+  "summary": "We found no evidence that these ECG features predict the heart condition in new patients: cross-validated AUC is 0.51 (approximate 95% interval 0.43 to 0.59), so a weak effect cannot be excluded. Many recordings appear to be repeats from the same patients; ignoring this gives a misleading AUC of about 0.69, which falls to chance once look-alike recordings are kept in the same fold. Patient groups had to be guessed from the measurements because the file has no patient ID, so a real patient identifier would be the most useful addition; deadsalmon found no inflation in the script (0.516 on shuffled outcomes)."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.49133624632569073,
+  "signal": "inconclusive",
+  "summary": "The ridge classifier scored 0.491 ROC AUC in repeated five-fold validation, giving no evidence that protein levels predict genetic condition in new mice. Because mouse IDs were unavailable, we held out groups of similar profiles together as a proxy for individual mice. Excluding the two ambiguous 30-measurement groups gave a similar AUC of 0.492 across 56 inferred mice."
+}

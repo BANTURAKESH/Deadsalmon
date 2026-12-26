@@ -1,0 +1,5 @@
+{
+  "auc": 0.552,
+  "signal": "inconclusive",
+  "summary": "On people not seen in training, the AUC is about 0.55 (rough 95% interval 0.44 to 0.66; permutation p about 0.16), so these data do not show that gene expression predicts the diagnosis, nor rule out a weak effect. Splitting rows at random gives misleadingly high AUCs (up to 0.93) because samples from the same person land in both training and test. There is no donor column, so people were inferred from expression similarity (about 68 groups); please get the real donor IDs and rerun."
+}

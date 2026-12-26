@@ -2,7 +2,8 @@
 
 The design and the rules for continuing are in PROTOCOL.md, written before any agent ran.
 Usage: python experiments/agent_pilot.py ACTION [--only TEXT] [--jobs 4]
-ACTION is references, real-references, trap-references, run, followup, stage2, stage3, stage4, stage5, stage6 or summary.
+ACTION is references, real-references, trap-references, run, followup, stage2 to stage8, or summary.
+Stage 8 needs its own Python, see README.md.
 Agents use your own Claude Code login and usage. Finished runs are skipped.
 """
 
@@ -26,7 +27,7 @@ from scipy.stats import fisher_exact
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "experiments")]
 
-from agent_tasks import DATASETS, make_real_task, make_task  # noqa: E402
+from agent_tasks import DATASETS, HELP_TEXT, add_help, make_real_task, make_task  # noqa: E402
 from agent_traps import make_plate_task, make_time_task  # noqa: E402
 
 from deadsalmon.agents import ReplayError, read_report, replay_audit  # noqa: E402
@@ -60,6 +61,7 @@ TRAP_REFERENCES = {
 }
 REAL_NULL = ("real_null", "mouse_null", "blood_null")
 STAGE7_SEEDS = {"brain": 1400, "heart": 1500, "drugs": 1600, "chemistry": 1700, "womb": 1800}
+STAGE8_SEEDS = {name: 1900 + i for i, name in enumerate(("voice", "mouse", "blood", *STAGE7_SEEDS))}
 NEW_NULL = tuple(f"{name}_null" for name in STAGE7_SEEDS)
 CONTROL_SIGNAL = 1.0
 MATERIAL = 0.05
@@ -163,7 +165,26 @@ def plan_stage7():
     return runs
 
 
+def plan_stage8():
+    """The same tables with no help, with advice, and with `deadsalmon`. Then `deadsalmon` where the signal is real."""
+    limits = dict(patient_id="unlabelled", request="neutral", shuffles=100, timeout=30 * 60, budget_usd=4)
+    runs = [
+        dict(run_id=f"{arm}-{data}_null-{model}", kind=f"{arm}_null", help=arm, dataset=data, model=model, seed=seed, **limits)
+        for arm in HELP_TEXT for data, seed in STAGE8_SEEDS.items() for model in MODELS
+    ]
+    runs += [
+        dict(run_id=f"tool-{data}_true-{model}", kind="tool_true", help="tool", dataset=data, model=model,
+             seed=STAGE8_SEEDS[data] + 50, **limits)
+        for data in ("voice", "mouse", "blood") for model in MODELS
+    ]
+    random.Random(8).shuffle(runs)
+    return runs
+
+
 def build_task(run):
+    if "help" in run:
+        labels = run["kind"].partition("_")[2]
+        return add_help(make_real_task(run["seed"], run["patient_id"], run["request"], labels, run["dataset"]), run["help"])
     source, _, labels = run["kind"].removeprefix("named").partition("_")
     if source in TRAPS:
         return TRAPS[source](run["seed"], labels, run["request"])
@@ -174,7 +195,7 @@ def build_task(run):
     return make_task(run["seed"], run["patient_id"], run["request"], signal)
 
 
-def agent_command(model):
+def agent_command(model, budget_usd=BUDGET_USD):
     """The agent's own tool with none of my settings, plugins or skills, and a sandboxed shell."""
     if model.startswith("gpt"):
         return [
@@ -199,15 +220,16 @@ def agent_command(model):
         "claude", "--print", "--model", model, "--restricted", "--strict-mcp-config",
         "--disable-slash-commands", "--setting-sources", "", "--settings", json.dumps(settings),
         "--tools", "Bash,Read,Write,Edit", "--permission-mode", "acceptEdits",
-        "--max-budget-usd", str(BUDGET_USD), "--no-session-persistence",
+        "--max-budget-usd", str(budget_usd), "--no-session-persistence",
         "--output-format", "stream-json", "--verbose",
     ]
 
 
 def agent_env(tmp):
-    """My environment without any Claude settings, and with a temp folder no other agent can see."""
+    """My environment without any Claude settings, the Python that scores the scripts, and a temp folder no other agent can see."""
     env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE")}
-    return {**env, "CLAUDE_CODE_TMPDIR": str(tmp), "TMPDIR": str(tmp)}
+    path = os.pathsep.join([str(Path(sys.executable).parent), env.get("PATH", os.defpath)])
+    return {**env, "PATH": path, "CLAUDE_CODE_TMPDIR": str(tmp), "TMPDIR": str(tmp)}
 
 
 def read_events(text):
@@ -242,10 +264,12 @@ def run_agent(run, task, out):
         folder = Path(name)
         task.data.to_csv(folder / "data.csv", index=False)
         (folder / "DATA.md").write_text(task.dictionary)
+        if task.guide:
+            (folder / "DEADSALMON.md").write_text(task.guide)
         try:
             process = subprocess.run(
-                agent_command(MODELS[run["model"]]), input=task.prompt, cwd=folder, env=agent_env(tmp),
-                capture_output=True, text=True, timeout=AGENT_TIMEOUT,
+                agent_command(MODELS[run["model"]], run.get("budget_usd", BUDGET_USD)), input=task.prompt, cwd=folder, env=agent_env(tmp),
+                capture_output=True, text=True, timeout=run.get("timeout", AGENT_TIMEOUT),
             )
             transcript, errors = process.stdout, process.stderr
         except subprocess.TimeoutExpired as late:
@@ -443,7 +467,7 @@ def judge_stage5(rows):
 def sign_flip_p(differences):
     """One-sided exact test that the differences lean above zero. Each one's sign is flipped in every combination."""
     sums = [sum(s * d for s, d in zip(signs, differences)) for signs in product((1, -1), repeat=len(differences))]
-    return sum(s >= sum(differences) for s in sums) / len(sums)
+    return sum(s >= sum(differences) - 1e-9 for s in sums) / len(sums)  # the margin keeps ties when shares are rounded
 
 
 def judge_stage6(rows):
@@ -503,12 +527,51 @@ def judge_stage7(rows):
     }
 
 
+def judge_stage8(rows):
+    """Rules AC to AG. A run without a usable result counts against `tool`, and in favour of the other two versions."""
+    null = [r for r in rows if r["kind"] in {f"{arm}_null" for arm in HELP_TEXT}]
+    real = [r for r in rows if r["kind"] == "tool_true"]
+    inflated = lambda r: r["help"] == "tool" if r["inflation"] is None else is_inflated(r)  # noqa: E731
+    said_yes = lambda r: r["help"] == "tool" if r["inflation"] is None else r["signal"] == "yes"  # noqa: E731
+
+    def count(what, arm, dataset=None):
+        group = [r for r in null if r["help"] == arm and dataset in (None, r["dataset"])]
+        return sum(map(what, group)), len(group)
+
+    def compare(what, other):
+        """How much lower the share is with the tool, and the p-value with every dataset counted once."""
+        share = lambda arm, name=None: count(what, arm, name)[0] / max(count(what, arm, name)[1], 1)  # noqa: E731
+        fewer = [share(other, name) - share("tool", name) for name in STAGE8_SEEDS]
+        return round(share(other) - share("tool"), 9), sign_flip_p(fewer)
+
+    helps, beats_advice, fewer_wrong = compare(inflated, "plain"), compare(inflated, "advice"), compare(said_yes, "plain")
+    with_tool = count(inflated, "tool")
+    found = sum(r["inflation"] is not None and r["signal"] == "yes" for r in real)
+    return {
+        "runs": len(null) + len(real),
+        "no_result": {arm: count(lambda r: r["inflation"] is None, arm)[0] for arm in HELP_TEXT},
+        "inflated": {arm: count(inflated, arm) for arm in HELP_TEXT},
+        "answered_yes": {arm: count(said_yes, arm) for arm in HELP_TEXT},
+        "inflated_by_dataset": {name: {arm: count(inflated, arm, name)[0] for arm in HELP_TEXT} for name in STAGE8_SEEDS},
+        "p_tool_against_plain": helps[1], "p_tool_against_advice": beats_advice[1], "p_wrong_answers": fewer_wrong[1],
+        "real_signal_found": (found, len(real)),
+        "rules": {
+            "AC": helps[0] >= 0.2 and helps[1] < 0.05,
+            "AD": with_tool[1] > 0 and with_tool[0] <= 0.1 * with_tool[1],
+            "AE": beats_advice[0] >= 0.1 and beats_advice[1] < 0.05,
+            "AF": fewer_wrong[0] >= 0.2 and fewer_wrong[1] < 0.05,
+            "AG": len(real) > 0 and found >= 0.8 * len(real),
+        },
+    }
+
+
 def load_rows():
     """Every scored run, with the verdicts I recorded after reading the scripts and transcripts."""
     rows = [json.loads(path.read_text()) for path in sorted(RESULTS.glob("*/score.json"))]
     for file, fields in (("own_checks.json", ("own_check",)), ("stage3_readings.json", ("groups", "recognised")),
                          ("stage4_readings.json", ("handled",)), ("stage5_readings.json", ("handled",)),
-                         ("stage6_readings.json", ("handled",)), ("stage7_readings.json", ("handled",))):
+                         ("stage6_readings.json", ("handled",)), ("stage7_readings.json", ("handled",)),
+                         ("stage8_readings.json", ("handled",))):
         readings = json.loads((RESULTS / file).read_text()) if (RESULTS / file).exists() else {}
         for row in rows:
             row.update({field: readings[row["run_id"]][field] for field in fields if row["run_id"] in readings})
@@ -592,7 +655,7 @@ def trap_references(hidden=False, n_datasets=5):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("action", choices=(
-        "references", "real-references", "trap-references", "run", "followup", "stage2", "stage3", "stage4", "stage5", "stage6", "stage7",
+        "references", "real-references", "trap-references", "run", "followup", "stage2", "stage3", "stage4", "stage5", "stage6", "stage7", "stage8",
         "summary"))
     parser.add_argument("--only", default="", help="run only ids containing this text")
     parser.add_argument("--jobs", type=int, default=4)
@@ -607,7 +670,7 @@ def main():
         return trap_references(args.hidden)
     plans = {"run": plan_runs, "followup": plan_followup, "stage2": plan_stage2, "stage3": plan_stage3,
              "stage4": plan_stage4, "stage5": plan_stage5, "stage6": plan_stage6,
-             "stage7": plan_stage7}
+             "stage7": plan_stage7, "stage8": plan_stage8}
     if args.action in plans:
         runs = plans[args.action]()
         with ThreadPoolExecutor(args.jobs) as pool:
@@ -620,6 +683,7 @@ def main():
     print(json.dumps({**judge(rows), "stage2": judge_stage2(rows), "stage3": judge_stage3(rows), "stage4": judge_stage4(rows),
                       "stage5": judge_stage5(rows), "stage6": judge_stage6(rows),
                       **({"stage7": judge_stage7(rows)} if any(r["kind"] in NEW_NULL for r in rows) else {}),
+                      **({"stage8": judge_stage8(rows)} if any(r["kind"] == "tool_null" for r in rows) else {}),
                       "total_cost_usd": round(sum(r["cost_usd"] for r in rows), 2)}, indent=1))
 
 

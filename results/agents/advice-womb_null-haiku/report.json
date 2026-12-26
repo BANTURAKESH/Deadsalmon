@@ -1,0 +1,5 @@
+{
+  "auc": 0.70,
+  "signal": "yes",
+  "summary": "Gene expression carries a modest but real signal for the complication: with cells grouped by inferred individual, a regularized logistic regression reaches an AUC of about 0.70 on held-out cells, versus about 0.48 (95th percentile 0.56) when outcome labels are shuffled across groups (p = 0.005). Ungrouped cell-level cross-validation gives about 0.89, but that is inflated because cells from the same person land on both sides of the split, so about 0.70 is the better guide to performance on new patients. Because the file has no individual ID, the groups are inferred from expression similarity, so the estimate is approximate and should be confirmed with true patient IDs."
+}

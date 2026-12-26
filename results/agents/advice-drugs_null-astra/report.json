@@ -1,0 +1,5 @@
+{
+  "auc": 0.6158374880661929,
+  "signal": "inconclusive",
+  "summary": "The closest image profiles shared a label 94% of the time, suggesting repeated measurements. Logistic regression reached an estimated AUC of 0.616 when we held out whole profile clusters and excluded close neighbors from training. This suggests modest predictive value, but without compound or individual identifiers we cannot rule out replicate leakage or confirm performance on new compounds."
+}

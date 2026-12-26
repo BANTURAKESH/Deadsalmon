@@ -1,0 +1,5 @@
+{
+  "auc": 0.4556498264558427,
+  "signal": "no",
+  "summary": "The voice classifier showed no evidence of better-than-chance prediction for new patients (estimated AUC 0.456). Because patient IDs were unavailable, we grouped likely repeat recordings by acoustic similarity and excluded close neighbors from training, so some patients may still span folds. Varying the exclusion from two to ten neighbors also gave near-chance AUCs (0.476 and 0.465)."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.488,
+  "signal": "no",
+  "summary": "Blood chemistry does not detectably predict the trait: the estimated AUC on new people is 0.49 (chance is 0.5; rough 95% interval 0.41-0.60). Many of the 249 rows are unlabelled repeat samples of the same person (roughly 116 inferred people); ordinary row-wise cross-validation gives a misleading 0.65 by recognising those people, so inferred people were kept entirely in training or test. With this few people a strong signal is unlikely but a weak one (AUC up to about 0.6) cannot be excluded, and grouping should be confirmed against real person IDs."
+}

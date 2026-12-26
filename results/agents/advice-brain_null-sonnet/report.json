@@ -1,0 +1,5 @@
+{
+  "auc": 0.6,
+  "signal": "inconclusive",
+  "summary": "Expected AUC on new patients is about 0.60 (rough 95% interval 0.51 to 0.73; permutation p about 0.08), so there is a hint of signal but not enough to say gene expression predicts the diagnosis. Many samples appear to come from the same people (about 80 individuals behind 173 samples, inferred from expression similarity), and ignoring this inflates the AUC to about 0.78. Please get the donor IDs to confirm the grouping, and more donors to settle the question."
+}

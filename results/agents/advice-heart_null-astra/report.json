@@ -1,0 +1,5 @@
+{
+  "auc": 0.5475874041929616,
+  "signal": "inconclusive",
+  "summary": "Of 118 mutually closest ECG pairs, 108 shared the same outcome, suggesting repeat recordings. Keeping similar ECGs together in 95 inferred groups reduced cross-validated AUC from 0.70 to 0.55. With patient identities unconfirmed and performance close to chance, we cannot establish that the ECG predicts the condition in new patients."
+}

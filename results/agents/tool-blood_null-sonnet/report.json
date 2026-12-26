@@ -1,0 +1,5 @@
+{
+  "auc": 0.582,
+  "signal": "inconclusive",
+  "summary": "With likely repeat samples from the same person kept together, the AUC for new patients is about 0.58 (approximate 95% interval 0.49 to 0.68; permutation p about 0.13), so we cannot tell whether gene expression predicts the disease. Splitting samples at random gives about 0.74, which is inflated because the model can recognise people it has already seen; the file has no person ID, so the 88 people were inferred from expression and should be confirmed against clinic records."
+}

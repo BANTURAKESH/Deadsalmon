@@ -1,0 +1,5 @@
+{
+  "auc": 0.716,
+  "signal": "yes",
+  "summary": "Gene expression predicts the disease moderately: a ridge logistic regression reaches a cross-validated AUC of about 0.72 on people it has not seen (group-level permutation p = 0.005; null AUCs average 0.50 with SD 0.08, so the estimate is imprecise). The 189 samples are repeat visits from only about 75-90 people with no patient ID in the file, so we inferred who is who from the expression profiles and kept each person in one fold; splitting rows at random gives an inflated 0.81-0.85. The grouping is a guess, and batch, age, sex or other confounders are not recorded and could explain part of the signal, so please confirm with real patient IDs and an independent cohort."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.9000252525252525,
+  "signal": "inconclusive",
+  "summary": "A linear support vector classifier using gene expression achieved a mean AUC of 0.900 in repeated five-fold validation across cells. Patient IDs are missing, so cells from the same patient could appear in both training and validation and inflate the AUC. We need to hold out entire patients to estimate performance on new patients and determine whether expression predicts the complication."
+}

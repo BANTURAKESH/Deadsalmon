@@ -1,0 +1,5 @@
+{
+  "auc": 0.5391360134191351,
+  "signal": "inconclusive",
+  "summary": "Regularized logistic regression reached an estimated AUC of 0.539 in repeated five-fold validation with similar ECGs held out together. Shuffled outcomes averaged 0.514, so the small advantage over chance is inconclusive. Without patient IDs, repeat recordings could still cross folds and inflate the estimate for new patients."
+}

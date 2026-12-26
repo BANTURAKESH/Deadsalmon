@@ -1,0 +1,5 @@
+{
+  "auc": 0.689,
+  "signal": "yes",
+  "summary": "A regularised linear model on the 432 image features separates inhibitors from receptor-acting compounds with an AUC of about 0.69 on compounds it has never seen (repeated 5-fold cross-validation, 95% CI roughly 0.66-0.76; a group-level label permutation null sits at 0.51 +/- 0.05, so the signal is real but modest). The headline caveat: the table has no compound column, yet about a third of the rows are near-duplicate repeat measurements of the same compound, and an ordinary row-wise cross-validation scores ~0.83 simply by recognising a compound's own replicate in the training set. We recover the replicate structure from the features (deadsalmon.find_groups, 266 groups in 720 rows) and hold whole groups out together, which is what drops the estimate to 0.69 - treat that, not 0.83, as the number for new compounds; deadsalmon replay confirmed no residual inflation (0.508 on shuffled outcomes)."
+}

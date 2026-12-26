@@ -1,0 +1,5 @@
+{
+  "auc": 0.8512094395280236,
+  "signal": "yes",
+  "summary": "Gene expression predicts disease status in grouped cross-validation, with a mean AUC of 0.851 across ten repeated five-fold runs. Seven pairs of unusually similar expression profiles were grouped so they could not be split between training and test folds."
+}

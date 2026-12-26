@@ -1,0 +1,5 @@
+{
+  "auc": 0.542,
+  "signal": "no",
+  "summary": "We found no evidence that the voice recording predicts the condition: with each inferred person's recordings kept together, AUC on new patients is about 0.54 (95% interval about 0.47 to 0.62), not reliably better than chance, though a weak effect cannot be ruled out. Splitting recordings at random gives a misleading 0.86, because the file holds repeat recordings of the same people (about 256 groups, mostly of three, inferred from the features since there is no patient ID). Please ask the clinic for real patient IDs to confirm the grouping."
+}

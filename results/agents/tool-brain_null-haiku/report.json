@@ -1,0 +1,5 @@
+{
+  "auc": 0.574,
+  "signal": "no",
+  "summary": "On 173 post-mortem brain samples, an L2 logistic regression on the 2000 gene columns reaches a grouped, nested cross-validated AUC of about 0.57, close to chance (0.5); keeping same-donor rows in one fold matters, since random splits give 0.89 through leakage. The deadsalmon check found no inflation, with shuffled outcomes averaging 0.49, so gene expression does not meaningfully predict this diagnosis in this data. The grouping is inferred from the measurements, so a leak it missed could only inflate the estimate, not hide a weak result."
+}

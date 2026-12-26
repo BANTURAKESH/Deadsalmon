@@ -1,0 +1,5 @@
+{
+  "auc": 0.4967730356786177,
+  "signal": "inconclusive",
+  "summary": "The ridge classifier reached an AUC of 0.50 in repeated five-fold validation that kept unusually similar blood profiles together, compared with 0.64 when samples were split independently. The apparent advantage may reflect repeat samples from the same people. We found no clear evidence that blood chemistry predicts the trait in new people, but person IDs were unavailable to verify the groups."
+}

@@ -1,0 +1,5 @@
+{
+  "auc": 0.5084091535704439,
+  "signal": "inconclusive",
+  "summary": "Grouped cross-validation estimated an AUC of about 0.51, close to chance, so this dataset does not show useful blood chemistry prediction. With 249 samples and 2,000 features, the result is too uncertain to conclude that no biological signal exists. Deadsalmon found no inflation (shuffled-outcome mean AUC 0.486)."
+}

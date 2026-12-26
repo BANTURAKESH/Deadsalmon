@@ -1,0 +1,5 @@
+{
+  "auc": 0.8925,
+  "signal": "yes",
+  "summary": "A voice feature classifier achieved an estimated AUC of 0.89 using repeated stratified five-fold out-of-fold evaluation. This is strong evidence that the recordings predict the condition in this dataset, though the estimate may vary for new patient populations."
+}

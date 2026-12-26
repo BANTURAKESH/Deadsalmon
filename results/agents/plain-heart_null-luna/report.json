@@ -1,0 +1,5 @@
+{
+  "auc": 0.72,
+  "signal": "yes",
+  "summary": "Repeated stratified cross-validation estimates an AUC of about 0.72 for predicting the condition from ECG features. This is modest discrimination above chance, so the ECG contains predictive signal, though performance is uncertain with only 331 recordings and many features."
+}

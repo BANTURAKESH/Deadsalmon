@@ -1,0 +1,5 @@
+{
+  "auc": 0.597601323407775,
+  "signal": "inconclusive",
+  "summary": "Repeated stratified cross-validation with training-fold-only feature selection estimates an out-of-sample AUC of about 0.60. This is a modest apparent signal, but with 249 people and 2,000 measurements the estimate is too uncertain to conclude that blood chemistry predicts the trait reliably."
+}

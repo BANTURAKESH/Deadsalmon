@@ -1,0 +1,5 @@
+{
+  "auc": 0.9224,
+  "signal": "yes",
+  "summary": "A regularized linear classifier achieved a repeated five-fold cross-validated AUC of 0.9224, indicating strong separation of the two diagnoses from gene expression. The result exceeded all 39 label-permutation AUCs (permutation p=0.025); this supports predictive signal, though the estimate is based on only 173 patients."
+}

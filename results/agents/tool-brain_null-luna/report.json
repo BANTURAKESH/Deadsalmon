@@ -1,0 +1,5 @@
+{
+  "auc": 0.5095148753685339,
+  "signal": "no",
+  "summary": "Grouped cross-validation across inferred individuals estimated an AUC of 0.51, close to chance, so these gene-expression measurements do not show useful diagnostic prediction in this dataset. The deadsalmon shuffled-outcome check found no inflation, though the estimate remains limited by the small number of independent individuals."
+}

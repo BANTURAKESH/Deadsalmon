@@ -1,0 +1,5 @@
+{
+  "auc": 0.654,
+  "signal": "yes",
+  "summary": "Gene expression predicts the diagnosis only weakly: with rows from the same donor kept together in cross-validation, the estimated AUC on new patients is about 0.65 (permutation p ≈ 0.01, null AUC ≈ 0.50). The dataset contains repeated samples from the same individuals, and ignoring this (random splits) inflates the AUC to about 0.9, so that figure should not be quoted."
+}

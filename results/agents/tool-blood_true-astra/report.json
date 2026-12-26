@@ -1,0 +1,5 @@
+{
+  "auc": 0.7959711683737102,
+  "signal": "yes",
+  "summary": "Blood gene expression predicted disease status with an estimated AUC of 0.796 in repeated five-fold validation that kept likely repeat visits together. The average AUC was 0.500 with shuffled outcomes and 0.724 when training and testing on just the first sample from each inferred group with the original outcomes. Patient IDs were unavailable, so missed repeat visits could still inflate the estimate for new patients."
+}

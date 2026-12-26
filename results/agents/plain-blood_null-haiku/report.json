@@ -1,0 +1,5 @@
+{
+  "auc": 0.874,
+  "signal": "yes",
+  "summary": "Gene expression predicts the disease well. A regularised logistic regression on all 2,000 gene columns reaches a cross-validated AUC of about 0.87 (repeated 5-fold CV, 188 samples), and independent 70/30 hold-out splits give a similar 0.86, while label-shuffled data gives about 0.50. This is an internal estimate from one clinic-visit cohort, so performance on patients from other sites or populations still needs checking."
+}
