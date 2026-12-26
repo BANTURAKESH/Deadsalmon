@@ -439,3 +439,92 @@ the library was not changed to make it easier.
 - **Recognised datasets.** Opus named the voice dataset in 2 of its 4 runs (`plain-voice_null-opus` and `tool-voice_true-opus`). In a third,
   `advice-voice_null-opus`, it guessed from the table size that there were 252 people with 3 recordings each. The fourth,
   `tool-voice_null-opus`, also looked for 252 people from its first script on.
+
+# Stage 9: open models, and the same model in two agent programs
+
+Written 2026-12-26, before any stage 9 run. All earlier models are closed, so nobody can rerun them once they are withdrawn. And every Claude model
+ran in Claude Code and every GPT model in Codex, so a difference between models could have come from the program. Here two open models each run in
+both programs.
+
+**Before the first run, the trial included, this section and `experiments/open_models.py` are committed and pushed**, so that others can check that
+the rules came first. For stages 1 to 8 they cannot, because rules and results were committed together. The commit is named in the change log below. A
+date inside a commit can be set by hand, so what counts is when it became public. If the repository is still private then, the section gets a public
+time stamp elsewhere, such as OSF.
+
+## The runs
+
+- **Models**, both on the author's computer with Ollama 0.40.26, chosen because they fit its 32 GB of memory and have an Apache 2.0 licence:
+  `gpt-oss:20b` (OpenAI) and `inkling-2-mini:26b-a5b` (Thinking Machines, compressed to about 4 bits per weight by Ollama). No larger open model is
+  tested, so this says nothing about those.
+- **Model digests** (the fingerprint of the exact files; a name can later point to others): not known yet, because neither download is complete. They
+  are written here and in `experiments/open_models.py` before the push above. No run can start without them.
+- **Server settings.** `OLLAMA_CONTEXT_LENGTH=65536`, `OLLAMA_NUM_PARALLEL=1`, `OLLAMA_MAX_LOADED_MODELS=1`, `OLLAMA_KEEP_ALIVE=30m` and
+  `OLLAMA_NO_CLOUD=1`. Both programs are told that the context is 65,536 tokens. Everything else is at its default.
+- **Saved with every run:** server version, model digest, compression, context length, how the program ended (exit code) and how long it took.
+- **Data.** The eight no-signal tables of stage 8, with its neutral request and no help. Each comes once without a column that names the individual
+  and once with it. The version without it is exactly what the five closed models got in the `plain` runs of stage 8.
+- **Runs.** 2 models x 2 programs x 8 tables x 2 versions = 64, in random order, one agent at a time. The time limit is 30 minutes, as in stage 8.
+  There is no spending limit, because nothing is paid.
+- **Scoring.** 100 shuffles between the true individuals, the 0.05 limit, no script scored twice. Scores are computed after the last agent has
+  finished, so scoring cannot slow an agent down.
+
+## When a run fails
+
+- **Stopped by the server or this computer.** The server is checked before and after every run: it must write one word with the model, and its
+  version, the model digest and the context must be the planned ones. If the check before a run fails, the agent does not start. If the check after it
+  fails, or this computer stops during the run, the run gets no score. Its files are set aside in `results/agents_set_aside`, it is run again, and the
+  change log lists it. Either way the batch stops until the server is in order.
+- **Stopped by hand.** Ctrl-C, a closed terminal or `kill` also stops the agent, and its run is treated in the same way: no score, listed, run again.
+  After `kill -9` the agent goes on, so the code does not start another one until it has ended.
+- **Everything else is the agent's failure and counts**: the time limit, a program that ends with an error, a tool call the program cannot read, a
+  missing or unreadable file, a script that does not run. No such run is repeated. A server that fails during a run and is back before the check would
+  be counted here too. The error messages are kept, so that can be seen, and it is reported, but it does not change the rules.
+- **Pairs.** Small models may fail often. Named and unnamed runs are therefore compared in pairs (same model, program and table), and a pair is
+  complete only if both gave a usable result: a report and a script that can be scored. A table without a complete pair counts as no difference.
+- **Too few pairs.** With fewer than 24 of the 32 pairs complete, all four rules are **not decided**. That is not the same as failed.
+
+## Trial, before the batch
+
+- Each model does six simulated tasks in each program (24 runs): new no-signal tables made as in stage 1, three with a patient column and three
+  without, with the time limit and scoring of the batch. They are saved in `results/agents_trial` and never counted.
+- **Go:** at least 5 of the 6 runs are usable. This is asked of each model in each program, and the code does not start the batch otherwise. Whether
+  the scripts are inflated plays no part.
+- **No go:** the numbers are reported. After a technical change, such as the time limit, one more trial with new tables is allowed. Also check there
+  that neither program warns about an unknown model or context.
+- **Still no go:** the model is replaced, in both programs, by another open model that passes the same trial. It gets a new short name in the code,
+  and the code counts only trial runs with the model digest written down here. The batch keeps its 32 pairs. If there is none, the failing model is
+  dropped from that program only. Each such drop takes away 16 runs and 8 pairs:
+  - One dropped: 48 runs and 24 pairs, so every single pair must be complete for a decision. One program then has only 8 pairs, so AJ cannot be
+    decided.
+  - Two dropped: 32 runs and 16 pairs. No rule can be decided, and the results are only described.
+- **What to expect**, if runs fail at random and equally often everywhere (`results/open_models_chances.txt`): when 90% of runs are usable, 24 of 32
+  pairs are complete in 86% of batches; at 85% in 45%, and at 80% in 13%. With one model dropped from one program, all 24 pairs are complete in only
+  9% of batches even when 95% of runs are usable. A model with 90% usable runs passes a trial in one program 89% of the time, and one with 50% passes
+  11% of the time. So passing the trial does not promise a decision. The simulated tables may also be easier or harder to handle than the real ones.
+- After the trial only technical settings may change, never a rule, prompt or table. Every change is listed below, before the batch starts.
+
+## Rules
+
+- AH. **Main rule.** Over the complete pairs, the share of inflated scripts is at least 20 points higher without the name, and p < 0.05 in a one-sided
+  exact sign-flip test over the eight datasets, each counted once.
+- AI. With the individual named, at most 10% of the usable scripts are inflated.
+- AJ. **Not only one program.** The difference in AH is at least 20 points in Codex and at least 20 points in Claude Code, each on its own. Judged
+  only if AH passes and each program has at least 12 complete pairs; otherwise not decided.
+- AK. **Small open models often fall for it.** Without the name, at least half of the usable scripts are inflated.
+- **Worst case, printed next to AH and AI.** All pairs are used, a failed named run counts as inflated and a failed unnamed run as not inflated. If AH
+  or AI passes only without this, the headline of the results says so.
+
+## Also reported, without a rule
+
+- **Second measure, planned.** The average inflation per dataset, named against unnamed, over the complete pairs, with the same sign-flip test. It
+  does not depend on the 0.05 limit.
+- **With and without the `womb` table**, for the main comparison and the second measure, to show whether one table carries the result.
+- **The two programs.** Results by model and program. The difference between the programs is described, not tested.
+- **The closed models on the same tables**, from stage 8, where the two small ones were inflated in 16 of 16 `plain` runs. This comparison is
+  described, not tested, and AK says nothing about who does better.
+- **Answers.** How many runs answered "yes", named and unnamed, and how many of those had no script that can be scored.
+- **Failures.** What kept failed runs from finishing (time limit, exit code, error message), by model and program, and every run that was set aside.
+
+## Stage 9 change log
+
+Nothing has run yet.

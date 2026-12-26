@@ -1,0 +1,11 @@
+usable runs  one passes trial  all four pass  24 of 32 pairs  24 of 24 pairs
+        98%             99.4%          97.7%          100.0%           37.9%
+        95%             96.7%          87.5%           99.7%            8.5%
+        90%             88.6%          61.5%           86.1%            0.6%
+        85%             77.6%          36.4%           45.2%            0.0%
+        80%             65.5%          18.4%           13.2%            0.0%
+        75%             53.4%           8.1%            2.3%            0.0%
+        50%             10.9%           0.0%            0.0%            0.0%
+
+one passes trial: one model in one program has at least 5 of 6 usable trial runs. 24 of 32 pairs: at least 24 are complete.
+24 of 24 pairs: all are complete, which is needed when one model was dropped from one program.
