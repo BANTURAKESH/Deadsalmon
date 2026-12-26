@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from functools import partial
 
 import numpy as np
-from scipy import stats
+from scipy import sparse, stats
 
 from .groups import find_groups
 
@@ -357,10 +357,30 @@ def audit(pipeline: Callable, X, y, *, groups=None, strata=None, order=None, n_n
         ahead=int(np.sum(gain > rounding)))
 
 
+def _copy(X):
+    """A deep copy in which sparse tables and DataFrames, also those inside lists and dicts, are copied by their own `copy`.
+
+    A subset of an AnnData table needs that: `deepcopy` gives the whole table that it was taken from.
+    """
+    copied, waiting, seen = {}, [X], set()
+    while waiting:
+        part = waiting.pop()
+        if id(part) in seen:
+            continue
+        seen.add(id(part))
+        if sparse.issparse(part) or hasattr(part, "iloc"):
+            copied[id(part)] = part.copy()
+        elif isinstance(part, dict):
+            waiting.extend(part.values())
+        elif isinstance(part, (list, tuple)):
+            waiting.extend(part)
+    return deepcopy(X, copied)  # which takes the parts that are already copied from here
+
+
 def _score(function, X, y):
     """One call on fresh copies, so a pipeline that edits its data cannot affect the next call."""
     try:
-        X = deepcopy(X)
+        X = _copy(X)
     except Exception:  # such as an open file, which the pipeline then gets as it is
         pass
     score = function(X, y.copy("K"))

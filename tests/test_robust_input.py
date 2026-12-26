@@ -253,6 +253,63 @@ def test_nested_data_is_copied_too(X, first):
     assert np.array_equal(audit(edits, X, Y, n_null=3, check_groups=False).null_scores, [1, 1, 1])
 
 
+class SparseSubset(sparse.csr_matrix):
+    """Like a subset of an AnnData table: `deepcopy` gives the whole table it came from, and only `copy` gives the subset."""
+
+    def __deepcopy__(self, memo):
+        return sparse.csr_matrix(rows())
+
+    def copy(self):
+        return sparse.csr_matrix(self)
+
+
+class TableSubset(pd.DataFrame):
+    def __deepcopy__(self, memo=None):
+        return pd.DataFrame(rows())
+
+    def copy(self, deep=True):
+        return pd.DataFrame(self.to_numpy().copy())
+
+
+@pytest.mark.parametrize("kind", [SparseSubset, TableSubset])
+@pytest.mark.parametrize("wrap", [lambda X: X, lambda X: [X], lambda X: (X, X), lambda X: {"rna": {"counts": X}}, lambda X: Bunch(rna=X)])
+def test_a_subset_of_a_table_does_not_turn_back_into_the_whole_table(kind, wrap):
+    subset, seen = rows()[::-1], []  # the same shape, so a mix-up would give no error
+
+    def pipeline(X, y):
+        while isinstance(X, (dict, list, tuple)):
+            X = next(iter(X.values())) if isinstance(X, dict) else X[0]
+        seen.append(X.toarray() if sparse.issparse(X) else X.to_numpy())
+        return 0.5
+
+    audit(pipeline, wrap(kind(subset)), Y, n_null=2, check_groups=False)
+    assert len(seen) == 3 and all(np.array_equal(each, subset) for each in seen)
+
+
+def test_data_that_contains_itself_can_be_copied():
+    X = [rows()]
+    X.append(X)
+    assert audit(lambda X, y: float(X[1] is X), X, Y, n_null=2, check_groups=False).real_score == 1
+
+
+@pytest.mark.parametrize("make", [np.array, sparse.csr_matrix, sparse.csc_matrix])
+def test_subsets_of_real_anndata_tables_stay_subsets(make):
+    anndata = pytest.importorskip("anndata")
+    table = anndata.AnnData(make(rows()), obs=pd.DataFrame({"age": np.arange(60.0)}, index=[str(i) for i in range(60)]))
+    table.layers["counts"] = table.X.copy()
+    chosen = np.random.default_rng(0).permutation(60)[:40]
+    subset, genes = table[chosen], table[chosen, :2]
+
+    def content(X):
+        return X.toarray() if sparse.issparse(X) else np.asarray(X)
+
+    for part, expected in ((subset.X, rows()[chosen]), (subset.layers["counts"], rows()[chosen]), (genes.X, rows()[chosen, :2]),
+                           (subset.obs, chosen[:, None])):
+        seen = []
+        audit(lambda X, y: seen.append(content(X)) or 0.5, part, Y[chosen], n_null=2, check_groups=False)  # noqa: B023
+        assert len(seen) == 3 and all(np.array_equal(each, expected) for each in seen)
+
+
 def test_data_that_cannot_be_copied_is_passed_as_it_is():
     file = open(__file__)
     with file:
