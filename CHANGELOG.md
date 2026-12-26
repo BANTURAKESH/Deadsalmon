@@ -41,6 +41,7 @@ scores are unchanged (`experiments/same_shuffles.py`).
   was sparse, or the rows in their old order, mostly without any error. The same happened with `.obs` and `.layers`.
 - `strata` and outcomes can be text with older numpy too, such as every version for Python 3.10.
 - Messages about folds with one class say that shuffled `StratifiedGroupKFold` causes them before scikit-learn 1.8.
+- The README has examples for regression and for single-cell data.
 - The source archive has the documentation and the library's own tests.
 - The JSON output has `reasons`. Its `flagged` still means clearly above chance, whatever the margin.
 

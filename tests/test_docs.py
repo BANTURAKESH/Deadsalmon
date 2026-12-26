@@ -1,10 +1,15 @@
 """The documentation does what it says: its examples run, its links work, and versions agree."""
 
 import re
+import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
+import pandas as pd
 import pytest
+import scipy.sparse
+from sklearn.model_selection import StratifiedKFold
 
 import deadsalmon
 from deadsalmon.cli import main
@@ -14,16 +19,38 @@ PAGES = [ROOT / name for name in ("README.md", "CONTRIBUTING.md", "CHANGELOG.md"
 BLOCKS = re.findall(r"```python\n(.*?)```", (ROOT / "README.md").read_text(), flags=re.S)
 SCRIPT = next(block for block in BLOCKS if "sys.argv" in block)
 TABLE = next(block for block in BLOCKS if "data.csv" in block)
+CELLS = next(block for block in BLOCKS if "read_h5ad" in block)
 OURS = "https://github.com/BANTURAKESH/deadsalmon/blob/main/"  # the README is also shown on PyPI, where short links break
 
 
 def test_the_python_examples_print_what_their_comments_say(capsys):
     names = {}
     for block in BLOCKS:
-        if block not in (SCRIPT, TABLE):
+        if block not in (SCRIPT, TABLE, CELLS):
             exec(block, names)
     promised = re.findall(r"^print\(.*\)  # (.*)$", "".join(BLOCKS), flags=re.M)
-    assert capsys.readouterr().out.splitlines() == promised and len(promised) == 3
+    assert capsys.readouterr().out.splitlines() == promised and len(promised) == 4
+
+
+@pytest.mark.parametrize("split, said", [("cv=StratifiedGroupKFold(5)", "no inflation found"), ("cv=StratifiedKFold(5, shuffle=True, random_state=0)", "inflated")])
+def test_the_single_cell_example_runs_and_catches_split_donors(split, said, tmp_path, capsys, monkeypatch):
+    rng = np.random.default_rng(0)
+    donor = np.repeat(np.arange(20), 30)
+    counts = scipy.sparse.csr_matrix(rng.poisson(rng.gamma(1, 1, size=(20, 200))[donor]).astype(float))
+    about = pd.DataFrame({"donor": donor, "disease": np.where(donor % 2, "sick", "healthy")}, index=[f"cell{i}" for i in range(600)])
+    try:
+        import anndata
+    except ImportError:  # it is not installed on GitHub, where a stand-in has the two parts that the example uses
+        made_up = SimpleNamespace(X=counts, obs=about)
+        monkeypatch.setitem(sys.modules, "anndata", SimpleNamespace(read_h5ad=lambda path: made_up))
+    else:
+        anndata.AnnData(counts, obs=about).write_h5ad(tmp_path / "my_cells.h5ad")
+    monkeypatch.chdir(tmp_path)
+    names = {"StratifiedKFold": StratifiedKFold}
+    exec(BLOCKS[0].split("rng =")[0], names)  # the imports of the quick start
+    assert "cv=StratifiedGroupKFold(5)" in CELLS
+    exec(CELLS.replace("cv=StratifiedGroupKFold(5)", split), names)
+    assert capsys.readouterr().out.startswith(said)
 
 
 def test_the_example_script_is_caught_as_shown(tmp_path, capsys, monkeypatch):

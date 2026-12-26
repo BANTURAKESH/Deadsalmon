@@ -11,6 +11,7 @@ The name comes from a [2009 study](https://doi.org/10.1016/S1053-8119%2809%29712
 scanner. Without correcting for multiple comparisons, the scan showed brain activity.
 
 [Quick start](#quick-start) · [Reading the result](#reading-the-result) · [No IDs?](#if-you-have-no-ids) ·
+[Regression](#predicting-a-number-regression) · [Single-cell data](#single-cell-data) ·
 [Command line](#check-a-script-from-the-command-line) · [Limits](#limits) · [How well it works](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/VALIDATION.md) ·
 [AI agent benchmark](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/BENCHMARK.md)
 
@@ -156,6 +157,73 @@ cannot change, so use 5 or 10 folds in both. With two classes, you can check
 `trusted` first: score it with `roc_auc` and audit that. **A dummy model that ignores the features is the wrong baseline.** It gets sound pipelines
 flagged for F1 and average precision, and hides leaks in R² and, with unequal classes, in accuracy
 ([how often](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/VALIDATION.md#scores-other-than-auc)).
+
+### Predicting a number (regression)
+
+Errors and R² have no fixed chance level, so pass a cross-validation you trust, as above. Here every person has four rows, their age has nothing to
+do with the features, and splitting single rows puts the same people in training and test. The code continues from the quick start:
+
+```python
+from sklearn.linear_model import Ridge
+from sklearn.model_selection import GroupKFold, KFold
+
+age = rng.normal(50, 10, size=40)[patient]
+voice = 2 * rng.normal(size=(40, 60))[patient] + rng.normal(size=(160, 60))  # rows of one person look alike
+
+
+def predict_age(X, y):  # leak: single rows are split
+    folds = KFold(5, shuffle=True)
+    return cross_val_score(Ridge(), X, y, cv=folds, scoring="neg_root_mean_squared_error").mean()
+
+
+def trusted_error(X, y):  # the same, but each person stays in one fold, and the folds are new on every call
+    folds = rng.permutation(40)[patient]
+    return cross_val_score(Ridge(), X, y, groups=folds, cv=GroupKFold(5), scoring="neg_root_mean_squared_error").mean()
+
+
+result = audit(predict_age, voice, age, groups=patient, chance=trusted_error)
+print(result.verdict, result.inflation > 3)  # inflated True
+```
+
+`result.inflation` is in the units of the score: on shuffled ages, the leaky split looks more than 3 years better than the trusted one.
+With plain `cv=5`, scikit-learn does not shuffle the rows, so a table sorted by person can hide this leak until someone reorders it.
+
+If the number changes within a person, such as blood pressure at each visit, `groups` cannot describe it. Pass `strata=patient, check_groups=False`
+instead, and read what that can and cannot show under [Limits](#limits).
+
+**Neural networks** work the same way. Create and train a new network inside the function on every call, with early stopping and the choice of settings
+inside it too. A network trained beforehand has already seen the labels, and the audit cannot check that. With 20 shuffles, expect 21 runs of your
+function and 20 of the trusted one, so try a small network or part of the data first.
+
+### Single-cell data
+
+Cells of one donor resemble each other. If they are in both training and test, a model can recognise the donor and not the disease. So pass the donor
+as `groups`. This example reads an [AnnData](https://anndata.readthedocs.io) file (`pip install anndata`). Change the file, `donor`, `disease` and
+`sick` to the names in your data. It also needs the imports of the quick start:
+
+```python
+import anndata
+from sklearn.decomposition import TruncatedSVD
+from sklearn.preprocessing import StandardScaler
+
+cells = anndata.read_h5ad("my_cells.h5ad")
+donor = cells.obs["donor"].astype(str).to_numpy()
+sick = (cells.obs["disease"] == "sick").astype(int).to_numpy()
+
+
+def predict_disease(X, y):
+    model = make_pipeline(TruncatedSVD(30), StandardScaler(), LogisticRegression(max_iter=1000))
+    return cross_val_score(model, X, y, groups=donor, cv=StratifiedGroupKFold(5), scoring="roc_auc").mean()
+
+
+print(audit(predict_disease, cells.X, sick, groups=donor))
+```
+
+- **Get the real donor IDs.** The library's guess kept no donor of our womb cells whole.
+- **Donors count, not cells.** Thousands of cells from six donors still say little about a seventh.
+- Choosing genes by comparing sick and healthy cells uses the outcome, so it belongs inside the function.
+- This checks predictions about the donor, such as sick or healthy. It does not check clusters or cell type labels.
+- The function runs 21 times. Start with about 100 cells per donor.
 
 ## Check a script from the command line
 
