@@ -155,7 +155,7 @@ def replay_audit(script, data, groups=None, *, strata=None, order=None, outcome=
                 raise ReplayError(
                     f"{error}. The script ran on the outcomes as given, but not on shuffled ones. That can be chance: when "
                     "individuals have different numbers of rows, a shuffle can leave a fold with one class. Folds from "
-                    "StratifiedGroupKFold, or fewer of them, avoid it") from None
+                    "StratifiedGroupKFold (without shuffle=True before scikit-learn 1.8), or fewer of them, avoid it") from None
             raise
         ran.append(score)
         return score

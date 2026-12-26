@@ -201,7 +201,7 @@ def main():
     lines = [f"deadsalmon {__version__}. Audits flagged of {TABLES} tables, and the average excess over the baseline.",
              "Sound pipelines should be flagged about 10 times. 95% intervals of these rates: " + ", ".join(
                  "{} is {:.0%} to {:.0%}".format(count, *binomtest(count, TABLES).proportion_ci(method="wilson"))
-                 for count in (0, 10, 20, 50, 100, 150, 200)),
+                 for count in (0, 10, 20, 50, 100, 150, 200) if count <= TABLES),
              "A star: the audit warned in most tables that the scores are clearly below the baseline."]
     if other_folds:
         lines += ["Command: python experiments/other_scores.py folds",

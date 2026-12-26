@@ -105,15 +105,11 @@ def test_two_very_different_classes_guessed_to_be_two_people_are_not_called_a_le
     assert result.flagged and result.verdict == "cannot tell"
 
 
-def trusted(scoring):
-    """Keeps every person in one fold. The splits differ between calls and from those of the pipeline."""
-    rng = np.random.default_rng(0)
-
-    def score(X, y):
-        cv = StratifiedGroupKFold(5, shuffle=True, random_state=int(rng.integers(1e9)))
-        return cross_val_score(MODEL, X, y, groups=PERSON, cv=cv, scoring=scoring).mean()
-
-    return score
+def trusted(scoring, seed=0):
+    """Keeps every person in one fold. Renaming the people makes new folds on every call, balanced in older scikit-learn too."""
+    rng = np.random.default_rng(seed)
+    return lambda X, y: cross_val_score(
+        MODEL, X, y, groups=rng.permutation(40)[PERSON], cv=StratifiedGroupKFold(5), scoring=scoring).mean()
 
 
 RARE = (np.arange(40) % 10 < 3).astype(int)[PERSON]
@@ -122,11 +118,7 @@ RARE = (np.arange(40) % 10 < 3).astype(int)[PERSON]
 @pytest.mark.parametrize("scoring", ["f1", "f1_macro", "average_precision", "accuracy", "roc_auc", "matthews_corrcoef"])
 def test_a_trusted_cross_validation_is_a_baseline_that_passes_sound_pipelines(scoring):
     def one(seed):
-        rng = np.random.default_rng([8, seed])
-        sound = lambda X, y: cross_val_score(  # noqa: E731
-            MODEL, X, y, groups=PERSON, scoring=scoring,
-            cv=StratifiedGroupKFold(5, shuffle=True, random_state=int(rng.integers(1e9)))).mean()
-        return audit(sound, patients(seed, 0.5, 20), RARE, groups=PERSON, chance=trusted(scoring))
+        return audit(trusted(scoring, [8, seed]), patients(seed, 0.5, 20), RARE, groups=PERSON, chance=trusted(scoring))
 
     assert verdicts(one).count("inflated") <= 2
 
@@ -354,9 +346,22 @@ def test_strata_are_compared_by_individual_and_not_by_row():
     y, site = np.array(people)[person, 1], np.array(people)[person, 2]
     X = np.random.default_rng(0).normal(size=(len(y), 5)) + 2 * site[:, None] * (np.arange(5) == 0)
     sound = lambda X, y: cross_val_score(  # noqa: E731
-        MODEL, X, y, groups=person, cv=StratifiedGroupKFold(5, shuffle=True, random_state=0), scoring="roc_auc").mean()
+        MODEL, X, y, groups=person, cv=StratifiedGroupKFold(5), scoring="roc_auc").mean()
     result = audit(sound, X, y, groups=person, strata=site)
     assert result.flagged and result.verdict == "cannot tell"
+
+
+def test_strata_and_outcomes_can_be_text():
+    """Older numpy cannot look for unique rows in a table of text."""
+    site, y = np.array(["north", "south"], dtype=object)[PERSON % 2], np.array(["ill", "well"], dtype=object)[PERSON // 2 % 2]
+    assert not audit(lambda X, y: 0.5, noise(0, 160), y, groups=PERSON, strata=site).may_show_signal
+    assert audit(lambda X, y: 0.5, noise(0, 160), y, groups=PERSON, strata=np.where(PERSON < 25, "a", "b").astype(object)).may_show_signal
+
+
+def test_a_fold_with_one_class_is_explained_for_older_scikit_learn_too():
+    scores = iter([0.5, np.nan, 0.5])
+    with pytest.raises(ValueError, match="StratifiedGroupKFold.*without shuffle=True before scikit-learn 1.8"):
+        audit(lambda X, y: next(scores), noise(0), np.arange(200) % 2, n_null=2, check_groups=False)
 
 
 def test_one_wild_baseline_score_does_not_clear_a_leak():

@@ -87,7 +87,7 @@ def test_scripts_run_with_one_thread_whatever_this_computer_is_set_to(files, mon
 
 def test_a_script_that_only_fails_on_shuffled_outcomes_gets_an_explanation_about_folds(files):
     script, table = files("if table['outcome'][:20].any():\n    raise ValueError('only one class in fold 3')\nauc = 0.5")
-    with pytest.raises(ReplayError, match="only one class in fold 3.*not on shuffled ones.*StratifiedGroupKFold"):
+    with pytest.raises(ReplayError, match="only one class in fold 3.*not on shuffled ones.*StratifiedGroupKFold.*scikit-learn 1.8"):
         replay_audit(script, table, n_null=2)
 
 

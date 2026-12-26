@@ -37,6 +37,8 @@ scores are unchanged (`experiments/same_shuffles.py`).
 - `replay_audit` takes `chance`, as `audit` does.
 - When a script works on the outcomes as given but not on shuffled ones, the message says how folds can cause that.
 - Minimum versions: numpy 1.24, scipy 1.10, and pandas 1.5 for `replay`.
+- `strata` and outcomes can be text with older numpy too, such as every version for Python 3.10.
+- Messages about folds with one class say that shuffled `StratifiedGroupKFold` causes them before scikit-learn 1.8.
 - The source archive has the documentation and the library's own tests.
 - The JSON output has `reasons`. Its `flagged` still means clearly above chance, whatever the margin.
 

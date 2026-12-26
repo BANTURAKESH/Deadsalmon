@@ -56,6 +56,9 @@ def repaired(X, y):
 print(audit(repaired, X, y, groups=patient).verdict)  # no inflation found
 ```
 
+Before scikit-learn 1.8, which needs Python 3.11, shuffled folds did not keep the outcomes balanced, so a fold can end up with one class and no AUC.
+Leave out `shuffle` and `random_state` there.
+
 The function you pass must include every step that saw the labels. A step left out cannot be checked. It gets a copy of `X`, and `y` as a
 numpy array.
 

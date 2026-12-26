@@ -334,8 +334,8 @@ def audit(pipeline: Callable, X, y, *, groups=None, strata=None, order=None, n_n
     if failed:
         raise ValueError(
             f"the pipeline or baseline gave a non-finite score on {failed} of {n_null} shuffles. A shuffle can leave a "
-            "fold with only one class when groups differ in size: use StratifiedGroupKFold, fewer folds, or a score that "
-            "copes with that")
+            "fold with only one class when groups differ in size: use StratifiedGroupKFold (without shuffle=True before "
+            "scikit-learn 1.8), fewer folds, or a score that copes with that")
 
     gain, rounding = null_scores - baseline, _rounding(null_scores, baseline)
     standard_error = gain.std(ddof=1) / np.sqrt(n_null)
@@ -369,6 +369,12 @@ def _score(function, X, y):
     return float(score if np.shape(score) == () else np.ravel(score)[0])
 
 
+def _combinations(columns):
+    """A number per row, shared by the rows that agree in every column. Older numpy cannot compare whole rows of text."""
+    codes = np.stack([np.unique(np.asarray(column), return_inverse=True)[1] for column in columns])
+    return np.unique(codes, axis=1, return_inverse=True)[1].ravel()
+
+
 def infer_units(X, y, strata=None):
     """Guessed groups that can be shuffled: a guess that mixes labels or strata is split."""
     try:
@@ -379,8 +385,7 @@ def infer_units(X, y, strata=None):
         reason = "found no repeats" if found.checked else "could not check this table and assumed no repeats"
         warnings.warn(f"deadsalmon {reason}, so rows are shuffled one by one", stacklevel=3)
     keys = [found.groups, y] if strata is None else [found.groups, y, strata]
-    codes = np.stack([np.unique(np.asarray(key), return_inverse=True)[1] for key in keys])
-    units = np.unique(codes, axis=1, return_inverse=True)[1].ravel()
+    units = _combinations(keys)
     varies = "y" if strata is None else "y or the stratum"
     alone = _repeats_left_alone(found.groups, units)
     if found.suspicious and len(np.unique(units)) == len(y):
@@ -444,7 +449,7 @@ def _shares_differ(y, strata, groups):
         return False
     first = slice(None) if groups is None else np.unique(groups, return_index=True)[1]
     y = y[first]
-    outcome, stratum = (np.unique(values, axis=0, return_inverse=True)[1].ravel() for values in (y, np.asarray(strata)[first]))
+    outcome, stratum = _combinations(y.reshape(len(y), -1).T), _combinations([np.asarray(strata)[first]])
     rows = np.zeros((stratum.max() + 1, outcome.max() + 1), dtype=int)
     np.add.at(rows, (stratum, outcome), 1)
     return bool(np.any(rows * len(y) != np.outer(rows.sum(axis=1), rows.sum(axis=0))))
