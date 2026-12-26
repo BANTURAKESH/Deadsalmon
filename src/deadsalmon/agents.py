@@ -17,7 +17,7 @@ SIGNAL_ANSWERS = ("yes", "no", "inconclusive")
 ONE_THREAD = {
     name: "1"
     for name in (
-        "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "LOKY_MAX_CPU_COUNT"
+        "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "LOKY_MAX_CPU_COUNT",
     )
 }
 
@@ -36,7 +36,7 @@ def _read_json(path):
         content = json.loads(Path(path).read_text())
     except FileNotFoundError:
         raise ReplayError(f"no result: {Path(path).name} is missing") from None
-    except ValueError:
+    except (OSError, RecursionError, ValueError):
         raise ReplayError(f"{Path(path).name} is not valid JSON") from None
     if not isinstance(content, dict):
         raise ReplayError(f"{Path(path).name} is not a JSON object")

@@ -33,7 +33,7 @@ def run(seed, name, out):
     if name == "genuine_signal":
         X = genuine_features(d, seed)
         cv = StratifiedGroupKFold(5, shuffle=True, random_state=np.random.RandomState(seed))
-        pipeline = lambda X, y: cv_auc(X, y, cv.split(X, y, d.patient), select=False)
+        pipeline = lambda X, y: cv_auc(X, y, cv.split(X, y, d.patient), select=False)  # noqa: E731
         exported = X
     elif name == "selection_leak":
         X, pipeline = d.X, pipelines[name]

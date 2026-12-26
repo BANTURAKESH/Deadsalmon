@@ -1,0 +1,7 @@
+10 people per class, one fixed split         flagged   5%, with min_inflation=0.02   1% (400 tables)
+10 people per class, changing splits         flagged   4%, with min_inflation=0.02   2% (400 tables)
+20 per class, real signal, one fixed split   flagged   7%, with min_inflation=0.02   1% (400 tables)
+20 per class, real signal, changing splits   flagged   5%, with min_inflation=0.02   1% (400 tables)
+forecast, no memory                          flagged   6%, with min_inflation=0.02   0% (400 tables)
+forecast, slow changes (memory 0.95)         flagged  11%, with min_inflation=0.02   4% (400 tables)
+forecast, slower changes (memory 0.98)       flagged  17%, with min_inflation=0.02  10% (392 tables)

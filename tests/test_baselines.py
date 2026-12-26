@@ -111,7 +111,7 @@ def test_series_that_never_change_label_are_pointed_out():
 def test_no_warning_when_every_series_changes_label(extra):
     with warnings.catch_warnings():
         warnings.simplefilter("error")
-        audit(noisy(0.5), X, np.tile(EPISODE, 2), **extra)
+        audit(noisy(0.5), X, np.random.default_rng(0).integers(0, 2, 100), **extra)
 
 
 def test_a_margin_keeps_a_tiny_steady_excess_from_being_flagged():

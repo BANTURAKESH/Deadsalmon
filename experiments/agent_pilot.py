@@ -3,7 +3,7 @@
 The design and the rules for continuing are in PROTOCOL.md, written before any agent ran.
 Usage: python experiments/agent_pilot.py ACTION [--only TEXT] [--jobs 4]
 ACTION is references, real-references, trap-references, run, followup, stage2 to stage8, or summary.
-Stage 8 needs its own Python, see README.md.
+Stage 8 needs its own Python, see docs/BENCHMARK.md.
 Agents use your own Claude Code login and usage. Finished runs are skipped.
 """
 

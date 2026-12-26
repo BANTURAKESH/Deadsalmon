@@ -4,6 +4,7 @@
     python experiments/blind_audit.py summary    # judge the saved results
 
 Add `stage7` to do the same for the 50 scripts of stage 7 that had no ID. That was not planned, so no rule covers it.
+`stage7 womb` repeats the ten womb scripts, the only ones where version 0.1.0 guesses other groups than 0.0.1 did.
 """
 
 import json
@@ -20,6 +21,7 @@ from deadsalmon.agents import ReplayError, replay_audit  # noqa: E402
 
 SAVED = RESULTS.parent / "blind_audit.json"
 SAVED_STAGE7 = RESULTS.parent / "blind_audit_stage7.json"
+SAVED_WOMB = RESULTS.parent / "blind_audit_stage7_womb_0.1.0.json"
 
 
 def judge_blind(rows, blind):
@@ -45,6 +47,8 @@ def blind_audit(row):
 def main():
     kinds, file = (NEW_NULL, SAVED_STAGE7) if "stage7" in sys.argv else (NO_SIGNAL_HIDDEN, SAVED)
     rows = [r for r in load_rows() if r["kind"] in kinds and r["inflation"] is not None]
+    if "womb" in sys.argv:
+        rows, file = [r for r in rows if "womb" in r["run_id"]], SAVED_WOMB
     saved = json.loads(file.read_text()) if file.exists() else {}
     if "summary" not in sys.argv:
         # Processes, not threads: on macOS, starting a script while another thread does linear algebra can hang.
@@ -53,7 +57,7 @@ def main():
                 saved.update([job.result()])
                 file.write_text(json.dumps(saved, indent=1, sort_keys=True))
     judged = judge_blind(rows, saved)
-    if file == SAVED_STAGE7:
+    if file != SAVED:
         judged.pop("rules")
     print(json.dumps(judged, indent=1))
 

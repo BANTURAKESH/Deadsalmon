@@ -4,13 +4,28 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "deadsalmon"
-version = "0.0.1"
+dynamic = ["version"]
 description = "Test whether a whole ML pipeline finds signal in data that has none."
 readme = "README.md"
 license = "MIT"
 authors = [{ name = "Rakesh" }]
+keywords = ["data leakage", "permutation test", "machine learning", "cross-validation", "reproducibility", "AI agents"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
 requires-python = ">=3.10"
 dependencies = ["numpy", "scipy"]
+
+[project.urls]
+Repository = "https://github.com/BANTURAKESH/deadsalmon"
+Issues = "https://github.com/BANTURAKESH/deadsalmon/issues"
+Changelog = "https://github.com/BANTURAKESH/deadsalmon/blob/main/CHANGELOG.md"
 
 [project.scripts]
 deadsalmon = "deadsalmon.cli:main"
@@ -21,8 +36,14 @@ replay = ["pandas"]
 experiments = ["scikit-learn>=1.8", "joblib", "pandas", "xgboost", "lightgbm", "h5py"]
 test = ["pytest", "scikit-learn", "joblib", "pandas"]
 
+[tool.setuptools.dynamic]
+version = { attr = "deadsalmon.__version__" }
+
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+deadsalmon = ["py.typed"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src", "experiments"]

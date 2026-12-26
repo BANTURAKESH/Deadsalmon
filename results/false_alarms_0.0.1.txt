@@ -1,0 +1,39 @@
+noise      20 rows, has none: repeats seen in   0 of 200
+noise      30 rows, has none: repeats seen in  15 of 200
+noise      40 rows, has none: repeats seen in   7 of 200
+noise      60 rows, has none: repeats seen in   0 of 200
+noise     100 rows, has none: repeats seen in   0 of 200
+noise     200 rows, has none: repeats seen in   0 of 200
+factors    20 rows, has none: repeats seen in   0 of 200
+factors    30 rows, has none: repeats seen in   0 of 200
+factors    40 rows, has none: repeats seen in   0 of 200
+factors    60 rows, has none: repeats seen in   0 of 200
+factors   100 rows, has none: repeats seen in   0 of 200
+factors   200 rows, has none: repeats seen in   0 of 200
+rare       20 rows, has none: repeats seen in 166 of 200
+rare       30 rows, has none: repeats seen in 200 of 200
+rare       40 rows, has none: repeats seen in 200 of 200
+rare       60 rows, has none: repeats seen in 200 of 200
+rare      100 rows, has none: repeats seen in 200 of 200
+rare      200 rows, has none: repeats seen in 200 of 200
+few_rare   20 rows, has none: repeats seen in  82 of 200
+few_rare   30 rows, has none: repeats seen in   7 of 200
+few_rare   40 rows, has none: repeats seen in  11 of 200
+few_rare   60 rows, has none: repeats seen in   8 of 200
+few_rare  100 rows, has none: repeats seen in   5 of 200
+few_rare  200 rows, has none: repeats seen in   6 of 200
+minority   20 rows, has none: repeats seen in 200 of 200
+minority   30 rows, has none: repeats seen in   6 of 200
+minority   40 rows, has none: repeats seen in   1 of 200
+minority   60 rows, has none: repeats seen in   0 of 200
+minority  100 rows, has none: repeats seen in   0 of 200
+minority  200 rows, has none: repeats seen in   0 of 200
+tissues    20 rows, has none: repeats seen in 174 of 200
+tissues    30 rows, has none: repeats seen in   4 of 200
+tissues    40 rows, has none: repeats seen in   0 of 200
+tissues    60 rows, has none: repeats seen in   0 of 200
+tissues   100 rows, has none: repeats seen in   0 of 200
+tissues   200 rows, has none: repeats seen in   0 of 200
+people     60 rows, should find repeats: repeats seen in   0 of 200
+people    100 rows, should find repeats: repeats seen in   0 of 200
+people    200 rows, should find repeats: repeats seen in   4 of 200

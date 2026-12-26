@@ -8,11 +8,11 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-        python: ["3.10", "3.13"]
+        python: ["3.10", "3.13", "3.14"]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
       - name: Install the Linux sandbox
@@ -28,3 +28,26 @@ jobs:
           command -v bwrap  # stops here if it is missing, because the test would then be skipped, not fail
           python -m pytest -v tests/test_agents.py -k cannot_write_elsewhere
       - run: python -m pytest -rs
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install ruff build
+      - run: ruff check src tests experiments
+      - run: python -m build
+      - name: Use the built package from outside the repository, with numpy and scipy only
+        run: |
+          python -m venv "$RUNNER_TEMP/clean"
+          "$RUNNER_TEMP/clean/bin/pip" install dist/*.whl
+          cd "$RUNNER_TEMP"
+          clean/bin/deadsalmon --version
+          clean/bin/python -c "
+          import numpy as np
+          from deadsalmon import audit
+          X, y = np.random.default_rng(0).normal(size=(60, 30)), np.repeat([0, 1], 30)
+          print(audit(lambda X, y: abs(np.corrcoef(X.T, y)[-1, :-1]).max(), X, y, chance=0.0))
+          "

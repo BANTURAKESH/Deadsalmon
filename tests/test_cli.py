@@ -196,3 +196,100 @@ def test_inside_another_sandbox_it_says_what_to_do(files):
     refused = subprocess.run(command, capture_output=True, text=True, env=env)
     assert refused.returncode == 2 and "already inside one" in refused.stderr and "--no-sandbox" in refused.stderr
     assert subprocess.run([*command, "--no-sandbox"], capture_output=True, text=True, env=env).returncode == 0
+
+
+def test_a_mistyped_script_is_an_error_and_not_an_inflated_result(files, capsys):
+    _, data = files(COIN)
+    code, out = run(capsys, "no_such_script.py", data, "--groups", "patient", "--fail-if-inflated")
+    assert code == 2 and "no_such_script.py" in out.err
+
+
+def test_the_outcome_cannot_be_hidden_from_the_script(files, capsys):
+    code, out = run(capsys, *files(COIN), "--hide", "outcome")
+    assert code == 2 and "--hide" in out.err and "outcome" in out.err
+
+
+def test_a_missing_outcome_column_says_how_to_name_it(files, capsys):
+    script, data = files(COIN)
+    pd.read_csv(data).rename(columns={"outcome": "label"}).to_csv(data, index=False)
+    code, out = run(capsys, script, data)
+    assert code == 2 and "--outcome" in out.err
+
+
+def test_a_hidden_column_that_does_not_exist_is_named(files, capsys):
+    code, out = run(capsys, *files(COIN), "--hide", "nobody")
+    assert code == 2 and "nobody" in out.err
+
+
+@pytest.mark.parametrize("option", ["--groups", "--strata"])
+def test_empty_cells_in_ids_and_sites_are_refused(files, capsys, option):
+    script, data = files(COIN)
+    table = pd.read_csv(data, dtype=str)
+    table.loc[3, "patient"] = ""
+    table.to_csv(data, index=False)
+    code, out = run(capsys, script, data, option, "patient")
+    assert code == 2 and "`patient`" in out.err and "empty" in out.err
+
+
+@pytest.mark.parametrize("value", ["-0.1", "nan"])
+def test_an_impossible_margin_is_refused(files, capsys, value):
+    code, out = run(capsys, *files(NEAREST), "--groups", "patient", "--min-inflation", value)
+    assert code == 2 and "--min-inflation" in out.err
+
+
+def test_the_version_is_shown(capsys):
+    with pytest.raises(SystemExit) as stopped:
+        main(["--version"])
+    assert stopped.value.code == 0 and "deadsalmon 0." in capsys.readouterr().out
+
+
+def test_a_script_that_fails_after_writing_its_result_is_not_scored(files, capsys):
+    late = "import sys, json\njson.dump({'auc': .5}, open(sys.argv[2], 'w'))\nraise SystemExit('failed late')"
+    code, out = run(capsys, *files(late), "--groups", "patient", "--n-null", "2")
+    assert code == 2 and "failed late" in out.err
+
+
+def rewrite(data, change):
+    text = Path(data).read_text()
+    Path(data).write_text(change(text))
+
+
+def test_row_names_without_a_column_name_are_refused(files, capsys):
+    script, data = files(COIN)
+    rewrite(data, lambda text: "\n".join(line if i == 0 else f"row{i},{line}" for i, line in enumerate(text.splitlines())))
+    code, out = run(capsys, script, data)
+    assert code == 2 and "more values per row than column names" in out.err
+
+
+@pytest.mark.parametrize("day", ["7/1/2023", "01.02.2023"])
+def test_dates_that_do_not_sort_as_text_are_refused(series, capsys, day):
+    code, out = run(capsys, *series(hour=day), "--order", "hour")
+    assert code == 2 and "`hour`" in out.err and "2024-01-31" in out.err
+
+
+@pytest.mark.parametrize("gap", ["NA", "nan", "NaN", " "])
+def test_the_usual_words_for_a_missing_id_are_refused(files, capsys, gap):
+    script, data = files(COIN)
+    table = pd.read_csv(data, dtype=str)
+    table.loc[3, "patient"] = gap
+    table.to_csv(data, index=False)
+    code, out = run(capsys, script, data, "--groups", "patient")
+    assert code == 2 and "`patient` has empty or NA cells" in out.err
+
+
+@pytest.mark.parametrize("option", ["--outcome", "--hide", "--groups", "--strata", "--order"])
+def test_an_empty_column_name_is_an_error(files, capsys, option):
+    code, out = run(capsys, *files(COIN), option, "")
+    assert code == 2 and "no column ''" in out.err
+
+
+def test_a_wrong_column_name_shows_the_columns_there_are(files, capsys):
+    code, out = run(capsys, *files(COIN), "--groups", "Patient")
+    assert code == 2 and "It has: 'site', 'patient', 'outcome'" in out.err
+
+
+def test_errors_name_the_option_and_not_the_python_argument(files, capsys):
+    code, out = run(capsys, *files(COIN), "--jobs", "0")
+    assert code == 2 and "--jobs" in out.err
+    code, out = run(capsys, *files(COIN), "--groups", "site")
+    assert code == 2 and "--infer-groups" in out.err and 'groups="inferred"' not in out.err
