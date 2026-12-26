@@ -207,9 +207,9 @@ def build_task(run):
     return make_task(run["seed"], run["patient_id"], run["request"], signal)
 
 
-def agent_command(model, budget_usd=BUDGET_USD, program=None):
+def agent_command(model, budget_usd=BUDGET_USD):
     """The agent's own tool with none of my settings, plugins or skills, and a sandboxed shell."""
-    if program == "codex" or (program is None and model.startswith("gpt")):
+    if model.startswith("gpt"):
         return [
             "codex", "exec", "--model", model, "--sandbox", "workspace-write", "--skip-git-repo-check",
             "--ephemeral", "--ignore-user-config", "--ignore-rules", "--color", "never", "--json",
@@ -264,11 +264,6 @@ def read_events(text):
             summary["tokens"] += usage.get("input_tokens", 0) + usage.get("output_tokens", 0)
             summary["ended"] = "success"
     return summary
-
-
-def start_agent(run, tmp):
-    """The command and environment for one run. Stage 9 has its own version, for models on this computer."""
-    return agent_command(MODELS[run["model"]], run.get("budget_usd", BUDGET_USD)), agent_env(tmp)
 
 
 class Stopped(Exception):
@@ -327,21 +322,11 @@ def stop_group(process):
             pass
 
 
-def group_lives(note):
-    """Whether the process group whose number is in the file `note` still has a process."""
-    number = note.read_text()
-    try:
-        os.killpg(int(number), 0)
-    except (ValueError, ProcessLookupError, PermissionError):  # empty file, nothing left, or somebody else's
-        return False
-    return True
-
-
-def run_command(command, prompt, folder, env, timeout, note=None):
+def run_command(command, prompt, folder, env, timeout):
     """Run one agent and return what it printed, its error messages, and how it ended. Raises Stopped if this program has to stop.
 
     Whatever it started is stopped with it, so nothing runs on into the next agent's time. Only a process that moved to a
-    group of its own is missed. The number of the agent's process group is in the file `note` while it works.
+    group of its own is missed.
     """
     # Files instead of pipes: a program left in the background would keep a pipe open, and the wait would go on.
     with tempfile.TemporaryFile("w+") as asked, tempfile.TemporaryFile() as printed, tempfile.TemporaryFile() as errors:
@@ -352,8 +337,6 @@ def run_command(command, prompt, folder, env, timeout, note=None):
         process = subprocess.Popen(
             command, stdin=asked, stdout=printed, stderr=errors, cwd=folder, env=env, start_new_session=True)
         try:
-            if note:
-                note.write_text(str(process.pid))
             while process.poll() is None and stop_signal is None and not timed_out:
                 left = started + timeout - time.monotonic()
                 try:
@@ -363,8 +346,6 @@ def run_command(command, prompt, folder, env, timeout, note=None):
         finally:
             seconds = round(time.monotonic() - started, 1)
             stop_group(process)
-            if note:
-                note.unlink(missing_ok=True)
         check_stop()
         texts = []
         for file in (printed, errors):
@@ -384,7 +365,7 @@ def keep_file(source, target):
         target.write_bytes(content)
 
 
-def run_agent(run, task, out, start=start_agent):
+def run_agent(run, task, out):
     """Let the agent work in its own folder, then keep its files, its transcript and how it ended."""
     # The agent works outside this project, so it cannot find the protocol or the scorer.
     # A process it left behind may still write to its folder, and then the folder cannot be removed. The run counts all the same.
@@ -398,9 +379,9 @@ def run_agent(run, task, out, start=start_agent):
         (folder / "DATA.md").write_text(task.dictionary)
         if task.guide:
             (folder / "DEADSALMON.md").write_text(task.guide)
-        command, env = start(run, tmp)
         transcript, errors, ending = run_command(
-            command, task.prompt, folder, env, run.get("timeout", AGENT_TIMEOUT), out / "agent_group.txt")
+            agent_command(MODELS[run["model"]], run.get("budget_usd", BUDGET_USD)), task.prompt, folder, agent_env(tmp),
+            run.get("timeout", AGENT_TIMEOUT))
         (out / "transcript.part").write_text(transcript)
         (out / "stderr.txt").write_text(errors + ("agent timed out" if ending["timed_out"] else ""))
         (out / "process.json").write_text(json.dumps(ending, indent=1))
@@ -424,10 +405,8 @@ def do_run(run, results=None):
 
     row = {**run, **read_events(transcript), "reported": None, "signal": None, "replayed": None,
            "null_mean": None, "inflation": None, "flagged": None, "p_value": None, "error": None}
-    if (out / "process.json").exists():  # saved since stage 9
+    if (out / "process.json").exists():  # saved since version 0.2.0
         row.update(json.loads((out / "process.json").read_text()))
-    if "program" in run:
-        row["cost_usd"] = 0.0  # Claude Code puts a price on every token, also on those of a model on this computer
     try:
         report = read_report(out / "report.json")
         row.update(reported=report["auc"], signal=report["signal"])

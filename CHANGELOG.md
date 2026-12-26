@@ -48,7 +48,6 @@ scores are unchanged (`experiments/same_shuffles.py`).
 - The pages show "yes" answers beside inflated scores, results with and without the womb cells, and other cut-offs than 0.05.
 - Stopping a batch now stops its agents, and an odd file left by an agent no longer loses its run.
 - Error messages stay in cleaned transcripts.
-- Stage 9, with open models, is planned in `PROTOCOL.md` and has not run.
 
 ## 0.1.0 (never released)
 

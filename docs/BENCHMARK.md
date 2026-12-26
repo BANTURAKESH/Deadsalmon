@@ -28,9 +28,8 @@ beats a warning and clearly reduces false "yes" answers all failed (AD, AE and A
 Only one of the 40 agents was ever told "INFLATED", so the gain probably came from the guide and the library's guess at who is who, not from the
 check. [Details](#does-giving-agents-deadsalmon-prevent-the-errors).
 
-**Who can check this.** The rules were written before each stage, with every later change logged, in [PROTOCOL.md](../PROTOCOL.md). But for
-stages 1 to 8, rules and results entered git in the same commit, so nobody else can verify that order. The rules of stage 9, which has no results
-yet, are to be committed before its first run. The counts can be recomputed from the [saved runs](#saved-runs). See also the
+**Who can check this.** The rules were written before each stage, with every later change logged, in [PROTOCOL.md](../PROTOCOL.md). But
+rules and results entered git in the same commit, so nobody else can verify that order. The counts can be recomputed from the [saved runs](#saved-runs). See also the
 [limits](#limits-of-the-benchmark).
 
 **Library version.** These results were scored with `deadsalmon` 0.0.1 (commit `575967e`). Version 0.2.0 moves the labels in exactly the same way
@@ -613,7 +612,6 @@ About 240 MB in all. `h5py` is needed for `womb`.
     python experiments/agent_checks.py recheck          # borderline scores again, with 100 shuffles
     python experiments/blind_audit_split.py             # the audits with guessed groups, by kind of script
     python experiments/agent_pilot.py rescore --only ID # score saved scripts again, without starting an agent
-    python experiments/open_models.py chances           # stage 9: how often enough runs would be usable; its runs have not started
     python experiments/taskset.py write FOLDER          # the eight tables for your own agent, see TASKSET.md
     python experiments/clean_transcripts.py             # before publishing new runs
 
