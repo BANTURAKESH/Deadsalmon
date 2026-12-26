@@ -1,0 +1,11 @@
+deadsalmon 0.2.0. Sound pipelines, 20 shuffles.
+10 people per class, one fixed split        flagged  20 of 400 ( 5.0%), called inflated  20, with min_inflation=0.02 flagged  20, with 0.05  18
+10 people per class, changing splits        flagged  14 of 400 ( 3.5%), called inflated  14, with min_inflation=0.02 flagged  14, with 0.05  14
+20 per class, real signal, one fixed split  flagged  27 of 400 ( 6.8%), called inflated  27, with min_inflation=0.02 flagged  27, with 0.05   7
+20 per class, real signal, changing splits  flagged  19 of 400 ( 4.8%), called inflated  19, with min_inflation=0.02 flagged  19, with 0.05   8
+forecast, no memory                         flagged  22 of 400 ( 5.5%), called inflated   0, with min_inflation=0.02 flagged   4, with 0.05   0
+forecast, slow changes (memory 0.95)        flagged  44 of 400 (11.0%), called inflated   0, with min_inflation=0.02 flagged  44, with 0.05  30
+forecast, slower changes (memory 0.98)      flagged  66 of 392 (16.8%), called inflated   0, with min_inflation=0.02 flagged  66, with 0.05  65
+no memory, against a trusted forecast       flagged  23 of 400 ( 5.8%), called inflated  23, with min_inflation=0.02 flagged   0, with 0.05   0
+slow changes, against a trusted forecast    flagged  42 of 400 (10.5%), called inflated  42, with min_inflation=0.02 flagged  42, with 0.05  17
+slower changes, against a trusted forecast  flagged  48 of 380 (12.6%), called inflated  48, with min_inflation=0.02 flagged  48, with 0.05  41

@@ -131,3 +131,24 @@ def test_the_sandbox_works_in_a_folder_with_quotes_and_backslashes(tmp_path, mon
 def test_the_linux_sandbox_stops_reading_options_before_the_command(monkeypatch):
     monkeypatch.setattr(agents.shutil, "which", lambda name: "/usr/bin/bwrap" if name == "bwrap" else None)
     assert agents._sandbox("/tmp/work")[-1] == "--"
+
+
+@pytest.mark.parametrize("body, reason", [
+    ("import numpy as np; json.dump({'auc': np.float32(0.5)}, open(sys.argv[2], 'w'))", "TypeError: Object of type float32"),
+    ("raise ValueError('first line\\nsecond line')", "ValueError: first line\nsecond line"),
+    ("import helpers", "No module named 'helpers'"),
+    ("json.dump({'roc_auc': 0.5}, open(sys.argv[2], 'w'))", "it has: 'roc_auc'"),
+])
+def test_a_failed_script_shows_its_error_and_not_just_the_last_line(tmp_path, body, reason):
+    task = make_task(0)
+    with pytest.raises(ReplayError) as error:
+        replay_audit(script(tmp_path, body), task.data, task.patient, n_null=2)
+    assert reason in str(error.value) and "Traceback" not in str(error.value)
+
+
+def test_a_function_can_be_the_chance_level_of_a_script(tmp_path):
+    task = make_task(0)
+    body = "json.dump({'auc': 0.7}, open(sys.argv[2], 'w'))"
+    seen = []
+    result = replay_audit(script(tmp_path, body), task.data, task.patient, n_null=3, chance=lambda X, y: seen.append(X.shape) or 0.6)
+    assert result.chance == pytest.approx(0.6) and seen == [(160, task.data.shape[1] - 1)] * 3

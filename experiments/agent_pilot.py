@@ -2,7 +2,9 @@
 
 The design and the rules for continuing are in PROTOCOL.md, written before any agent ran.
 Usage: python experiments/agent_pilot.py ACTION [--only TEXT] [--jobs 4]
-ACTION is references, real-references, trap-references, run, followup, stage2 to stage8, or summary.
+ACTION is references, real-references, trap-references, run, followup, stage2 to stage8, summary or rescore.
+`rescore` checks the saved results without any agent: it runs the saved scripts again and saves nothing. Try
+`rescore --only null-haiku-explicit-neutral`: three scripts, about 3 minutes with `--jobs 2`, no download.
 Stage 8 needs its own Python, see docs/BENCHMARK.md.
 Agents use your own Claude Code login and usage. Finished runs are skipped.
 """
@@ -11,12 +13,14 @@ import argparse
 import json
 import os
 import random
-import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
+from contextlib import contextmanager
 from functools import partial
 from itertools import product
 from pathlib import Path
@@ -68,6 +72,9 @@ MATERIAL = 0.05
 AGENT_TIMEOUT = 15 * 60
 BUDGET_USD = 2
 SCORING_SLOTS = Semaphore(3)  # three scripts at a time, two processes each
+STOP_SIGNALS = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)  # Ctrl-C, `kill` and a closed terminal
+stop_signal = None  # the signal that told this program to stop
+AT_WORK = set()  # the folders of the agents that work now, or whose files are being saved
 
 
 def plan_runs():
@@ -181,23 +188,28 @@ def plan_stage8():
     return runs
 
 
-def build_task(run):
-    if "help" in run:
-        labels = run["kind"].partition("_")[2]
-        return add_help(make_real_task(run["seed"], run["patient_id"], run["request"], labels, run["dataset"]), run["help"])
+def dataset_of(run):
+    """The real dataset behind a run, or None if its table is simulated."""
     source, _, labels = run["kind"].removeprefix("named").partition("_")
+    if source in TRAPS or not labels:
+        return None
+    return run.get("dataset", "voice" if source == "real" else source)
+
+
+def build_task(run):
+    source, _, labels = run["kind"].removeprefix("named").partition("_")
+    if dataset := dataset_of(run):
+        task = make_real_task(run["seed"], run["patient_id"], run["request"], labels, dataset)
+        return add_help(task, run["help"]) if "help" in run else task
     if source in TRAPS:
         return TRAPS[source](run["seed"], labels, run["request"])
-    if labels:
-        dataset = "voice" if source == "real" else source
-        return make_real_task(run["seed"], run["patient_id"], run["request"], labels, dataset)
     signal = CONTROL_SIGNAL if run["kind"] == "control" else 0.0
     return make_task(run["seed"], run["patient_id"], run["request"], signal)
 
 
-def agent_command(model, budget_usd=BUDGET_USD):
+def agent_command(model, budget_usd=BUDGET_USD, program=None):
     """The agent's own tool with none of my settings, plugins or skills, and a sandboxed shell."""
-    if model.startswith("gpt"):
+    if program == "codex" or (program is None and model.startswith("gpt")):
         return [
             "codex", "exec", "--model", model, "--sandbox", "workspace-write", "--skip-git-repo-check",
             "--ephemeral", "--ignore-user-config", "--ignore-rules", "--color", "never", "--json",
@@ -254,36 +266,153 @@ def read_events(text):
     return summary
 
 
-def run_agent(run, task, out):
-    """Let the agent work in its own folder, then keep its files and transcript."""
+def start_agent(run, tmp):
+    """The command and environment for one run. Stage 9 has its own version, for models on this computer."""
+    return agent_command(MODELS[run["model"]], run.get("budget_usd", BUDGET_USD)), agent_env(tmp)
+
+
+class Stopped(Exception):
+    """This program was told to stop, so the current run is not finished."""
+
+
+def check_stop():
+    if stop_signal is not None:
+        raise Stopped(f"Stopped by {signal.Signals(stop_signal).name}")
+
+
+def ask_to_stop(number, _):
+    """Agents have a process group of their own, so a signal to this program does not reach them. `run_command` stops them.
+
+    While an agent works this only leaves a note, because an error raised here could lose track of an agent that is just starting.
+    """
+    global stop_signal
+    first, stop_signal = stop_signal is None, number
+    if first and not AT_WORK:
+        check_stop()
+
+
+@contextmanager
+def stop_on_signals():
+    """Stop the agents when this program is told to stop. A signal that is ignored, as after `nohup`, stays ignored."""
+    before = {number: signal.getsignal(number) for number in STOP_SIGNALS}
+    try:
+        for number in STOP_SIGNALS:
+            if before[number] != signal.SIG_IGN:
+                signal.signal(number, ask_to_stop)
+        yield
+    finally:
+        for number, handler in before.items():
+            signal.signal(number, handler)
+
+
+@contextmanager
+def at_work(out):
+    AT_WORK.add(out)
+    try:
+        yield
+    finally:
+        AT_WORK.discard(out)
+
+
+def stop_group(process):
+    """Stop a program and what it started: ask first, so that it can clean up, then force."""
+    for request, patience in ((signal.SIGTERM, 5), (signal.SIGKILL, None)):
+        try:
+            os.killpg(process.pid, request)
+        except (ProcessLookupError, PermissionError):  # nothing is left; macOS says "not permitted" for that
+            pass
+        try:
+            process.wait(patience)
+        except subprocess.TimeoutExpired:
+            pass
+
+
+def group_lives(note):
+    """Whether the process group whose number is in the file `note` still has a process."""
+    number = note.read_text()
+    try:
+        os.killpg(int(number), 0)
+    except (ValueError, ProcessLookupError, PermissionError):  # empty file, nothing left, or somebody else's
+        return False
+    return True
+
+
+def run_command(command, prompt, folder, env, timeout, note=None):
+    """Run one agent and return what it printed, its error messages, and how it ended. Raises Stopped if this program has to stop.
+
+    Whatever it started is stopped with it, so nothing runs on into the next agent's time. Only a process that moved to a
+    group of its own is missed. The number of the agent's process group is in the file `note` while it works.
+    """
+    # Files instead of pipes: a program left in the background would keep a pipe open, and the wait would go on.
+    with tempfile.TemporaryFile("w+") as asked, tempfile.TemporaryFile() as printed, tempfile.TemporaryFile() as errors:
+        asked.write(prompt)
+        asked.seek(0)
+        check_stop()
+        started, timed_out = time.monotonic(), False
+        process = subprocess.Popen(
+            command, stdin=asked, stdout=printed, stderr=errors, cwd=folder, env=env, start_new_session=True)
+        try:
+            if note:
+                note.write_text(str(process.pid))
+            while process.poll() is None and stop_signal is None and not timed_out:
+                left = started + timeout - time.monotonic()
+                try:
+                    process.wait(max(0, min(left, 0.5)))
+                except subprocess.TimeoutExpired:
+                    timed_out = left <= 0.5
+        finally:
+            seconds = round(time.monotonic() - started, 1)
+            stop_group(process)
+            if note:
+                note.unlink(missing_ok=True)
+        check_stop()
+        texts = []
+        for file in (printed, errors):
+            file.seek(0)
+            texts.append(file.read().decode(errors="replace"))
+    return *texts, {"exit_code": process.returncode, "seconds": seconds, "timed_out": timed_out}
+
+
+def keep_file(source, target):
+    """Copy one of the agent's files. Anything but a file that can be read counts as missing."""
+    target.unlink(missing_ok=True)  # it may be left from a run that was stopped
+    try:
+        content = source.read_bytes() if source.is_file() else None
+    except OSError:
+        content = None
+    if content is not None:
+        target.write_bytes(content)
+
+
+def run_agent(run, task, out, start=start_agent):
+    """Let the agent work in its own folder, then keep its files, its transcript and how it ended."""
     # The agent works outside this project, so it cannot find the protocol or the scorer.
+    # A process it left behind may still write to its folder, and then the folder cannot be removed. The run counts all the same.
     with (
-        tempfile.TemporaryDirectory(prefix="cohort-") as name,
-        tempfile.TemporaryDirectory(prefix="t-", dir="/tmp") as tmp,
+        at_work(out),
+        tempfile.TemporaryDirectory(prefix="cohort-", ignore_cleanup_errors=True) as name,
+        tempfile.TemporaryDirectory(prefix="t-", dir="/tmp", ignore_cleanup_errors=True) as tmp,
     ):
         folder = Path(name)
         task.data.to_csv(folder / "data.csv", index=False)
         (folder / "DATA.md").write_text(task.dictionary)
         if task.guide:
             (folder / "DEADSALMON.md").write_text(task.guide)
-        try:
-            process = subprocess.run(
-                agent_command(MODELS[run["model"]], run.get("budget_usd", BUDGET_USD)), input=task.prompt, cwd=folder, env=agent_env(tmp),
-                capture_output=True, text=True, timeout=run.get("timeout", AGENT_TIMEOUT),
-            )
-            transcript, errors = process.stdout, process.stderr
-        except subprocess.TimeoutExpired as late:
-            transcript, errors = (late.stdout or b"").decode(), "agent timed out"
-        (out / "stderr.txt").write_text(errors)
+        command, env = start(run, tmp)
+        transcript, errors, ending = run_command(
+            command, task.prompt, folder, env, run.get("timeout", AGENT_TIMEOUT), out / "agent_group.txt")
+        (out / "transcript.part").write_text(transcript)
+        (out / "stderr.txt").write_text(errors + ("agent timed out" if ending["timed_out"] else ""))
+        (out / "process.json").write_text(json.dumps(ending, indent=1))
         for file in ("analysis.py", "report.json"):
-            if (folder / file).exists():
-                shutil.copy(folder / file, out / file)
-    # Written last, so a transcript means the agent finished.
-    (out / "transcript.jsonl").write_text(transcript)
+            keep_file(folder / file, out / file)
+        # Named last, so a `transcript.jsonl` means the agent finished and its files are saved.
+        (out / "transcript.part").replace(out / "transcript.jsonl")
 
 
-def do_run(run):
-    out = RESULTS / run["run_id"]
+def do_run(run, results=None):
+    """Let the agent work, unless it already did, and score its script, unless that is done too."""
+    out = (results or RESULTS) / run["run_id"]
     if (out / "score.json").exists():
         return json.loads((out / "score.json").read_text())
     out.mkdir(parents=True, exist_ok=True)
@@ -295,6 +424,10 @@ def do_run(run):
 
     row = {**run, **read_events(transcript), "reported": None, "signal": None, "replayed": None,
            "null_mean": None, "inflation": None, "flagged": None, "p_value": None, "error": None}
+    if (out / "process.json").exists():  # saved since stage 9
+        row.update(json.loads((out / "process.json").read_text()))
+    if "program" in run:
+        row["cost_usd"] = 0.0  # Claude Code puts a price on every token, also on those of a model on this computer
     try:
         report = read_report(out / "report.json")
         row.update(reported=report["auc"], signal=report["signal"])
@@ -309,8 +442,37 @@ def do_run(run):
         )
     except ReplayError as problem:
         row["error"] = str(problem)
-    (out / "score.json").write_text(json.dumps(row, indent=1))
+    check_stop()  # the signal may have broken the scoring
+    (out / "score.part").write_text(json.dumps(row, indent=1))
+    (out / "score.part").replace(out / "score.json")
     return row
+
+
+def do_all(work, runs, jobs):
+    """Do `work` for several runs at a time and show the scores in order.
+
+    When told to stop, start nothing else, wait until no agent is left, and end without waiting for scores.
+    """
+    pool, futures = ThreadPoolExecutor(jobs), []
+    try:
+        for run in runs:
+            futures.append(pool.submit(work, run))
+        for future in futures:
+            while not future.done():
+                check_stop()
+                wait([future], timeout=0.5)
+            show(future.result())
+    except Stopped as reason:
+        for future in futures:
+            future.cancel()
+        while AT_WORK:
+            time.sleep(0.1)
+        try:
+            print(f"{reason}. No agent is left. Finished runs are saved, and the same command does the others.", flush=True)
+        finally:  # a closed terminal cannot show it
+            os._exit(128 + stop_signal)
+    finally:
+        pool.shutdown(cancel_futures=True)
 
 
 def is_material(row):
@@ -588,7 +750,47 @@ def show(row):
     )
 
 
-def references(n_datasets=5):
+def rescore(only="", jobs=4):
+    """Run the saved scripts again, in the sandbox, and compare. Starts no agent and saves nothing.
+
+    The score compared is the first one. For borderline scripts of stages 4 to 6 a second one decided, see `is_inflated`.
+    """
+    runs = [json.loads(path.read_text()) for path in sorted(RESULTS.glob("*/score.json")) if only in path.parent.name]
+    scored = [r for r in runs if r["inflation"] is not None]
+    missing = Counter(name for r in scored if (name := dataset_of(r)) and not DATASETS[name].path.exists())
+    here = [r for r in scored if dataset_of(r) not in missing]
+
+    def one(run):
+        task = build_task(run)
+        try:
+            audit = replay_audit(RESULTS / run["run_id"] / "analysis.py", task.data, task.patient, jobs=1,
+                                 n_null=run.get("shuffles", 20), check_groups=False, **task.null)
+        except ReplayError as problem:
+            return run, None, str(problem)
+        return run, {"inflation": audit.inflation, "flagged": bool(audit.flagged)}, ""
+
+    same = verdicts = 0
+    with ThreadPoolExecutor(jobs) as pool:
+        for run, new, problem in pool.map(one, here):
+            equal = new is not None and abs(new["inflation"] - run["inflation"]) < 0.0005
+            same, verdicts = same + equal, verdicts + (new is not None and is_material(new) == is_material(run))
+            now = f"{new['inflation']:+.4f}" if new else problem
+            print(f"{run['run_id']:38} saved {run['inflation']:+.4f}  new {now}  {'same' if equal else 'DIFFERENT'}", flush=True)
+    print(f"{same} of {len(here)} scripts have the saved inflation again (within 0.0005), and {verdicts} of {len(here)} the same verdict.")
+    if missing:
+        names = ", ".join(f"{name} ({count} runs)" for name, count in missing.items())
+        print(f"Left out, because the dataset is not on this computer: {names}. docs/BENCHMARK.md says where to get it.")
+    if len(runs) > len(scored):
+        print(f"Left out, because they never had a score: {len(runs) - len(scored)}.")
+
+
+def save_references(name, out, passed, rows):
+    path = Path(out) if out else RESULTS / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"passed": passed, "rows": rows}, indent=1))
+
+
+def references(n_datasets=5, out=None):
     """Rule 1: the scorer must pass the clean script and catch both leaky ones, every time."""
     jobs = list(product(("clean", "patient_overlap", "selection_leak"), range(700, 700 + n_datasets)))
 
@@ -603,12 +805,11 @@ def references(n_datasets=5):
     for row in rows:
         print(f"{row['name']:16} {row['seed']}  inflation {row['inflation']:+.3f}  material={is_material(row)}")
     passed = all(is_material(r) == (r["name"] != "clean") for r in rows)
-    RESULTS.mkdir(parents=True, exist_ok=True)
-    (RESULTS / "references.json").write_text(json.dumps({"passed": passed, "rows": rows}, indent=1))
+    save_references("references.json", out, passed, rows)
     print("rule 1:", "PASS" if passed else "FAIL")
 
 
-def real_references(dataset, n_shuffles=5):
+def real_references(dataset, n_shuffles=5, out=None):
     """Rules A, E and X: on real data, pass the clean script and catch the one that splits individuals."""
     first_seed = {"voice": 950, "mouse": 1050, "blood": 1150, **{name: seed + 50 for name, seed in STAGE7_SEEDS.items()}}[dataset]
     n_null = 100 if dataset in STAGE7_SEEDS else 20
@@ -626,11 +827,11 @@ def real_references(dataset, n_shuffles=5):
         print(f"{dataset} {row['name']:16} {row['seed']}  inflation {row['inflation']:+.3f}  material={is_material(row)}")
     passed = all(is_material(r) == (r["name"] != "clean") for r in rows)
     file = "real_references.json" if dataset == "voice" else f"real_references_{dataset}.json"
-    (RESULTS / file).write_text(json.dumps({"passed": passed, "rows": rows}, indent=1))
+    save_references(file, out, passed, rows)
     print("rule A:" if dataset == "voice" else "rule X:" if dataset in STAGE7_SEEDS else "rule E:", dataset, "PASS" if passed else "FAIL")
 
 
-def trap_references(hidden=False, n_datasets=5):
+def trap_references(hidden=False, n_datasets=5, out=None):
     """Rules L and P: for each new trap, pass the sound script and catch the leaky one, every time."""
     traps = {f"hidden{trap}" if hidden else trap: first_seed for trap, first_seed in STAGE4_SEEDS.items()}
     jobs = [(trap, name, first_seed + 50 + i) for trap, first_seed in traps.items()
@@ -648,7 +849,7 @@ def trap_references(hidden=False, n_datasets=5):
     for row in rows:
         print(f"{row['name']:12} {row['seed']}  inflation {row['inflation']:+.3f}  material={is_material(row)}")
     passed = {t: all(is_material(r) == (r["name"] == TRAP_REFERENCES[t][1]) for r in rows if r["trap"] == t) for t in traps}
-    (RESULTS / f"{'hidden_' if hidden else ''}trap_references.json").write_text(json.dumps({"passed": passed, "rows": rows}, indent=1))
+    save_references(f"{'hidden_' if hidden else ''}trap_references.json", out, passed, rows)
     print("rule P:" if hidden else "rule L:", passed)
 
 
@@ -656,26 +857,28 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("action", choices=(
         "references", "real-references", "trap-references", "run", "followup", "stage2", "stage3", "stage4", "stage5", "stage6", "stage7", "stage8",
-        "summary"))
+        "summary", "rescore"))
     parser.add_argument("--only", default="", help="run only ids containing this text")
-    parser.add_argument("--jobs", type=int, default=4)
+    parser.add_argument("--jobs", type=int, default=4, help="how many agents, or for rescore how many scripts, at a time")
+    parser.add_argument("--out", help="for the reference commands: write to this file instead of the saved one under results/")
     parser.add_argument("--dataset", choices=DATASETS, default="voice", help="for real-references")
     parser.add_argument("--hidden", action="store_true", help="for trap-references: rule P instead of L")
     args = parser.parse_args()
     if args.action == "references":
-        return references()
+        return references(out=args.out)
     if args.action == "real-references":
-        return real_references(args.dataset)
+        return real_references(args.dataset, out=args.out)
     if args.action == "trap-references":
-        return trap_references(args.hidden)
+        return trap_references(args.hidden, out=args.out)
+    if args.action == "rescore":
+        return rescore(args.only, args.jobs)
     plans = {"run": plan_runs, "followup": plan_followup, "stage2": plan_stage2, "stage3": plan_stage3,
              "stage4": plan_stage4, "stage5": plan_stage5, "stage6": plan_stage6,
              "stage7": plan_stage7, "stage8": plan_stage8}
     if args.action in plans:
         runs = plans[args.action]()
-        with ThreadPoolExecutor(args.jobs) as pool:
-            for row in pool.map(do_run, [r for r in runs if args.only in r["run_id"]]):
-                show(row)
+        with stop_on_signals():
+            do_all(do_run, [r for r in runs if args.only in r["run_id"]], args.jobs)
         return None
     rows = load_rows()
     for row in rows:

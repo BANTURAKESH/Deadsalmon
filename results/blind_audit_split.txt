@@ -1,0 +1,25 @@
+Guesses by version 0.0.1, and by 0.1.0 on womb cells, the only data here where it guesses other groups.
+144 scripts on 29 tables: {'blood': 5, 'brain': 2, 'chemistry': 2, 'drugs': 2, 'heart': 2, 'mouse': 5, 'simulated': 6, 'voice': 3, 'womb': 2}
+Voice tables have the same rows and differ only in their labels.
+
+Flagged with the guess, ignoring inflation below 0.05
+  stages 1 to 3 leaky 34 of 36: splits single rows 28 of 28, tried to group samples 6 of 8
+  stages 1 to 3 sound  0 of 58: splits single rows 0 of 0, tried to group samples 0 of 58
+  stage 7       leaky 23 of 30: splits single rows 17 of 17, tried to group samples 6 of 13
+  stage 7       sound  0 of 20: splits single rows 0 of 0, tried to group samples 0 of 20
+  simulated     leaky 11 of 11: splits single rows 11 of 11, tried to group samples 0 of 0
+  simulated     sound  0 of 19: splits single rows 0 of 0, tried to group samples 0 of 19
+  real          leaky 46 of 55: splits single rows 34 of 34, tried to group samples 12 of 21
+  real          sound  0 of 59: splits single rows 0 of 0, tried to group samples 0 of 59
+  all           leaky 57 of 66: splits single rows 45 of 45, tried to group samples 12 of 21
+  all           sound  0 of 78: splits single rows 0 of 0, tried to group samples 0 of 78
+  leaky scripts found by data: blood 10 of 10, brain 4 of 4, chemistry 4 of 4, drugs 6 of 7, heart 5 of 5, mouse 10 of 11, simulated 11 of 11, voice 3 of 4, womb 4 of 10
+  stage 7 with version 0.0.1 throughout: splits single rows (17, 17), tried to group samples (8, 13)
+
+False alarms on scripts that are sound (true inflation below 0.05), with no limit on the inflation, as `audit` works by default
+  guessed groups:   15 of 78 (19%, 95% interval 12% to 29%)
+  true individuals: 26 of 78 (33%, 95% interval 24% to 44%), partly real leaks below 0.05
+  scripts that were given the individual, real data, true individuals: 5 of 113 (4%, 95% interval 2% to 10%)
+    their inflation: +0.029, +0.032, +0.025, +0.013, +0.042
+    4 still flagged after the recheck with 100 other shuffles, which was done for those between +0.03 and +0.08
+  Several scripts share each table, so these intervals are a little too narrow.

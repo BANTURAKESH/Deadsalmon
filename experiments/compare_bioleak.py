@@ -1,6 +1,7 @@
 """Export datasets for compare_bioleak.R and run deadsalmon on exactly the same data.
 
 Usage: python experiments/compare_bioleak.py <dir> [--jobs 6]     then run compare_bioleak.R <dir> ...
+       python experiments/compare_bioleak.py summary              both measures for both tools, from the saved results
 
 clean / patient_overlap : first 200 features
 selection_leak          : 20 features picked from all 2,000 using every row, before any split
@@ -8,6 +9,7 @@ genuine_signal          : 20 features fixed in advance that really do differ, no
 """
 
 import argparse
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -19,6 +21,7 @@ from sklearn.model_selection import StratifiedGroupKFold
 
 from deadsalmon import audit
 
+RESULTS = Path(__file__).parents[1] / "results"
 DATASETS = {"clean": 24, "patient_overlap": 24, "selection_leak": 40, "genuine_signal": 40}
 FIRST_SEED = 10_000
 
@@ -47,7 +50,22 @@ def run(seed, name, out):
     return dict(seed=seed, pipeline=name, real=r.real_score, null_mean=r.null_scores.mean(), p=r.p_value, flagged=r.flagged)
 
 
+def summary():
+    """One line per case: scores, then how often each tool's p-value and its null scores raise the alarm."""
+    ours, bioleak = pd.read_csv(RESULTS / "compare_nullaudit.csv"), pd.read_csv(RESULTS / "compare_bioleak.csv")
+    ours = ours.rename(columns={"flagged": "null_above_chance"})
+    for case, n in DATASETS.items():
+        print(f"{case}, {n} datasets" + (" (NOT LIKE FOR LIKE: bioLeak got the chosen features)" if case == "selection_leak" else ""))
+        for tool, table in (("bioLeak", bioleak), ("deadsalmon", ours)):
+            rows = table[table.pipeline == case]
+            assert len(rows) == n
+            print(f"  {tool:10} real {rows.real.mean():.2f}, shuffled {rows.null_mean.mean():.2f}, p <= 0.05 in {(rows.p <= 0.05).sum():2},"
+                  f" shuffled scores above chance in {rows.null_above_chance.sum():2}")
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["summary"]:
+        sys.exit(summary())
     parser = argparse.ArgumentParser()
     parser.add_argument("out", type=Path)
     parser.add_argument("--jobs", type=int, default=6)
@@ -57,6 +75,6 @@ if __name__ == "__main__":
         delayed(run)(FIRST_SEED + i, name, args.out) for name, n in DATASETS.items() for i in range(n)
     )
     table = pd.DataFrame(rows)
-    table.to_csv(Path(__file__).parents[1] / "results" / "compare_nullaudit.csv", index=False)
+    table.to_csv(RESULTS / "compare_nullaudit.csv", index=False)
     table["significant"] = table.p <= 0.05
     print(table.groupby("pipeline")[["real", "null_mean", "significant", "flagged"]].mean().round(3))

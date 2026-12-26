@@ -1,11 +1,13 @@
 """When is a sound pipeline flagged more often than the 5% it should be?
 
-    python experiments/harder_cases.py
+    python experiments/harder_cases.py [WORKERS]
 
-400 simulated tables per row, 20 shuffles. No pipeline here has a leak, so every flag is a false alarm.
+400 simulated tables per row, 20 shuffles. No pipeline here has a leak, so every flag is a false alarm. A flagged series is
+only called inflated when `chance` is a forecast to compare with. With a fixed level the verdict is "cannot tell".
 """
 
 import os
+import sys
 import warnings
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
@@ -15,7 +17,7 @@ for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECL
 
 import numpy as np  # noqa: E402
 
-from deadsalmon import audit  # noqa: E402
+from deadsalmon import __version__, audit  # noqa: E402
 
 TABLES, FOLDS = 400, 5
 
@@ -44,13 +46,19 @@ def people(rng, per_class, effect, fixed):
     return pipeline, X, y, {"groups": person}
 
 
-def drifting(rng, memory):
-    """A forecast: train on the past, test after a gap. Features and outcome change slowly and are unrelated."""
+def drifting(rng, memory, trusted=False):
+    """A forecast: train on the past, test after a gap. Features and outcome change slowly and are unrelated.
+
+    With `trusted`, `chance` is another sound forecast, which starts 50 steps later.
+    """
     steps = rng.normal(size=(800, 6))
     for t in range(1, 800):
         steps[t] += memory * steps[t - 1]
     now, y = np.arange(800), (steps[:, 0] > np.median(steps[:, 0])).astype(int)
-    return lambda X, y: auc(X, y, now < 300, now >= 550), steps[:, 1:], y, {"order": now}
+    options = {"order": now}
+    if trusted:
+        options["chance"] = lambda X, y: auc(X, y, (now >= 50) & (now < 350), now >= 600)
+    return lambda X, y: auc(X, y, now < 300, now >= 550), steps[:, 1:], y, options
 
 
 CASES = {
@@ -61,6 +69,9 @@ CASES = {
     "forecast, no memory": lambda rng: drifting(rng, 0),
     "forecast, slow changes (memory 0.95)": lambda rng: drifting(rng, 0.95),
     "forecast, slower changes (memory 0.98)": lambda rng: drifting(rng, 0.98),
+    "no memory, against a trusted forecast": lambda rng: drifting(rng, 0, True),
+    "slow changes, against a trusted forecast": lambda rng: drifting(rng, 0.95, True),
+    "slower changes, against a trusted forecast": lambda rng: drifting(rng, 0.98, True),
 }
 
 
@@ -72,12 +83,14 @@ def flags(job):
         result = audit(pipeline, X, y, n_null=20, **rules)
     except ValueError:  # a test period with only one outcome has no AUC
         return None
-    return result.flagged, replace(result, min_inflation=0.02).flagged
+    return result.flagged, result.verdict == "inflated", *(replace(result, min_inflation=least).flagged for least in (0.02, 0.05))
 
 
 if __name__ == "__main__":
-    with ProcessPoolExecutor() as pool:
+    print(f"deadsalmon {__version__}. Sound pipelines, 20 shuffles.")
+    with ProcessPoolExecutor(int(sys.argv[1]) if len(sys.argv) > 1 else None) as pool:
         for name in CASES:
             done = [each for each in pool.map(flags, [(name, seed) for seed in range(TABLES)], chunksize=10) if each]
-            plain, margin = np.mean(done, axis=0)
-            print(f"{name:44} flagged {plain:4.0%}, with min_inflation=0.02 {margin:4.0%} ({len(done)} tables)")
+            plain, called, small, large = np.sum(done, axis=0)
+            print(f"{name:43} flagged {plain:3} of {len(done)} ({plain / len(done):5.1%}), called inflated {called:3},"
+                  f" with min_inflation=0.02 flagged {small:3}, with 0.05 {large:3}", flush=True)

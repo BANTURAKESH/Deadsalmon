@@ -1,6 +1,54 @@
 # Changelog
 
-## 0.1.0 (not released yet)
+## 0.2.0 (not released yet)
+
+Two rounds of independent review found answers that were confidently wrong. Labels still move exactly as before for the same seed, so benchmark
+scores are unchanged (`experiments/same_shuffles.py`).
+
+**Code that ran with 0.1.0 can behave differently**
+- **"No inflation found" now needs `groups`, or `check_groups=False`.** Without either, a clean audit says "cannot tell", even when no
+  repeats were noticed, because weak ones go unnoticed and still hide a leak. The same holds with `strata` or `order` alone.
+- `chance` has a default only when the outcome has exactly two values. Before, 0.5 was also used for five classes, where a leak could
+  look like no inflation.
+- `min_inflation` is the smallest *average* excess that counts, in Python and on the command line. Before, the two used different rules.
+- `AuditResult.in_doubt()` became `reasons()`, a list of sentences.
+
+**Flags that are no longer called a leak**
+- **With `order`, an excess over a fixed chance level is now "cannot tell".** Daily cycles, and individuals who differ in how often they have the
+  outcome, gave "inflated" for sound pipelines. A forecast you trust as `chance` separates the two. On the command line, `--order` therefore never says INFLATED.
+- The same goes for `strata` that differ in how often they have the outcome, and for guessed groups that are really the two classes.
+- A pipeline whose score never changes gives "cannot tell". When real labels score no better than shuffled ones, the result asks whether the pipeline
+  uses the labels it is given.
+- Rounding errors no longer count as an excess.
+
+**Leaks that are no longer missed in silence**
+- Scores clearly below chance now give "cannot tell". That also catches errors that were not made negative.
+- **For scores other than AUC, `chance` should be a cross-validation you trust.** The dummy model that the documentation recommended flags sound
+  pipelines for F1 and average precision, and hides leaks in R² and, with unequal classes, in accuracy. It must have the same number of folds.
+- Beating the baseline in nearly every shuffle is no longer cleared because one wild baseline score blurs the average.
+- A clean result with scores a little below chance says that they can hide a leak of that size, not that at most +0.000 is possible.
+- `order` refuses text that does not sort by time, such as 31/01/2024. Before, only the command line did.
+- A pipeline cannot be its own baseline, and scores identical to the baseline give "cannot tell".
+
+**Other**
+- Missing labels are counted and named, on the command line too. Before, the message was about groups.
+- Outcomes that change within an individual, such as before and after treatment, get advice that works: `strata` with `check_groups=False`.
+- A failed script shows its whole last error. IDs of mixed types, text tables and `y` with one column get clear messages.
+- `replay_audit` takes `chance`, as `audit` does.
+- When a script works on the outcomes as given but not on shuffled ones, the message says how folds can cause that.
+- Minimum versions: numpy 1.24, scipy 1.10, and pandas 1.5 for `replay`.
+- The source archive has the documentation and the library's own tests.
+- The JSON output has `reasons`. Its `flagged` still means clearly above chance, whatever the margin.
+
+**Benchmark**
+- Other people can run the eight tables on their own agent ([docs/TASKSET.md](docs/TASKSET.md)).
+- `agent_pilot.py rescore` scores saved scripts again without starting an agent.
+- The pages show "yes" answers beside inflated scores, results with and without the womb cells, and other cut-offs than 0.05.
+- Stopping a batch now stops its agents, and an odd file left by an agent no longer loses its run.
+- Error messages stay in cleaned transcripts.
+- Stage 9, with open models, is planned in `PROTOCOL.md` and has not run.
+
+## 0.1.0 (never released)
 
 Benchmark scores are unchanged: labels move exactly as before on all 106 different tables of the agent benchmark
 (`experiments/same_shuffles.py`).

@@ -2,7 +2,7 @@
 
     python experiments/clean_transcripts.py
 
-Keeps what each agent wrote, ran and saw, plus its cost. Drops account details, session ids and timings, and
+Keeps what each agent wrote, ran and saw, its error messages and its cost. Drops account details, session ids and timings, and
 replaces the home folder, the temp folder and the user name. Originals move to private/, which git ignores.
 Read the result before publishing it: this only knows about the details listed here.
 """
@@ -20,8 +20,8 @@ PARTS = {
     "tool_use": ("type", "id", "name", "input"),
     "tool_result": ("type", "tool_use_id", "content", "is_error"),
 }
-ITEM = ("id", "type", "text", "command", "aggregated_output", "exit_code", "status", "changes")
-RESULT = ("type", "subtype", "is_error", "num_turns", "total_cost_usd", "duration_ms", "result")
+ITEM = ("id", "type", "text", "command", "aggregated_output", "exit_code", "status", "changes", "message")
+RESULT = ("type", "subtype", "is_error", "num_turns", "total_cost_usd", "duration_ms", "result", "errors")
 
 
 def pick(source, keys):
@@ -45,6 +45,8 @@ def publishable(event):
         return {"type": kind, "item": pick(event["item"], ITEM)}
     if kind == "turn.completed":
         return pick(event, ("type", "usage"))
+    if kind in ("error", "turn.failed"):
+        return pick(event, ("type", "message", "error"))
     return None
 
 

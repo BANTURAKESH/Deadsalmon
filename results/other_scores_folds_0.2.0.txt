@@ -1,0 +1,49 @@
+deadsalmon 0.2.0. Audits flagged of 200 tables, and the average excess over the baseline.
+Sound pipelines should be flagged about 10 times. 95% intervals of these rates: 0 is 0% to 2%, 10 is 3% to 9%, 20 is 7% to 15%, 50 is 20% to 31%, 100 is 43% to 57%, 150 is 69% to 80%, 200 is 98% to 100%
+A star: the audit warned in most tables that the scores are clearly below the baseline.
+Command: python experiments/other_scores.py folds
+Settings: 20 shuffles. Tables without signal, 150 rows and 200 columns: 50 people with 3 rows each, or 150 people with one.
+Both sides are the same sound pipeline, so every flag is a false alarm. Only the number of folds differs: "10 against 5" is
+an audited pipeline with 10 folds and a trusted cross-validation with 5. Each score is the average over the folds.
+
+Repeats, 20% cases                           5 against 5       10 against 5       5 against 10
+  AUC                      sound            10 (+0.002)         5 (-0.002)        16 (+0.003) 
+  balanced accuracy        sound            11 (+0.001)         9 (-0.000)        10 (+0.001) 
+  accuracy                 sound             9 (-0.000)         4 (-0.005)        34 (+0.005) 
+  F1                       sound            11 (+0.001)         3 (-0.006)        17 (+0.008) 
+  macro F1                 sound             8 (+0.001)         1 (-0.006)        29 (+0.007) 
+  average precision        sound             9 (+0.000)       192 (+0.053)         0 (-0.054) 
+
+Repeats, 50% cases                           5 against 5       10 against 5       5 against 10
+  AUC                      sound            15 (+0.001)        10 (+0.000)        10 (+0.000) 
+  balanced accuracy        sound            11 (+0.001)        12 (+0.000)        10 (+0.000) 
+  accuracy                 sound            11 (+0.001)        12 (+0.000)        10 (+0.000) 
+  F1                       sound            17 (+0.002)         5 (-0.008)        32 (+0.009) 
+  macro F1                 sound            14 (+0.001)         2 (-0.009)        28 (+0.009) 
+  average precision        sound            15 (+0.001)       163 (+0.036)         0 (-0.036) 
+
+Repeats, a number                            5 against 5       10 against 5       5 against 10
+  R2                       sound            10 (-0.007)         0 (-0.804)*      194 (+0.765) 
+  minus absolute error     sound             3 (-0.002)        10 (+0.002)         5 (-0.003) 
+  minus root squared error sound             3 (-0.002)        88 (+0.025)         1 (-0.026) 
+
+Independent rows, 20% cases                  5 against 5       10 against 5       5 against 10
+  AUC                      sound            11 (-0.001)        14 (-0.001)         9 (+0.000) 
+  balanced accuracy        sound             8 (+0.000)         7 (-0.000)        11 (-0.000) 
+  accuracy                 sound             7 (-0.000)        11 (+0.001)        14 (-0.001) 
+  F1                       sound            11 (+0.000)         0 (-0.010)        28 (+0.009) 
+  macro F1                 sound             9 (+0.000)         1 (-0.005)        26 (+0.005) 
+  average precision        sound            10 (-0.000)       198 (+0.050)         0 (-0.049)*
+
+Independent rows, 50% cases                  5 against 5       10 against 5       5 against 10
+  AUC                      sound            11 (+0.001)         9 (+0.001)         9 (-0.000) 
+  balanced accuracy        sound            16 (+0.001)         7 (+0.001)         9 (+0.000) 
+  accuracy                 sound            16 (+0.001)         7 (+0.001)         9 (+0.000) 
+  F1                       sound            14 (+0.000)         5 (-0.002)        21 (+0.004) 
+  macro F1                 sound            16 (+0.001)         4 (-0.003)        22 (+0.005) 
+  average precision        sound            10 (+0.001)       188 (+0.032)         0 (-0.031) 
+
+Independent rows, a number                   5 against 5       10 against 5       5 against 10
+  R2                       sound            14 (-0.001)         1 (-0.067)       100 (+0.065) 
+  minus absolute error     sound            14 (-0.001)        29 (+0.007)         1 (-0.009) 
+  minus root squared error sound            10 (-0.000)        93 (+0.019)         0 (-0.020) 

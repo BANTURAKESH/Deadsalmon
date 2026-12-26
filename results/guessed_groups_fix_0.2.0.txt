@@ -1,0 +1,16 @@
+{"dataset": "voice", "table": 0, "individuals_kept_whole": 0.41, "split_rows": 0.116, "split_guessed_groups": 0.036, "split_guessed_groups_checked_with_the_guess": 0.003, "split_individuals": -0.006}
+{"dataset": "voice", "table": 1, "individuals_kept_whole": 0.41, "split_rows": 0.136, "split_guessed_groups": 0.053, "split_guessed_groups_checked_with_the_guess": 0.003, "split_individuals": 0.007}
+{"dataset": "mouse", "table": 0, "individuals_kept_whole": 0.32, "split_rows": 0.36, "split_guessed_groups": 0.112, "split_guessed_groups_checked_with_the_guess": 0.012, "split_individuals": 0.023}
+{"dataset": "mouse", "table": 1, "individuals_kept_whole": 0.52, "split_rows": 0.352, "split_guessed_groups": 0.079, "split_guessed_groups_checked_with_the_guess": -0.009, "split_individuals": 0.019}
+{"dataset": "blood", "table": 0, "individuals_kept_whole": 0.94, "split_rows": 0.212, "split_guessed_groups": 0.026, "split_guessed_groups_checked_with_the_guess": -0.0, "split_individuals": 0.03}
+{"dataset": "blood", "table": 1, "individuals_kept_whole": 0.94, "split_rows": 0.202, "split_guessed_groups": 0.021, "split_guessed_groups_checked_with_the_guess": -0.014, "split_individuals": 0.015}
+{"dataset": "brain", "table": 0, "individuals_kept_whole": 0.81, "split_rows": 0.291, "split_guessed_groups": 0.005, "split_guessed_groups_checked_with_the_guess": -0.013, "split_individuals": -0.017}
+{"dataset": "brain", "table": 1, "individuals_kept_whole": 0.84, "split_rows": 0.293, "split_guessed_groups": -0.013, "split_guessed_groups_checked_with_the_guess": 0.028, "split_individuals": -0.019}
+{"dataset": "heart", "table": 0, "individuals_kept_whole": 0.62, "split_rows": 0.086, "split_guessed_groups": 0.011, "split_guessed_groups_checked_with_the_guess": -0.003, "split_individuals": -0.0}
+{"dataset": "heart", "table": 1, "individuals_kept_whole": 0.61, "split_rows": 0.106, "split_guessed_groups": 0.019, "split_guessed_groups_checked_with_the_guess": 0.012, "split_individuals": 0.006}
+{"dataset": "drugs", "table": 0, "individuals_kept_whole": 0.16, "split_rows": 0.186, "split_guessed_groups": 0.064, "split_guessed_groups_checked_with_the_guess": -0.003, "split_individuals": 0.003}
+{"dataset": "drugs", "table": 1, "individuals_kept_whole": 0.16, "split_rows": 0.177, "split_guessed_groups": 0.049, "split_guessed_groups_checked_with_the_guess": -0.015, "split_individuals": 0.002}
+{"dataset": "chemistry", "table": 0, "individuals_kept_whole": 0.96, "split_rows": 0.092, "split_guessed_groups": 0.005, "split_guessed_groups_checked_with_the_guess": 0.008, "split_individuals": 0.007}
+{"dataset": "chemistry", "table": 1, "individuals_kept_whole": 0.97, "split_rows": 0.08, "split_guessed_groups": -0.01, "split_guessed_groups_checked_with_the_guess": 0.006, "split_individuals": -0.012}
+{"dataset": "womb", "table": 0, "individuals_kept_whole": 0.0, "split_rows": 0.297, "split_guessed_groups": 0.257, "split_guessed_groups_checked_with_the_guess": -0.005, "split_individuals": -0.019}
+{"dataset": "womb", "table": 1, "individuals_kept_whole": 0.0, "split_rows": 0.312, "split_guessed_groups": 0.248, "split_guessed_groups_checked_with_the_guess": 0.004, "split_individuals": 0.027}

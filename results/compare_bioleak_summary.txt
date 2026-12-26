@@ -1,0 +1,12 @@
+clean, 24 datasets
+  bioLeak    real 0.68, shuffled 0.50, p <= 0.05 in 12, shuffled scores above chance in  1
+  deadsalmon real 0.70, shuffled 0.50, p <= 0.05 in 13, shuffled scores above chance in  0
+patient_overlap, 24 datasets
+  bioLeak    real 0.88, shuffled 0.79, p <= 0.05 in  9, shuffled scores above chance in 24
+  deadsalmon real 0.87, shuffled 0.79, p <= 0.05 in 10, shuffled scores above chance in 24
+selection_leak, 40 datasets (NOT LIKE FOR LIKE: bioLeak got the chosen features)
+  bioLeak    real 0.97, shuffled 0.50, p <= 0.05 in 40, shuffled scores above chance in  3
+  deadsalmon real 0.97, shuffled 0.96, p <= 0.05 in  2, shuffled scores above chance in 40
+genuine_signal, 40 datasets
+  bioLeak    real 0.99, shuffled 0.51, p <= 0.05 in 40, shuffled scores above chance in  1
+  deadsalmon real 0.99, shuffled 0.50, p <= 0.05 in 40, shuffled scores above chance in  2

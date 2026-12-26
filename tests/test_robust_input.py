@@ -108,12 +108,6 @@ def test_a_score_that_fails_says_which_runs_it_failed_on():
         audit(lambda X, y: next(scores), rows(), Y, n_null=5)
 
 
-@pytest.mark.parametrize("y", [(np.arange(480) % 24 >= 12), np.arange(480) >= 240])
-def test_order_warns_when_moved_outcomes_still_look_like_the_real_ones(y):
-    with pytest.warns(UserWarning, match="still resemble the real ones"):
-        audit(lambda X, y: 0.5, np.zeros((480, 1)), y.astype(int), order=np.arange(480))
-
-
 def test_order_stays_quiet_when_moved_outcomes_are_unrelated():
     y = np.random.default_rng(0).integers(0, 2, 480)
     with warnings.catch_warnings():
@@ -186,9 +180,8 @@ def test_nullable_pandas_columns_are_read_like_ordinary_ones():
     assert find_groups(plain.convert_dtypes()).suspicious
 
 
-def test_audit_says_when_a_table_is_too_large_to_look_for_repeats():
-    with pytest.warns(UserWarning, match="could not look for repeats"):
-        result = audit(half, np.zeros((5200, 25)), np.tile([0, 1], 2600), n_null=2)
+def test_a_table_that_is_too_large_to_look_for_repeats_is_not_cleared():
+    result = audit(half, np.zeros((5200, 25)), np.tile([0, 1], 2600), n_null=2)
     assert result.verdict == "cannot tell"
 
 
@@ -204,8 +197,7 @@ def test_the_limits_on_table_size_are_exact(shape):
 ], ids=["few columns", "few rows", "rare values", "text", "dict", "nothing", "images"])
 def test_data_that_cannot_be_checked_for_repeats_is_not_cleared(X):
     y = np.arange(len(X) if hasattr(X, "shape") else 60) % 2
-    with pytest.warns(UserWarning, match="could not look for repeats"):
-        assert audit(half, X, y, n_null=2).verdict == "cannot tell"
+    assert audit(half, X, y, n_null=2).verdict == "cannot tell"
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         assert audit(half, X, y, n_null=2, check_groups=False).verdict == "no inflation found"
@@ -267,18 +259,13 @@ def test_data_that_cannot_be_copied_is_passed_as_it_is():
         assert audit(lambda X, y: float(X is file), file, Y, n_null=2, check_groups=False).real_score == 1
 
 
-def test_order_warns_about_series_with_different_levels_in_its_own_words():
-    rng = np.random.default_rng(0)
-    patient, visit = np.repeat(np.arange(20), 50), np.tile(np.arange(50), 20)
-    y = rng.normal(size=20)[patient] + rng.normal(size=1000)
-    with pytest.warns(UserWarning, match="differs in level between the series"):
-        audit(half, np.zeros((1000, 1)), y, groups=patient, order=visit)
-
-
-def test_a_time_series_is_not_searched_for_repeats():
+def test_a_time_series_is_cleared_only_when_it_is_said_to_be_one_series():
     X, _ = repeats(40, 4)
     y = np.random.default_rng(0).integers(0, 2, 160)
-    assert audit(half, X, y, order=np.arange(160)).verdict == "no inflation found"
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")  # neighbouring times look like repeats, so nothing is said about them
+        assert audit(half, X, y, order=np.arange(160)).verdict == "cannot tell"
+    assert audit(half, X, y, order=np.arange(160), check_groups=False).verdict == "no inflation found"
 
 
 def test_guessed_groups_work_together_with_strata():

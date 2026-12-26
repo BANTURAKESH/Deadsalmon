@@ -24,6 +24,13 @@ CODEX = [
     {"type": "turn.completed", "usage": {"input_tokens": 5, "output_tokens": 2}},
 ]
 
+ERRORS = [
+    {"type": "error", "message": f"stream disconnected: {HOME}/x was not found", "thread_id": "T1"},
+    {"type": "turn.failed", "error": {"message": f"pat has no server, see {TEMP}/log"}, "thread_id": "T1"},
+    {"type": "item.completed", "item": {"id": "i2", "type": "error", "message": f"unknown model in {HOME}/.codex"}},
+    {"type": "result", "subtype": "error_during_execution", "is_error": True, "session_id": "S1", "errors": [f"cannot reach the server from {HOME}"]},
+]
+
 
 def lines(events):
     return "".join(json.dumps(event) + "\n" for event in events)
@@ -71,8 +78,19 @@ def test_what_the_agent_wrote_ran_and_saw_is_kept():
     assert codex[0]["item"]["command"] == "ls" and codex[1]["usage"]["input_tokens"] == 5
 
 
-def test_cleaning_twice_changes_nothing():
-    assert clean(cleaned(CLAUDE), home=HOME, user="pat") == cleaned(CLAUDE)
+def test_error_messages_are_kept_without_names_and_ids():
+    events = [json.loads(line) for line in cleaned(ERRORS).splitlines()]
+    assert events == [
+        {"type": "error", "message": "stream disconnected: <home>/x was not found"},
+        {"type": "turn.failed", "error": {"message": "user has no server, see <temp>/cohort-x1/log"}},
+        {"type": "item.completed", "item": {"id": "i2", "type": "error", "message": "unknown model in <home>/.codex"}},
+        {"type": "result", "subtype": "error_during_execution", "is_error": True, "errors": ["cannot reach the server from <home>"]},
+    ]
+
+
+@pytest.mark.parametrize("events", [CLAUDE, CODEX, ERRORS])
+def test_cleaning_twice_changes_nothing(events):
+    assert clean(cleaned(events), home=HOME, user="pat") == cleaned(events)
 
 
 def test_the_original_is_kept_and_never_overwritten(tmp_path):

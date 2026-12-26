@@ -2,11 +2,13 @@
 
 import argparse
 import json
+import re
 import sys
 import warnings
 
 from . import __version__
 from .agents import ReplayError, replay_audit
+from .core import SORTABLE_DATE
 
 
 def main(argv=None) -> int:
@@ -37,6 +39,7 @@ def main(argv=None) -> int:
         return _fail("--order needs to know the real series, so it cannot be combined with --infer-groups")
 
     try:
+        _filled(data, options.outcome, "Drop those rows first")
         groups = "inferred" if options.infer_groups else _filled(data, options.groups)
         with warnings.catch_warnings(record=True) as notes:
             warnings.simplefilter("always")
@@ -46,48 +49,43 @@ def main(argv=None) -> int:
                 order=_positions(data[options.order]) if options.order else None,
                 outcome=options.outcome, n_null=options.n_null, timeout=options.timeout, jobs=options.jobs,
                 seed=options.seed, sandbox=not options.no_sandbox, check_groups=not options.no_repeats,
+                min_inflation=options.min_inflation,
             )
     except (ReplayError, OSError, ValueError) as error:
         return _fail(_as_options(str(error)))
     for note in dict.fromkeys(str(note.message) for note in notes if note.category is UserWarning):
         print(f"note: {_as_options(note)}", file=sys.stderr)
 
-    inflated = bool(result.flagged and result.inflation >= options.min_inflation)
-    verdict = _verdict(result, inflated)
+    inflated = result.verdict == "inflated"
     if options.json:
         print(json.dumps({
-            "verdict": verdict.lower(), "inflated": inflated, "flagged": bool(result.flagged),
+            "verdict": result.verdict, "reasons": [_as_options(reason) for reason in result.reasons()], "inflated": inflated,
+            "flagged": result._above_chance,
             "inflation": result.inflation, "inflation_at_most": result.upper_bound - result.chance,
             "real_score": result.real_score, "null_scores": result.null_scores.tolist(), "chance": result.chance,
             "p_value": result.p_value, "groups": "inferred" if options.infer_groups else options.groups,
             "strata": options.strata, "order": options.order,
         }, indent=1))
     else:
-        print(_in_words(result, verdict, options))
+        print(_in_words(result, options))
     return int(inflated and options.fail_if_inflated)
 
 
 def _as_options(message):
     """The library's messages name Python arguments. Name the command line's options instead."""
-    for argument, option in (("`groups`", "--groups"), ('groups="inferred"', "--infer-groups"), ("check_groups=False", "--no-repeats")):
+    for argument, option in (("`groups`", "--groups"), ('groups="inferred"', "--infer-groups"), ("check_groups=False", "--no-repeats"),
+                             ("`order`", "--order"), ("`strata`", "--strata"), ("min_inflation =", "--min-inflation"),
+                             ("pass a cross-validation you trust as `chance`", "use `replay_audit` or `audit` in Python, with a cross-validation you trust as `chance`")):
         message = message.replace(argument, option)
     return message
 
 
-def _verdict(result, inflated):
-    if inflated:
-        return "INFLATED"
-    if result.flagged:
-        return "Slightly above chance"
-    return "Cannot tell" if result.may_miss_repeats else "No inflation found"
-
-
-def _filled(data, name):
-    """The column called `name`, or None without a name. An empty cell would otherwise count as an ID of its own."""
+def _filled(data, name, advice="Drop those rows, or give each unknown one its own value"):
+    """The column called `name`, or None without a name. An empty cell would otherwise count as a value of its own."""
     if name is None:
         return None
-    if data[name].str.strip().isin(["", "NA", "NaN", "nan"]).any():
-        raise ValueError(f"`{name}` has empty or NA cells. Drop those rows, or give each unknown one its own value")
+    if empty := int(data[name].str.strip().isin(["", "NA", "NaN", "nan"]).sum()):
+        raise ValueError(f"`{name}` has empty or NA cells in {empty} row{'s' if empty > 1 else ''}. {advice}")
     return data[name].to_numpy()
 
 
@@ -102,38 +100,25 @@ def _positions(column):
     except ValueError:
         if to_numeric(column, errors="coerce").notna().any():
             raise ValueError(f"`{column.name}` mixes numbers and text, so its rows cannot be put in order") from None
-        if not column.str.match(r"\d{4}-\d\d").all():
+        if not all(re.fullmatch(SORTABLE_DATE, value) for value in column):
             raise ValueError(f"`{column.name}` must hold numbers or dates written like 2024-01-31, or its order is unclear") from None
         return column.to_numpy()
 
 
-def _in_words(result, verdict, options):
+def _in_words(result, options):
     if options.order:
         moved = f"rotated along `{options.order}`" + (f" within each `{options.groups}`" if options.groups else "")
     else:
         units = "guessed groups of rows" if options.infer_groups else f"`{options.groups}`" if options.groups else "single rows"
         moved = f"shuffled between {units}" + (f" within each `{options.strata}`" if options.strata else "")
+    verdict = "INFLATED" if result.verdict == "inflated" else result.verdict.capitalize()
     lines = [
         f"{verdict}. AUC {result.real_score:.3f} on the outcomes as given, {result.null_scores.mean():.3f} on average "
         f"when they are {moved} (chance is {result.chance:g}).",
     ]
-    if verdict == "INFLATED":
-        if options.strata:
-            lines.append(f"This can be a leak, or `{options.strata}` itself predicting the outcome. "
-                         f"Whether there is signal beyond that: p = {result.p_value:.2g}.")
-        return "\n".join(lines)
-    if verdict == "Slightly above chance":
-        lines.append(f"The excess of {result.inflation:+.3f} is below --min-inflation {options.min_inflation:g}, so it is not called inflated.")
-    if options.groups or options.order or options.no_repeats:
-        if not result.flagged:
-            lines.append(result.in_doubt())
-        return "\n".join(lines)
-    lines.append("This does not clear the script: repeat samples that were not grouped can hide a leak.")
-    if options.infer_groups:
-        lines.append("If the script was built on the same guess (find_groups), this check cannot see what the guess missed.")
-    if result.may_miss_repeats:
-        lines.append("To find out, pass the column that names the individual with --groups.")
-    return "\n".join(lines)
+    if result.flagged and result.may_show_signal and options.strata:
+        lines.append(f"This can be a leak, or `{options.strata}` itself predicting the outcome.")
+    return "\n".join([*lines, *(_as_options(reason) for reason in result.reasons())])
 
 
 def _fail(reason):
@@ -147,17 +132,17 @@ def _parser():
     replay = parser.add_subparsers(dest="command", required=True).add_parser(
         "replay", help="rerun a script on shuffled outcomes",
         description='Runs `python SCRIPT INPUT.csv OUTPUT.json`, which must write {"auc": NUMBER}, on the data as given and '
-                    "then with shuffled outcomes. Exit code 0: audited. 1: inflated, with --fail-if-inflated. 2: could not be audited.")
+                    "then with shuffled outcomes. The script runs alone in a new folder, so it cannot import files that lie beside it. Exit code 0: audited. 1: inflated, with --fail-if-inflated. 2: could not be audited.")
     replay.add_argument("script")
     replay.add_argument("data", help="CSV file the script was written for")
     replay.add_argument("--outcome", default="outcome", help="column to shuffle (default: outcome)")
     which = replay.add_mutually_exclusive_group()
     which.add_argument("--groups", metavar="COLUMN", help="column saying which rows belong to one individual")
     which.add_argument("--infer-groups", action="store_true", help="guess the individuals; can expose a leak, not rule one out")
-    which.add_argument("--no-repeats", action="store_true", help="every row is a different individual, so do not look for repeats")
+    which.add_argument("--no-repeats", action="store_true", help="every row is a different individual (with --order: all rows are one series), or --strata names the individuals")
     how = replay.add_mutually_exclusive_group()
-    how.add_argument("--strata", metavar="COLUMN", help="only shuffle within this column, such as a batch or site")
-    how.add_argument("--order", metavar="COLUMN", help="time (numbers, or dates like 2024-01-31) or position: rotate outcomes along it instead, within each of --groups if given")
+    how.add_argument("--strata", metavar="COLUMN", help="only shuffle within this column, such as a batch or site, or the individual if its outcome changes")
+    how.add_argument("--order", metavar="COLUMN", help="time (numbers, or dates like 2024-01-31) or position: rotate outcomes along it instead, as one series, or one for each of --groups")
     replay.add_argument("--hide", metavar="COLUMN", action="append", default=[], help="leave this column out of what the script sees")
     replay.add_argument("--n-null", type=int, default=20, help="number of shuffles (default: 20)")
     replay.add_argument("--min-inflation", type=float, default=0.05, help="smallest AUC excess to call inflated (default: 0.05)")

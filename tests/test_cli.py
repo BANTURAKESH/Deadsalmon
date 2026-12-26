@@ -63,7 +63,7 @@ def test_replay_explains_the_result_in_words(files, capsys):
 
 def test_a_clean_result_from_guessed_groups_is_not_called_clean(files, capsys):
     _, out = run(capsys, *files(COIN), "--infer-groups", "--n-null", "5")
-    assert "does not clear" in out.out
+    assert out.out.startswith("Cannot tell.")
 
 
 def test_fail_if_inflated_sets_the_exit_code(files, capsys):
@@ -293,3 +293,29 @@ def test_errors_name_the_option_and_not_the_python_argument(files, capsys):
     assert code == 2 and "--jobs" in out.err
     code, out = run(capsys, *files(COIN), "--groups", "site")
     assert code == 2 and "--infer-groups" in out.err and 'groups="inferred"' not in out.err
+
+
+@pytest.mark.parametrize("gap", ["", "NA"])
+@pytest.mark.parametrize("who", [["--groups", "patient"], ["--no-repeats"]])
+def test_a_missing_outcome_is_counted_and_named(files, capsys, gap, who):
+    script, data = files(COIN)
+    table = pd.read_csv(data, dtype=str)
+    table.loc[3, "outcome"] = gap
+    table.to_csv(data, index=False)
+    code, out = run(capsys, script, data, *who)
+    assert code == 2 and "`outcome` has empty or NA cells in 1 row. Drop those rows first" in out.err
+
+
+def test_a_clear_excess_along_time_is_not_called_a_leak_on_its_own(series, capsys):
+    code, out = run(capsys, *series(), "--order", "hour", "--hide", "hour", "--hide", "time", "--fail-if-inflated")
+    if "INFLATED" in out.out:
+        pytest.fail(out.out)
+    assert code == 0
+
+
+def test_strata_are_named_as_an_option_for_outcomes_that_change(files, capsys):
+    script, data = files(COIN)
+    table = pd.read_csv(data, dtype=str).assign(outcome=np.arange(120) % 2)
+    table.to_csv(data, index=False)
+    code, out = run(capsys, script, data, "--groups", "patient")
+    assert code == 2 and "--strata, with --no-repeats" in out.err

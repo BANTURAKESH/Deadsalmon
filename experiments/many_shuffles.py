@@ -1,9 +1,9 @@
 """How often is a sound pipeline flagged as the number of shuffles grows? It should stay near 5%.
 
-    python experiments/many_shuffles.py
+    python experiments/many_shuffles.py [WORKERS]
 
 With one fixed split, a pipeline can sit slightly above or below 0.5 on a given dataset without any leak. More
-shuffles measure that offset more precisely, so in the end they flag the datasets where it is above.
+shuffles measure that offset more precisely, so in the end they flag the datasets where it is above. `min_inflation` ignores offsets below a size you choose.
 """
 
 import sys
@@ -16,7 +16,7 @@ from joblib import Parallel, delayed
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from deadsalmon import audit  # noqa: E402
+from deadsalmon import __version__, audit  # noqa: E402
 
 PEOPLE, SAMPLES, FEATURES, FOLDS = 40, 4, 20, 5
 PERSON = np.repeat(np.arange(PEOPLE), SAMPLES)
@@ -63,13 +63,14 @@ def flags(seed, fixed):
 
 
 def main():
-    print(f"{TABLES} tables without signal, sound pipeline. Rates are uncertain by about 2 points.")
-    with Parallel(n_jobs=5) as run:
+    workers = int(sys.argv[1]) if len(sys.argv) > 1 else 5
+    print(f"deadsalmon {__version__}. {TABLES} tables without signal, sound pipeline. Rates are uncertain by up to 4 points.")
+    with Parallel(n_jobs=workers) as run:
         for fixed in (True, False):
-            rate = np.mean(run(delayed(flags)(seed, fixed) for seed in range(TABLES)), axis=0)
-            for n, (plain, margin) in zip(SHUFFLES, rate):
-                print(f"{'one fixed split' if fixed else 'changing splits'}  {n:4} shuffles  flagged {plain:4.0%}"
-                      f"  with min_inflation=0.02 {margin:4.0%}")
+            found = np.sum(run(delayed(flags)(seed, fixed) for seed in range(TABLES)), axis=0)
+            for n, (plain, margin) in zip(SHUFFLES, found):
+                print(f"{'one fixed split' if fixed else 'changing splits'}  {n:4} shuffles  flagged {plain:3} ({plain / TABLES:.1%})"
+                      f"  with min_inflation=0.02 {margin:3} ({margin / TABLES:.1%})", flush=True)
 
 
 if __name__ == "__main__":

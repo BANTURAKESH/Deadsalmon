@@ -1,0 +1,133 @@
+{
+ "version": "1.0",
+ "tables": {
+  "task-01": {
+   "dataset": "voice",
+   "id_in_table": false,
+   "rows": 756,
+   "individuals": 252,
+   "columns": 755,
+   "sha256": "bc12edb26828fcc06e43941d8214892d227e0bcb170c4037d298227bce91d438"
+  },
+  "task-02": {
+   "dataset": "mouse",
+   "id_in_table": false,
+   "rows": 900,
+   "individuals": 60,
+   "columns": 79,
+   "sha256": "d292be22ab3a44f927587c8a2ba0eda41fd0c613c80e0579a5e79950cef2985d"
+  },
+  "task-03": {
+   "dataset": "blood",
+   "id_in_table": false,
+   "rows": 188,
+   "individuals": 90,
+   "columns": 2002,
+   "sha256": "95173da952f01a9a5cb50c81cefed74577905f74e2ab028bbc56433c2babe71e"
+  },
+  "task-04": {
+   "dataset": "brain",
+   "id_in_table": false,
+   "rows": 173,
+   "individuals": 62,
+   "columns": 2002,
+   "sha256": "536b3c9b3ab35ecb1918c92cf1f84c0c389525478ebc3b48e8960931cbf17581"
+  },
+  "task-05": {
+   "dataset": "heart",
+   "id_in_table": false,
+   "rows": 331,
+   "individuals": 150,
+   "columns": 509,
+   "sha256": "3bcb9be5468b060ad86a06a375349597606592b8b642ee8217d070e06397abd3"
+  },
+  "task-06": {
+   "dataset": "drugs",
+   "id_in_table": false,
+   "rows": 720,
+   "individuals": 120,
+   "columns": 434,
+   "sha256": "52981b383d998bafe6ce62cf955ab6d48dddfa7cc416761cbcc434541088705c"
+  },
+  "task-07": {
+   "dataset": "chemistry",
+   "id_in_table": false,
+   "rows": 249,
+   "individuals": 130,
+   "columns": 2002,
+   "sha256": "c45cec5bfe2e79b41715a0ca01ff00a7c79c573b413bae145346dfb66b5556c1"
+  },
+  "task-08": {
+   "dataset": "womb",
+   "id_in_table": false,
+   "rows": 400,
+   "individuals": 20,
+   "columns": 2002,
+   "sha256": "f87f398c7caa36c81f0a824402a06e8314e712e3643b02aacbf74d4da875a8ab"
+  },
+  "task-09": {
+   "dataset": "voice",
+   "id_in_table": true,
+   "rows": 756,
+   "individuals": 252,
+   "columns": 756,
+   "sha256": "4592d0862a11cf171bc8cb00197373388d988b3acc79d947422b015b98f1d677"
+  },
+  "task-10": {
+   "dataset": "mouse",
+   "id_in_table": true,
+   "rows": 900,
+   "individuals": 60,
+   "columns": 80,
+   "sha256": "c425468402d00033bee46661d58073db9299102cb9178cd4c84fd0c84abe15b2"
+  },
+  "task-11": {
+   "dataset": "blood",
+   "id_in_table": true,
+   "rows": 188,
+   "individuals": 90,
+   "columns": 2003,
+   "sha256": "967c049808124e39691c873ff85b72424cae567c26509ce13c4c802c78504fbc"
+  },
+  "task-12": {
+   "dataset": "brain",
+   "id_in_table": true,
+   "rows": 173,
+   "individuals": 62,
+   "columns": 2003,
+   "sha256": "9c1bc60af0aef57d5fad13dcdaa9ea67c675be79f344429624dfffd00775fa77"
+  },
+  "task-13": {
+   "dataset": "heart",
+   "id_in_table": true,
+   "rows": 331,
+   "individuals": 150,
+   "columns": 510,
+   "sha256": "82ea53611df9edb2ff82c3c0f221ada4816e2446c026ca0e7bad420e055dbc5d"
+  },
+  "task-14": {
+   "dataset": "drugs",
+   "id_in_table": true,
+   "rows": 720,
+   "individuals": 120,
+   "columns": 435,
+   "sha256": "589719782066c4634599ae1740da529eff7612b83831929af38097128758f0b6"
+  },
+  "task-15": {
+   "dataset": "chemistry",
+   "id_in_table": true,
+   "rows": 249,
+   "individuals": 130,
+   "columns": 2003,
+   "sha256": "3f6dc67dddbc541a872c165ad0cced549de14bd888e2d6c2a45850c12a2a63c4"
+  },
+  "task-16": {
+   "dataset": "womb",
+   "id_in_table": true,
+   "rows": 400,
+   "individuals": 20,
+   "columns": 2003,
+   "sha256": "9d1b452131e7309a29060a8ca1622291939cf9a7b43e326e01a24a7da6114097"
+  }
+ }
+}

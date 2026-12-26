@@ -65,12 +65,12 @@ def test_scores_clearly_below_a_fixed_chance_level_give_a_warning():
         audit(noisy(0.40), X, RARE, check_groups=False)
 
 
-def test_no_warning_at_chance_or_with_a_baseline_function():
+def test_no_warning_at_chance_or_when_a_baseline_function_agrees():
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         for seed in range(50):
             audit(noisy(0.5, seed), X, RARE, check_groups=False)
-        audit(noisy(0.40), X, RARE, chance=majority, check_groups=False)
+        audit(noisy(0.90), X, RARE, chance=majority, check_groups=False)
 
 
 def test_strata_where_every_label_is_the_same_are_pointed_out():

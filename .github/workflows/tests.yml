@@ -29,6 +29,22 @@ jobs:
           python -m pytest -v tests/test_agents.py -k cannot_write_elsewhere
       - run: python -m pytest -rs
 
+  oldest:  # the oldest numpy, scipy and pandas that pyproject.toml allows
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.10"
+      - name: Install the Linux sandbox
+        run: |
+          sudo apt-get update && sudo apt-get install -y bubblewrap
+          # Ubuntu 24.04 stops ordinary users from creating the namespaces that bubblewrap needs.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - run: pip install -e ".[test,replay]" numpy==1.24.0 scipy==1.10.0 pandas==1.5.0
+      - name: Run the library's own tests, not those of the benchmark
+        run: python -m pytest -rs $(sed -n 's/^include tests/tests/p' MANIFEST.in)
+
   package:
     runs-on: ubuntu-latest
     steps:
@@ -39,6 +55,12 @@ jobs:
       - run: pip install ruff build
       - run: ruff check src tests experiments
       - run: python -m build
+      - name: Run the tests that the source archive brings along
+        run: |
+          mkdir "$RUNNER_TEMP/archive" && tar -xzf dist/*.tar.gz -C "$RUNNER_TEMP/archive" --strip-components=1
+          sudo apt-get update && sudo apt-get install -y bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          cd "$RUNNER_TEMP/archive" && pip install ".[test]" && python -m pytest -rs
       - name: Use the built package from outside the repository, with numpy and scipy only
         run: |
           python -m venv "$RUNNER_TEMP/clean"

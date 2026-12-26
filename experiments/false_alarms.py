@@ -2,10 +2,11 @@
 
 Tissues, or cell types, are the hard case: from the features alone, unrelated rows of one tissue look like one individual.
 
-Simulated tables with new random numbers. Run from the project folder: python experiments/false_alarms.py
+Simulated tables with new random numbers. Run from the project folder: python experiments/false_alarms.py [WORKERS]
 """
 
 import os
+import sys
 
 for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
     os.environ[name] = "1"  # before numpy loads: one worker per core is enough
@@ -63,7 +64,7 @@ def suspicious(case):
 
 
 if __name__ == "__main__":
-    with ProcessPoolExecutor() as pool:
+    with ProcessPoolExecutor(int(sys.argv[1]) if len(sys.argv) > 1 else 2) as pool:
         for kind, rows in CASES:
             found = sum(pool.map(suspicious, [(kind, rows, seed) for seed in range(TABLES)], chunksize=10))
             wanted = "should find repeats" if kind is people else "has none"

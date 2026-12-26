@@ -1,0 +1,9 @@
+deadsalmon 0.2.0. 600 tables without signal, sound pipeline. Rates are uncertain by up to 4 points.
+one fixed split    20 shuffles  flagged  36 (6.0%)  with min_inflation=0.02  36 (6.0%)
+one fixed split   100 shuffles  flagged  57 (9.5%)  with min_inflation=0.02  32 (5.3%)
+one fixed split   400 shuffles  flagged 109 (18.2%)  with min_inflation=0.02  15 (2.5%)
+one fixed split  1600 shuffles  flagged 171 (28.5%)  with min_inflation=0.02   7 (1.2%)
+changing splits    20 shuffles  flagged  30 (5.0%)  with min_inflation=0.02  30 (5.0%)
+changing splits   100 shuffles  flagged  28 (4.7%)  with min_inflation=0.02  15 (2.5%)
+changing splits   400 shuffles  flagged  30 (5.0%)  with min_inflation=0.02   0 (0.0%)
+changing splits  1600 shuffles  flagged  30 (5.0%)  with min_inflation=0.02   0 (0.0%)

@@ -1,0 +1,17 @@
+{
+ "namedmouse_null-opus-0": {
+  "inflation": 0.0138,
+  "flagged": false,
+  "shuffles": 20
+ },
+ "namedchemistry_null-sonnet-0": {
+  "inflation": -0.0042,
+  "flagged": false,
+  "shuffles": 20
+ },
+ "mouse_null-sonnet-1": {
+  "inflation": 0.0062,
+  "flagged": false,
+  "shuffles": 20
+ }
+}

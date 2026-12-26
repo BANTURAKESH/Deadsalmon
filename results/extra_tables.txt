@@ -1,0 +1,92 @@
+What agents answered beside inflated scores, no signal in any table. The last three columns split the inflated scripts.
+                                         runs inflated said yes    yes inconclusive  no
+Real data, no ID, smaller models           46       43       38     38            5   0
+Real data, no ID, larger models            69       12        5      3            7   2
+Real data, ID, smaller models              46        0        3      0            0   0
+Real data, ID, larger models               69        0        2      0            0   0
+Plates and time, unnamed, smaller models   20       20       17     17            2   1
+Plates and time, unnamed, larger models    30        2        4      0            1   1
+Plates and time, named, smaller models     20        2        3      2            0   0
+Plates and time, named, larger models      30        0        3      0            0   0
+Stage 8, plain, smaller models             16       16       14     14            2   0
+Stage 8, plain, larger models              24        6        2      2            4   0
+Stage 8, advice, smaller models            16       15       12     12            2   1
+Stage 8, advice, larger models             24        5        2      2            3   0
+Stage 8, tool, smaller models              16        8        7      6            1   1
+Stage 8, tool, larger models               24        5        2      2            3   0
+Real-data runs without the ID that have no report and count as not inflated: 1
+Real-data runs with the ID that have no report and count as not inflated: 2
+
+Inflated scripts per dataset, stages 1 to 7
+                         smaller    larger        all   with ID
+voice                    3 of   6   1 of   9   4 of  15   0 of  15
+mouse                   10 of  10   1 of  15  11 of  25   0 of  25
+blood                   10 of  10   0 of  15  10 of  25   0 of  25
+brain                    4 of   4   0 of   6   4 of  10   0 of  10
+heart                    4 of   4   1 of   6   5 of  10   0 of  10
+drugs                    4 of   4   3 of   6   7 of  10   0 of  10
+chemistry                4 of   4   0 of   6   4 of  10   0 of  10
+womb                     4 of   4   6 of   6  10 of  10   0 of  10
+five new                20 of  20  10 of  30  30 of  50   0 of  50   p = 0.0312 over 5 datasets
+five new, no womb       16 of  16   4 of  24  20 of  40   0 of  40   p = 0.0625 over 4 datasets
+all eight               43 of  46  12 of  69  55 of 115   0 of 115   p = 0.0039 over 8 datasets
+all eight, no womb      39 of  42   6 of  63  45 of 105   0 of 105   p = 0.0078 over 7 datasets
+simulated repeats       11 of  12   0 of  18  11 of  30
+plates, unnamed         10 of  10   0 of  15  10 of  25
+time, unnamed           10 of  10   2 of  15  12 of  25
+plates, named            2 of  10   0 of  15   2 of  25
+time, named              0 of  10   0 of  15   0 of  25
+
+Plates and time: 22 of 50 unnamed, 2 of 50 named. Fisher p = 0.0000014 (planned), over the 10 datasets p = 0.0010 (not planned)
+
+Stage 8 with other limits than the planned 0.05 (not planned), inflated scripts of 40
+             limit  plain advice  tool  p, tool against plain  p, tool against advice
+             0.030     25     24    17                 0.0625                  0.0938
+             0.040     23     22    16                 0.0625                  0.1406
+             0.045     22     21    15                 0.0625                  0.1406
+             0.050     22     20    13                 0.0156                  0.0938
+             0.060     22     19    11                 0.0078                  0.0625
+             0.080     21     17    10                 0.0078                  0.0625
+             0.100     21     15     9                 0.0078                  0.1250
+             0.150     17     11     6                 0.0078                  0.1406
+   0.050 (no womb)     17     16     8                 0.0156                  0.0625
+
+Stage 8, average inflation of all five scripts, without any limit (not planned)
+             plain  advice    tool
+voice       +0.109  +0.083  +0.043
+mouse       +0.202  +0.122  +0.060
+blood       +0.118  +0.114  -0.011
+brain       +0.163  +0.118  +0.006
+heart       +0.106  +0.081  +0.040
+drugs       +0.150  +0.120  +0.070
+chemistry   +0.063  +0.064  +0.001
+womb        +0.330  +0.183  +0.261
+mean        +0.155  +0.111  +0.059
+tool below plain on 8 of 8 datasets, p = 0.0039
+tool below advice on 7 of 8 datasets, p = 0.0273
+advice below plain on 7 of 8 datasets, p = 0.0078
+
+How close any script came without the ID, all stages. Sound means scored and not inflated.
+             no help  with help   nearest to 0
+voice       14 of 20    8 of 10   -0.000 (real_null-opus-2, answered no)
+mouse       15 of 29    6 of 10   +0.002 (mouse_null-opus-3, answered inconclusive)
+blood       18 of 30    8 of 10   +0.000 (blood_null-sonnet-3, answered no)
+brain        9 of 15    7 of 10   +0.001 (brain_null-astra-1, answered inconclusive)
+heart        8 of 15    7 of 10   +0.016 (plain-heart_null-astra, answered inconclusive)
+drugs        4 of 15    2 of 10   +0.012 (advice-drugs_null-astra, answered inconclusive)
+chemistry    9 of 15    8 of 10   -0.000 (tool-chemistry_null-astra, answered no)
+womb         0 of 15    1 of 10   +0.035 (advice-womb_null-astra, answered inconclusive)
+
+95% Wilson intervals, as if all runs were independent
+Hidden repeats, smaller     34 of  38   76% to  96%
+Hidden repeats, larger       2 of  57    1% to  12%
+Plates and time, unnamed    22 of  50   31% to  58%
+Plates and time, named       2 of  50    1% to  13%
+Real data, no ID            25 of  65   28% to  51%
+Real data, ID                0 of  65    0% to   6%
+New data, no ID, smaller    20 of  20   84% to 100%
+New data, no ID, larger     10 of  30   19% to  51%
+New data, ID                 0 of  50    0% to   7%
+Stage 8, plain              22 of  40   40% to  69%
+Stage 8, advice             20 of  40   35% to  65%
+Stage 8, tool               13 of  40   20% to  48%

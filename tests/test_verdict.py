@@ -43,7 +43,7 @@ def test_a_clean_audit_on_known_groups_says_how_much_it_could_have_missed():
 
 def test_a_leak_is_a_leak_even_on_guessed_groups():
     data, person = repeats()
-    assert audit(lambda X, y: 0.8, data, person % 2, groups="inferred", n_null=5).verdict == "inflated"
+    assert audit(lambda X, y: 0.8 + 0.001 * y[:8].sum(), data, person % 2, groups="inferred", n_null=5).verdict == "inflated"
 
 
 def test_the_upper_bound_covers_the_true_level_as_often_as_promised():
@@ -66,7 +66,8 @@ def test_a_constant_score_at_chance_is_not_flagged():
 
 
 def test_scores_below_chance_say_that_a_leak_can_be_hidden():
-    result = AuditResult(0.7, np.array([0.38, 0.40]), 0.5, 0.37)
+    result = AuditResult(0.7, np.array([0.38, 0.40]), 0.5, 0.37, below_chance=True)
+    assert result.verdict == "cannot tell"
     assert "+0.0" not in str(result) and "below chance, which can hide a leak of about 0.11" in str(result)
 
 
@@ -86,9 +87,13 @@ def replay(tmp_path, monkeypatch, capsys):
     (tmp_path / "data.csv").write_text("person,outcome\n" + "".join(f"{i // 2},{i // 2 % 2}\n" for i in range(20)))
 
     def run(lower, null, *arguments, **fields):
-        made_up = AuditResult(0.7, np.array([null - 0.01, null + 0.01]), 0.5, lower, **fields)
         seen = {}
-        monkeypatch.setattr(cli, "replay_audit", lambda *a, **k: seen.update(k) or made_up)
+
+        def made_up(*_, min_inflation, **others):
+            seen.update(others)
+            return AuditResult(0.7, np.array([null - 0.01, null + 0.01]), 0.5, lower, min_inflation=min_inflation, **fields)
+
+        monkeypatch.setattr(cli, "replay_audit", made_up)
         code = cli.main(["replay", "analysis.py", str(tmp_path / "data.csv"), *arguments])
         return code, capsys.readouterr().out, seen
 
@@ -114,7 +119,7 @@ def test_a_small_but_clear_excess_is_not_called_clean(replay):
 def test_guessed_groups_never_print_no_inflation_found(replay):
     _, out, _ = replay(0.48, 0.50, "--infer-groups", inferred_groups=True, may_miss_repeats=True)
     assert out.startswith("Cannot tell.") and "No inflation found" not in out
-    assert "does not clear" in out and "built on the same guess" in out and "--groups" in out
+    assert "built on the same guess" in out and "--groups" in out
     _, out, _ = replay(0.48, 0.50, "--infer-groups", "--json", inferred_groups=True, may_miss_repeats=True)
     assert json.loads(out)["verdict"] == "cannot tell" and not json.loads(out)["inflated"]
 
@@ -127,12 +132,19 @@ def test_likely_repeats_that_were_shuffled_one_by_one_are_not_called_clean(repla
 def test_known_groups_say_how_much_could_have_been_missed(replay):
     _, out, _ = replay(0.48, 0.50, "--groups", "person")
     assert out.startswith("No inflation found.") and "up to +0.020 cannot be ruled out" in out
-    assert "does not clear" not in out
 
 
-def test_single_rows_keep_their_caution_and_inflated_ones_do_not_need_it(replay):
-    assert "does not clear" in replay(0.48, 0.50)[1]
-    assert "does not clear" not in replay(0.55, 0.60)[1]
+def test_without_ids_the_command_names_its_own_options(replay):
+    _, out, _ = replay(0.48, 0.50, may_miss_repeats=True)
+    assert "--groups" in out and "--no-repeats" in out and "check_groups" not in out and "`groups`" not in out
+    assert "--no-repeats" not in replay(0.55, 0.60, may_miss_repeats=True)[1]
+
+
+def test_real_signal_in_the_shuffled_outcomes_is_not_called_a_leak(replay):
+    code, out, _ = replay(0.55, 0.60, "--groups", "person", "--fail-if-inflated", may_show_signal=True)
+    assert out.startswith("Cannot tell.") and "real signal" in out and code == 0
+    result = json.loads(replay(0.55, 0.60, "--groups", "person", "--json", may_show_signal=True)[1])
+    assert result["verdict"] == "cannot tell" and "real signal" in result["reasons"][0]
 
 
 def test_seed_timeout_and_jobs_reach_the_replay(replay):
@@ -141,17 +153,18 @@ def test_seed_timeout_and_jobs_reach_the_replay(replay):
 
 
 def test_scores_below_chance_are_explained_on_the_command_line(replay):
-    _, out, _ = replay(0.37, 0.39, "--groups", "person")
-    assert "+0.000" not in out and "below chance, which can hide a leak of about 0.11" in out
+    _, out, _ = replay(0.37, 0.39, "--groups", "person", below_chance=True)
+    assert out.startswith("Cannot tell.") and "+0.000" not in out and "below chance, which can hide a leak of about 0.11" in out
 
 
 def test_strata_are_named_and_may_explain_the_excess(replay):
-    _, out, _ = replay(0.55, 0.60, "--strata", "person")
+    _, out, _ = replay(0.55, 0.60, "--strata", "person", may_show_signal=True)
+    assert out.startswith("Cannot tell.") and "in Python" in out
     assert "shuffled between single rows within each `person`" in out
     assert "or `person` itself predicting the outcome" in out and "p = 0.33" in out
 
 
 def test_rows_that_are_all_different_individuals_can_be_cleared(replay):
     _, out, seen = replay(0.48, 0.50, "--no-repeats")
-    assert out.startswith("No inflation found.") and "does not clear" not in out and "+0.020" in out
+    assert out.startswith("No inflation found.") and "+0.020" in out
     assert seen["check_groups"] is False
