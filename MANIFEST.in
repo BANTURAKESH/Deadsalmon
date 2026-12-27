@@ -1,7 +1,7 @@
 # The source archive holds the library, its own tests and the documentation. The benchmark (experiments/, the other tests and 40 MB of
 # results/) is only on GitHub, because no one needs it to use the library, and the datasets have to be downloaded anyway.
 include PROTOCOL.md CITATION.cff CHANGELOG.md CONTRIBUTING.md CODE_OF_CONDUCT.md SECURITY.md
-recursive-include docs *.md *.svg
+recursive-include docs *.md *.svg *.ipynb
 prune tests
 # These need nothing but the `test` extra. The CI job with the oldest versions reads the list from here.
 include tests/test_advice.py tests/test_audit.py tests/test_baselines.py tests/test_cli.py tests/test_doubts.py tests/test_easily_missed.py tests/test_everyday_mistakes.py tests/test_future.py tests/test_groups.py tests/test_limits.py tests/test_nulls.py tests/test_robust_input.py tests/test_safeguards.py tests/test_two_names.py tests/test_verdict.py tests/test_who_is_who.py

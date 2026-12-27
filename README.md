@@ -1,11 +1,16 @@
 # deadsalmon
 
-**Does your machine learning pipeline find signal in data that has none?** A pipeline can score well because of a mistake in the method, such as test
-rows seen during feature selection, or the same patient in training and test. `deadsalmon` reruns the whole pipeline on shuffled outcomes, where a sound
-one scores at chance, and tells you when yours does not.
+**Audit a machine learning pipeline for data leakage in one line of code.**
 
-The name comes from a [2009 study](https://doi.org/10.1016/S1053-8119%2809%2971202-9) that scanned the brain of a dead salmon. Without correcting for
-multiple comparisons, the scan showed brain activity.
+[![Open the demo in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/BANTURAKESH/deadsalmon/blob/main/docs/demo.ipynb)
+
+![Two pipelines on the same pure noise, each rerun on 20 shuffled outcomes. The one with a leak has a mean AUC of 0.89 and is called inflated. The repaired one has a mean AUC of 0.51, near the 0.5 of guessing, and no inflation is found.](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/quickstart.svg?raw=true)
+
+    audit(my_pipeline, X, y, groups=patient, chance=0.5)
+
+A pipeline can score well because of a mistake in the method, such as test rows seen during feature selection, or the same patient in training and test.
+`audit` reruns your whole pipeline, written as one function, on shuffled outcomes. A sound pipeline then scores at chance.
+If yours scores clearly higher, the audit calls it inflated. Small leaks can be missed, and a feature that gives the outcome away is not seen.
 
 ## Is it for you?
 
@@ -17,7 +22,7 @@ multiple comparisons, the scan showed brain activity.
 ## Quick start
 
 It needs Python 3.10 or newer, numpy and scipy. It is not on PyPI, and the repository is private for now, so install it from a copy of the
-repository. The examples also use scikit-learn:
+repository. The demo in the browser will only work once it is public. The examples also use scikit-learn:
 
     pip install -e . scikit-learn
 
@@ -77,7 +82,8 @@ This trusts your `groups`: one individual under two names would hide a leak, and
 This also trusts that the score is 0.500 without signal. Too high a number hides a leak.
 ```
 
-![AUC on 20 shuffled outcomes for both pipelines. With features chosen before the split, all lie between 0.82 and 0.95. After the repair, they lie on both sides of 0.5.](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/quickstart.svg?raw=true)
+The picture at the top shows both audits. **Your own data may need other arguments.** With one row per person, pass `check_groups=False` instead of `groups`.
+`chance=0.5` is right for ROC AUC, but not for accuracy or F1. See [which arguments you need](#which-arguments-do-i-need).
 
 Next: [a real analysis in five steps, and what to do when patients have several rows](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/TUTORIAL.md).
 
@@ -157,6 +163,8 @@ The first two limits come from [`results/kill_test.json`](https://github.com/BAN
   [The same page](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/VALIDATION.md#earlier-work-and-similar-tools) credits earlier work and compares similar tools.
 - [Contributing](https://github.com/BANTURAKESH/deadsalmon/blob/main/CONTRIBUTING.md) · [Changes](https://github.com/BANTURAKESH/deadsalmon/blob/main/CHANGELOG.md) ·
   [Rules of the benchmark](https://github.com/BANTURAKESH/deadsalmon/blob/main/PROTOCOL.md). The project was first called `nullaudit`, and some records keep that name.
+- **The name** comes from a [2009 study](https://doi.org/10.1016/S1053-8119%2809%2971202-9) that scanned the brain of a dead salmon. Without correcting for multiple
+  comparisons, the scan showed brain activity.
 - **Citing:** please cite this repository ([CITATION.cff](https://github.com/BANTURAKESH/deadsalmon/blob/main/CITATION.cff)) and the version you used.
 - **Licence:** [MIT](https://github.com/BANTURAKESH/deadsalmon/blob/main/LICENSE), for the code and the saved results. It does not cover the datasets, or the
   rows from them that appear in transcripts. Those keep [their own terms](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/BENCHMARK.md#datasets).

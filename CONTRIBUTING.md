@@ -19,6 +19,8 @@ GitHub runs all of these on every push to `main` and every pull request, with Py
   and check that the test notices: `tests/test_limits.py` was made this way.
 - Keep functions small and plain. The library needs only numpy and scipy, plus pandas for `deadsalmon replay` and scikit-learn for `trusted_cv`.
 - If a change needs a newer numpy, scipy or pandas, raise the version in `pyproject.toml` and in the `oldest` job of `.github/workflows/tests.yml`.
+- The first two examples of the README are also drawn in `docs/quickstart.svg` and shown in `docs/demo.ipynb`. If their output changes, run
+  `python experiments/quickstart_figure.py`, and run and save the notebook. The tests notice if you forget.
 - A test that needs only the library goes on the list in `MANIFEST.in`. Those tests are in the source archive, and run with the oldest versions.
 
 ## What is frozen, and why

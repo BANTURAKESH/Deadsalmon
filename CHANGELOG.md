@@ -21,6 +21,7 @@ before for the same seed, and benchmark scores are unchanged.
 - The command line takes any score with `--score KEY`, compared with `--chance NUMBER` or with a second script, `--baseline SCRIPT`. The margin is 0.05 for the
   default `auc` and 0 for any other `--score`. In Python, `replay_audit(score=...)` needs `chance` or `baseline`. The JSON names the
   version, every setting and the checksums of the script, the baseline and the data.
+- The README opens with a picture of the first example, and with a [demo](docs/demo.ipynb) that runs in the browser once the repository is public.
 
 **Code that ran with 0.2.0 can behave differently**
 - **With `strata` and a number as `chance`, a clean result is now "cannot tell".** Shuffling within sites can push sound scores below chance, which hid large leaks. Pass a baseline as `chance`.

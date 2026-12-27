@@ -1,4 +1,4 @@
-"""Draw the two audits of the quick start, for the front page.
+"""Draw the two audits of the quick start side by side, for the top of the front page.
 
     python experiments/quickstart_figure.py          # a few seconds; saves docs/quickstart.svg
 
@@ -9,16 +9,18 @@ import re
 import sys
 from pathlib import Path
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib import style
+from matplotlib.figure import Figure
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
-from figure import INFLATED, SOUND, STYLE  # noqa: E402
+sys.path[:0] = [str(ROOT / "src"), str(ROOT / "experiments")]
+from figure import INFLATED, INK, SOFT, SOUND, STYLE, swarm  # noqa: E402
 
 SAVED = ROOT / "docs" / "quickstart.svg"
+WIDTH, HEIGHT = 560, 284  # in points, as are all sizes below
+PANELS = ((56, "With a leak: features chosen before the split"), (314, "Repaired: features chosen inside each fold"))  # left edge and heading
+PANEL_WIDTH, PANEL_HEIGHT, PANEL_BOTTOM = 230, 156, 10
+LOW, HIGH, DOT = 0.3, 1.0, 9
 
 
 def results():
@@ -30,18 +32,36 @@ def results():
     return kept
 
 
-def draw(audits):
-    with plt.rc_context(STYLE):
-        figure, axes = plt.subplots(2, 1, figsize=(6.4, 2.5), sharex=True, layout="constrained")
-        for ax, result, title in zip(axes, audits, ("Features chosen before the split", "Repaired")):
-            ax.axvline(result.chance, color="0.4", linestyle="--", linewidth=1)
-            ax.scatter(result.null_scores, [0] * len(result.null_scores), s=26, color=INFLATED if result.verdict == "inflated" else SOUND, alpha=0.7, linewidths=0)
-            ax.set_title(f"{title}: {result.verdict}", loc="left", fontsize=9)
-            ax.set(yticks=[], ylim=(-1, 1), xlim=(0.2, 1))
-            ax.spines[["left", "right", "top"]].set_visible(False)
-        axes[1].set_xlabel("AUC on outcomes that mean nothing, one dot per shuffle. Dashed: chance")
-        figure.savefig(SAVED, metadata={"Date": None})
-        plt.close(figure)
+def draw_panel(ax, result):
+    color = INFLATED if result.verdict == "inflated" else SOUND
+    ax.axhline(result.chance, color=INK, linestyle="--", linewidth=1.2)
+    scale = PANEL_HEIGHT / (HIGH - LOW)
+    sides = swarm([score * scale for score in result.null_scores], [DOT] * len(result.null_scores))
+    ax.scatter(sides, result.null_scores, s=(DOT - 1) ** 2, color=color, linewidths=0, zorder=2, gid=f"dots-{result.verdict.replace(' ', '-')}")
+    ax.set(xlim=(-PANEL_WIDTH / 2, PANEL_WIDTH / 2), ylim=(LOW, HIGH), xticks=[], yticks=[0.4, 0.6, 0.8, 1.0])
+    ax.grid(axis="y", color="0.9", linewidth=0.8)
+    ax.set_axisbelow(True)
+    ax.tick_params(length=0)
+    ax.spines[:].set_visible(False)
+
+
+def draw(audits, saved=SAVED):
+    with style.context(["default", STYLE]):
+        figure = Figure(figsize=(WIDTH / 72, HEIGHT / 72))
+        figure.text(12 / WIDTH, 1 - 24 / HEIGHT, "Same data, pure noise. Only one pipeline finds signal in it.", fontsize=14, weight="bold")
+        figure.text(12 / WIDTH, 1 - 42 / HEIGHT, f"Each dot is the whole pipeline, rerun on shuffled outcomes ({len(audits[0].null_scores)} times each).", fontsize=10, color=SOFT)
+        for i, ((left, heading), result) in enumerate(zip(PANELS, audits)):
+            ax = figure.add_axes((left / WIDTH, PANEL_BOTTOM / HEIGHT, PANEL_WIDTH / WIDTH, PANEL_HEIGHT / HEIGHT))
+            draw_panel(ax, result)
+            middle = (left + PANEL_WIDTH / 2) / WIDTH
+            figure.text(middle, 1 - 76 / HEIGHT, heading, ha="center", fontsize=9.5)
+            figure.text(middle, 1 - 95 / HEIGHT, f"{result.verdict}: mean AUC {result.null_scores.mean():.2f}", ha="center", fontsize=11.5, weight="bold")
+            if i == 0:
+                ax.set_ylabel("AUC", fontsize=10)
+                ax.annotate("0.5, what guessing scores", (-PANEL_WIDTH / 2, result.chance), (2, -11), textcoords="offset points", fontsize=9, color=SOFT)
+            else:
+                ax.set_yticklabels([])
+        figure.savefig(saved, metadata={"Date": None})
 
 
 if __name__ == "__main__":

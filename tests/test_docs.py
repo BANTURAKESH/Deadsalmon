@@ -2,6 +2,7 @@
 
 import dataclasses
 import inspect
+import json
 import re
 import shutil
 import subprocess
@@ -54,6 +55,64 @@ def test_the_examples_print_what_the_page_shows(page, capsys):
         exec(code, names)
         shown = shown or "\n".join(re.findall(r"^print\(.*\)  # (.*)$", code, flags=re.M))
         assert words(capsys.readouterr().out) == words(shown), code
+
+
+DEMO = json.loads((ROOT / "docs/demo.ipynb").read_text())
+CELLS_OF_DEMO = [cell for cell in DEMO["cells"] if cell["cell_type"] == "code"]
+
+
+def test_the_demo_prints_what_it_shows(capsys):
+    pytest.importorskip("matplotlib").use("Agg")
+    install, *cells = CELLS_OF_DEMO
+    assert "".join(install["source"]) == "%pip install -q git+https://github.com/BANTURAKESH/deadsalmon"
+    names = {"__name__": "demo"}
+    for cell in cells:
+        exec("".join(cell["source"]), names)
+        shown = "".join(line for output in cell["outputs"] for line in output.get("text", []))
+        assert words(capsys.readouterr().out) == words(shown)
+
+
+SPLITS_PEOPLE = 'cross_val_score(model, X, y, cv=5, scoring="roc_auc").mean()'
+KEEPS_PEOPLE = 'trusted_cv(model, scoring="roc_auc", groups=people)(X, y)'
+
+
+@pytest.mark.parametrize("rows, named, analysis, said", [
+    (4, True, KEEPS_PEOPLE, "no inflation found"), (1, True, KEEPS_PEOPLE, "no inflation found"), (1, False, KEEPS_PEOPLE, "no inflation found"),
+    (4, True, SPLITS_PEOPLE, "inflated")])
+def test_the_demo_takes_a_table_of_your_own(rows, named, analysis, said, tmp_path, capsys, monkeypatch):
+    pytest.importorskip("matplotlib").use("Agg")
+    person = np.repeat(np.arange(60), rows)
+    rng = np.random.default_rng(0)
+    table = pd.DataFrame(rng.normal(size=(60, 30))[person] + rng.normal(size=(60 * rows, 30)) / 10)
+    table = table.assign(patient_id=[f"p{i}" for i in person], disease=np.where(person % 2, "yes", "no"), note="text").sample(frac=1, random_state=0)
+    table = table.mask(rng.random(table.shape) < 0.01).assign(patient_id=table["patient_id"], disease=table["disease"])
+    (table if named else table.drop(columns="patient_id")).to_csv(tmp_path / "my_table.csv", index=False)
+    monkeypatch.chdir(tmp_path)
+    names = {"__name__": "demo"}
+    exec("".join(CELLS_OF_DEMO[1]["source"]), names)
+    own = "".join(CELLS_OF_DEMO[-1]["source"])
+    assert own.count('file = ""') == own.count('individual = "patient_id"') == own.count(KEEPS_PEOPLE) == 1
+    own = own.replace(KEEPS_PEOPLE, analysis).replace('individual = "patient_id"', f'individual = "{"patient_id" if named else ""}"')
+    capsys.readouterr()
+    exec(own.replace('file = ""', 'file = "my_table.csv"'), names)
+    shown = capsys.readouterr().out
+    assert shown.startswith(said)
+    assert "It used 30 columns to predict: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 ..." in shown
+
+
+def test_the_demo_keeps_no_trace_of_the_computer_that_ran_it():
+    assert set(DEMO["metadata"]) == {"kernelspec", "language_info"}
+    assert not any(cell["metadata"] for cell in DEMO["cells"])
+
+
+def test_the_picture_at_the_top_shows_the_two_audits_of_the_page():
+    page = README.read_text()
+    alt = re.search(r"!\[(Two pipelines.*?)\]", page)[1]
+    means = [f"{float(mean):.2f}" for mean in re.findall(r"^(?:inflated|no inflation found): (0\.\d+) on average", page, flags=re.M)]
+    assert re.findall(r"mean AUC of (0\.\d\d)", alt) == means
+    picture = (ROOT / "docs/quickstart.svg").read_text()
+    groups = re.findall(r'<g id="(dots-[^"]+)">(.*?)</g>\s*</g>', picture, flags=re.S)
+    assert [(name, body.count("<use ")) for name, body in groups] == [("dots-inflated", 20), ("dots-no-inflation-found", 20)]
 
 
 RECIPES = re.split(r"^## ", GUIDE.read_text(), flags=re.M)
