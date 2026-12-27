@@ -324,12 +324,14 @@ def test_a_leak_through_the_outcome_inside_the_object_shows_once_the_given_outco
     sick = np.arange(80) % 2
     cells = Cells(np.random.default_rng(0).normal(size=(80, 1000)))
     cells.obs = {"disease": sick}
+    draw = np.random.default_rng(1)  # new folds in each call, and the same in each run of this test
 
     def leaky(X, y, given):
         if given:
             X.obs["disease"] = y
         best = SelectKBest(k=20).fit_transform(X.X, X.obs["disease"])  # leak: it sees the test rows
-        return cross_val_score(LogisticRegression(), best, y, cv=StratifiedKFold(5, shuffle=True), scoring="roc_auc").mean()
+        folds = StratifiedKFold(5, shuffle=True, random_state=int(draw.integers(1e9)))
+        return cross_val_score(LogisticRegression(), best, y, cv=folds, scoring="roc_auc").mean()
 
     assert audit(lambda X, y: leaky(X, y, given=False), cells, sick, chance=0.5).verdict != "inflated"  # why the guide has this rule
     assert audit(lambda X, y: leaky(X, y, given=True), cells, sick, chance=0.5).verdict == "inflated"
