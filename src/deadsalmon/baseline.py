@@ -48,7 +48,7 @@ class TrustedCV:
             fewest = np.lexsort((rng.random(self.folds), filled.sum(axis=1), filled[:, kind[group]]))[0]
             fold[group] = fewest
             filled[fewest, kind[group]] += size[group]
-        return fold[unit.ravel()]
+        return np.asarray(fold[unit.ravel()])
 
 
 def trusted_cv(model: Any, *, scoring: str | Callable[..., float], groups: ArrayLike | None = None, folds: int = 5,
