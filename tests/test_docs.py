@@ -37,8 +37,8 @@ def guide(part, kind="python"):
 
 
 SCRIPT, BASELINE = guide("cross_validate("), guide('groups=table["patient_id"]')
-TABLE, CELLS, POOL = guide("data.csv"), guide("read_h5ad"), guide("ProcessPoolExecutor")
-APART = SCRIPT, BASELINE, TABLE, CELLS, POOL  # these are files of their own, and have tests of their own
+TABLE, CELLS, POOL, FORMATS = guide("data.csv"), guide("TruncatedSVD"), guide("ProcessPoolExecutor"), guide("SDMolSupplier")
+APART = SCRIPT, BASELINE, TABLE, CELLS, POOL, FORMATS  # these are files of their own, and have tests of their own
 
 
 def words(text):
@@ -149,6 +149,75 @@ def test_the_single_cell_example_runs_and_catches_split_donors(groups, said, tmp
     assert "groups=donor)(X, y)" in CELLS
     exec(CELLS.replace("groups=donor)(X, y)", groups), {})
     assert capsys.readouterr().out.startswith(said)
+
+
+PERSON = np.repeat(np.arange(20), 2)
+MEASURED = np.random.default_rng(0).normal(size=(40, 5))
+ABOUT = pd.DataFrame({"disease": PERSON % 2, "patient": PERSON, "donor": PERSON, "label": PERSON % 2}, index=[f"row{i}" for i in range(40)])
+
+
+def write_csv(folder, monkeypatch):
+    ABOUT[["disease", "patient"]].assign(age=MEASURED[:, 0], weight=MEASURED[:, 1]).to_csv(folder / "patients.csv", index=False)
+
+
+def write_cells(folder, monkeypatch):
+    pytest.importorskip("anndata").AnnData(MEASURED, obs=ABOUT).write_h5ad(folder / "cells.h5ad")
+
+
+def write_molecules(folder, monkeypatch):
+    chem = pytest.importorskip("rdkit.Chem")
+    with chem.SDWriter(str(folder / "molecules.sdf")) as file:
+        for person in PERSON:
+            molecule = chem.MolFromSmiles("C" * (person + 1))
+            molecule.SetProp("active", str(person % 2))
+            file.write(molecule)
+
+
+def write_tensors(folder, monkeypatch):
+    torch = pytest.importorskip("torch")
+    torch.save({"scan": torch.zeros(40, 1, 8, 8), "disease": torch.tensor(PERSON % 2), "patient": torch.tensor(PERSON)}, folder / "scans.pt")
+
+
+def write_dataset(folder, monkeypatch):
+    """`datasets` is large, so a table stands in for it here: it also gives a column by its name."""
+    monkeypatch.setitem(sys.modules, "datasets", SimpleNamespace(load_from_disk=lambda path: ABOUT))
+
+
+def write_nothing(folder, monkeypatch):
+    pass
+
+
+PARTS = re.split(r"\n(?=# )", FORMATS)
+
+
+@pytest.mark.parametrize("part, write, rows_in", [
+    (PARTS[0], write_csv, len), (PARTS[1], write_cells, lambda X: X.n_obs), (PARTS[2], write_molecules, len), (PARTS[3], write_tensors, len),
+    (PARTS[4], write_dataset, len), (PARTS[5], write_nothing, len)], ids=["csv", "h5ad", "sdf", "torch", "HuggingFace", "row numbers"])
+def test_each_format_in_the_guide_goes_in_as_it_is(part, write, rows_in, tmp_path, monkeypatch):
+    write(tmp_path, monkeypatch)
+    monkeypatch.chdir(tmp_path)
+    names = {"y": PERSON % 2, "groups": PERSON}  # the last part has none of its own
+    exec(part, names)
+
+    def pipeline(X, y):
+        assert rows_in(X) == len(y) == 40
+        return 0.5 + 0.01 * (np.mean(y[:20]) - np.mean(y[20:]))
+
+    assert deadsalmon.audit(pipeline, names["X"], names["y"], groups=names["groups"], chance=0.5).design["units"] == 20
+
+
+def test_the_guide_has_no_other_format():
+    assert len(PARTS) == 6
+
+
+def test_the_three_lines_at_the_top_give_a_result(capsys):
+    short, = blocks(README, "py")
+    assert len(short.splitlines()) == 3
+    names = {"__name__": "page"}
+    exec(blocks(README)[0], names)
+    capsys.readouterr()
+    exec(short, names | {"my_pipeline": names["leaky"]})
+    assert capsys.readouterr().out.startswith("inflated: 0.893")
 
 
 def test_the_example_with_processes_runs_as_a_file(tmp_path):
@@ -283,6 +352,11 @@ def test_no_table_is_cut_in_two_by_a_blank_line(page):
     lines = page.read_text().splitlines()
     starts = [i for i, line in enumerate(lines) if line.startswith("|") and (i == 0 or not lines[i - 1].startswith("|"))]
     assert all(set(lines[i + 1]) <= set("|-: ") for i in starts)
+
+
+def test_every_install_command_names_this_repository():
+    commands = [line.strip() for page in PAGES for line in page.read_text().splitlines() if line.strip().startswith("pip install") and "git+" in line]
+    assert all("git+https://github.com/BANTURAKESH/deadsalmon\"" in command for command in commands)
 
 
 def test_every_saved_result_is_named_on_a_page():

@@ -13,7 +13,7 @@ Everything here comes from `from deadsalmon import ...`, except `replay_audit`. 
 Recipes: [the first example](../README.md#quick-start), [regression](GUIDE.md#regression-and-models-outside-scikit-learn), [sites](GUIDE.md#several-sites-or-batches), [time series](GUIDE.md#time-series).
 
 - `pipeline`: a function of (X, y) that returns one number, where higher means better. It must do everything that used the outcome.
-- `X`: the features, in any form that your pipeline takes. Each call gets its own copy.
+- `X`: the features, in [any form that your pipeline takes](GUIDE.md#data-as-you-have-it). Each call gets its own copy.
 - `y`: the outcome, one per row. It can have several columns, which then move together. The pipeline gets it as a numpy array.
 - `groups=None`: which rows belong to one individual. They keep one shared outcome. `"inferred"` guesses them.
 - `strata=None`: a batch or site. Outcomes only move within it. Also the individual, when its outcome changes. With a number as `chance`, it can expose a leak but never clears a pipeline.
@@ -110,7 +110,7 @@ What `check_future` found. `print` says it in words.
 `find_groups(X)` guesses which rows belong together, from the features alone. Returns a [`GroupCheck`](#groupcheck).
 Recipe: [no IDs](GUIDE.md#if-you-have-no-ids).
 
-- `X`: an array, a DataFrame or a sparse table with 20 to 5,000 rows and at least 20 usable numeric columns.
+- `X`: an array, a DataFrame, a sparse table, a tensor or an AnnData object with 20 to 5,000 rows and at least 20 usable numeric columns.
 
 ## GroupCheck
 

@@ -6,7 +6,11 @@
 
 ![Two pipelines on the same pure noise, each rerun on 20 shuffled outcomes. The one with a leak has a mean AUC of 0.89 and is called inflated. The repaired one has a mean AUC of 0.51, near the 0.5 of guessing, and no inflation is found.](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/quickstart.svg?raw=true)
 
-    audit(my_pipeline, X, y, groups=patient, chance=0.5)
+```py
+from deadsalmon import audit
+result = audit(my_pipeline, X, y, groups=patient, chance=0.5)  # my_pipeline(X, y) returns an AUC
+print(result)
+```
 
 A pipeline can score well because of a mistake in the method, such as test rows seen during feature selection, or the same patient in training and test.
 `audit` reruns your whole pipeline, written as one function, on shuffled outcomes. A sound pipeline then scores at chance.
@@ -21,10 +25,15 @@ If yours scores clearly higher, the audit calls it inflated. Small leaks can be 
 
 ## Quick start
 
-It needs Python 3.10 or newer, numpy and scipy. It is not on PyPI, and the repository is private for now, so install it from a copy of the
-repository. The demo in the browser will only work once it is public. The examples also use scikit-learn:
+It needs Python 3.10 or newer, numpy and scipy. The examples also use scikit-learn. It is not on PyPI yet, so this installs it from GitHub:
 
-    pip install -e . scikit-learn
+    pip install "git+https://github.com/BANTURAKESH/deadsalmon" scikit-learn
+
+The repository is private for now. Until it is public, the demo in the browser does not work, and the command only works for people with access, with
+`git+ssh://git@github.com/` in place of `git+https://github.com/`.
+
+**Your data goes in as it is:** arrays, DataFrames, sparse tables, AnnData objects (`.h5ad`), PyTorch tensors, HuggingFace datasets or a list of molecules
+([an example of each](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#data-as-you-have-it)).
 
 If an audit is slow, start Python with `OMP_NUM_THREADS=1`: small models can lose time to many threads ([more](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#running-faster)).
 On Windows, `audit` should work, but we have not tried it. The sandbox of the command line does not exist there.
@@ -122,7 +131,7 @@ A script that runs as `python analysis.py INPUT.csv OUTPUT.json` and writes `{"a
 whoever or whatever wrote it. **It runs without network access and can only write to its own folder, but it can still read your files.**
 [The guide](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#check-a-script-from-the-command-line) has a full example, other scores and a loop over many scripts.
 
-    pip install -e ".[replay]"
+    pip install "deadsalmon[replay] @ git+https://github.com/BANTURAKESH/deadsalmon"
     deadsalmon replay analysis.py data.csv --groups patient_id
 
 ## Do AI agents report signal that is not there?

@@ -21,6 +21,9 @@ before for the same seed, and benchmark scores are unchanged.
 - The command line takes any score with `--score KEY`, compared with `--chance NUMBER` or with a second script, `--baseline SCRIPT`. The margin is 0.05 for the
   default `auc` and 0 for any other `--score`. In Python, `replay_audit(score=...)` needs `chance` or `baseline`. The JSON names the
   version, every setting and the checksums of the script, the baseline and the data.
+- **AnnData objects and PyTorch tensors, also on a graphics card, are taken as they are, and the library's own checks now look inside them.** Before, one individual under two IDs went
+  unnoticed in them, although a plain array with the same numbers got a warning. A part of an AnnData object, passed whole, also reached the pipeline with all its rows. The guide has [an example for each format](docs/GUIDE.md#data-as-you-have-it).
+  Hidden values of a masked array count as missing. The checks no longer read datasets that load their rows when asked, such as image files.
 - The README opens with a picture of the first example, and with a [demo](docs/demo.ipynb) that runs in the browser once the repository is public.
 
 **Code that ran with 0.2.0 can behave differently**

@@ -31,6 +31,19 @@ GitHub runs all of these on every push to `main` and every pull request, with Py
   short examples that must never change. `python experiments/same_shuffles.py` checks the benchmark's own tables, and needs the datasets.
 - **The tables, prompts and scoring of the [task set](docs/TASKSET.md)**, within one version. A change needs a new version number, in `experiments/taskset.py`.
 
+## Release a version
+
+Nothing is on PyPI yet, and publishing there cannot be undone: a version number can never be used again. So this is for the owner of the project.
+
+1. Once only: make the repository public, and turn on private vulnerability reporting in its security settings, which `SECURITY.md` needs. On PyPI, under Publishing in your
+   account, add a [pending publisher](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/) with the project name `deadsalmon`, this repository, the workflow
+   `release.yml` and the environment `pypi`.
+2. Set the version in `src/deadsalmon/__init__.py`, `CITATION.cff` and `CHANGELOG.md`, with the date in place of `(not released yet)`. Before the first release, also change the two
+   install commands in `README.md` to `pip install deadsalmon scikit-learn` and `pip install "deadsalmon[replay]"`, and remove what it says about PyPI and the private repository:
+   PyPI keeps showing the README of each version as it was uploaded. Then wait until all tests on GitHub pass.
+3. Publish a release on GitHub with the tag `v` and that version, such as `v0.3.0`. `.github/workflows/release.yml` builds the package, tries it and puts it on PyPI.
+4. After the first release, a conda package can be proposed to [conda-forge](https://conda-forge.org/docs/maintainer/adding_pkgs/), which builds from PyPI.
+
 ## Add an experiment
 
 Every number in the documentation needs a script in `experiments/` and a saved result.

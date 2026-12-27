@@ -4,7 +4,7 @@
 
 Recipes for common designs, and what to do with each message. The examples use made-up data and continue from each other, so run the first block first.
 
-Contents: [scores other than AUC](#scores-other-than-auc) · [regression](#regression-and-models-outside-scikit-learn) · [neural networks](#neural-networks) ·
+Contents: [data as you have it](#data-as-you-have-it) · [scores other than AUC](#scores-other-than-auc) · [regression](#regression-and-models-outside-scikit-learn) · [neural networks](#neural-networks) ·
 [tuning](#tuning-with-gridsearchcv) · [more than two classes](#more-than-two-classes) · [sites](#several-sites-or-batches) ·
 [outcome changes within a person](#an-outcome-that-changes-within-a-person) · [leaving one out](#leaving-out-one-person-or-site-at-a-time) · [one test set](#one-training-and-one-test-set) · [time series](#time-series) · [single cells](#single-cell-data) ·
 [no IDs](#if-you-have-no-ids) · [command line](#check-a-script-from-the-command-line) · [folds and shuffles](#folds-shuffles-and-min_inflation) ·
@@ -37,12 +37,64 @@ rare = (patient % 4 == 0).astype(int)  # 25% cases
 model = make_pipeline(SelectKBest(k=20), LogisticRegression())  # every step that uses the outcome, inside the folds
 ```
 
-The recipes use the names from this block. Each recipe needs only this block. Those on single cells, processes and the command line are files of their own and need nothing. Four rules hold for all of them:
+The recipes use the names from this block. Each recipe needs only this block. Those on data formats, single cells, processes and the command line stand on their own and need nothing. Four rules hold for all of them:
 
 - **The function must do everything that used the outcome**: choosing features, tuning, choosing between models. A step left out cannot be checked.
-- **It must use the `y` it is given.** One that reads the real outcomes from somewhere else looks inflated.
+- **It must use the `y` it is given, in every step.** If a step reads the real outcomes from somewhere else, the audit can miss the leak in that step.
 - **It returns one number, and higher must mean better.** Return errors as negative numbers, as scikit-learn does.
 - **Its folds are shuffled, and best of all new on every call.** scikit-learn's `cv=5` takes the rows as they stand. In a table sorted by site, batch or person, that [can fake a leak or hide one](VALIDATION.md#sorted-tables).
+
+## Data as you have it
+
+`audit` hands your data to your function as it is, so there is nothing to convert. It only needs to know which rows belong to which outcome and individual. Change the
+file and column names, take the part you need, and then run `audit(my_pipeline, X, y, groups=groups, chance=0.5)`:
+
+```python
+# A CSV file
+import pandas as pd
+
+table = pd.read_csv("patients.csv")
+X, y, groups = table.drop(columns=["disease", "patient"]), table["disease"], table["patient"]
+
+# An .h5ad file. Your function gets an AnnData object, with the counts in X.X
+import anndata
+
+cells = anndata.read_h5ad("cells.h5ad")
+X, y, groups = cells, cells.obs["disease"], cells.obs["donor"]
+
+# Molecules in an .sdf file. Your function gets a list of RDKit molecules
+from rdkit import Chem
+
+molecules = [each for each in Chem.SDMolSupplier("molecules.sdf") if each is not None]
+X, y, groups = molecules, [int(each.GetProp("active")) for each in molecules], [Chem.MolToSmiles(each) for each in molecules]
+
+# PyTorch tensors, also on a graphics card. Your function gets y as a numpy array: torch.as_tensor(y) turns it back
+import torch
+
+saved = torch.load("scans.pt")
+X, y, groups = saved["scan"], saved["disease"], saved["patient"]
+
+# A HuggingFace dataset
+import datasets
+
+rows = datasets.load_from_disk("my_dataset")
+X, y, groups = rows, rows["label"], rows["patient"]
+
+# Anything else, such as a folder of images: give the row numbers, and let your function load those rows
+import numpy as np
+
+X = np.arange(len(y))
+```
+
+- **Use the `y` that your function is given.** An AnnData object, a dataset or a molecule often holds the outcome too, and that one is never shuffled. If a step reads it from
+  there, such as choosing marker genes by `X.obs["disease"]`, the audit can miss a leak in that step. Start your function with `X.obs["disease"] = y`: it gets its own copy,
+  so your data stays as it is.
+- **The same goes for steps done before.** If the file holds features that were chosen, or a model that was trained, with the outcomes, the audit cannot see that.
+- **Several rows with the same molecule belong together, as above, and need one outcome.** If two measurements disagree, settle on one or drop that molecule first, or `audit` stops
+  with "labels vary within a group". Molecules that only resemble each other are not covered. If you split by scaffold, do that inside your function, and keep the molecule as `groups`.
+- **Some of the library's own checks need a table of numbers**, such as the warning when one individual seems to have two IDs. They look inside arrays, DataFrames, sparse
+  tables, dense tensors with two dimensions and AnnData objects in memory. They skip everything else, and the result says when your groups could not be compared.
+- A script on the command line gets a CSV file, whatever its data came from.
 
 ## Scores other than AUC
 
@@ -691,7 +743,7 @@ rows and 2,000 columns. `groups` or `check_groups=False` skips it. Processes eac
 | "chance must be a number or a function" | You passed a model. Pass `trusted_cv(model, scoring=...)`. |
 | "The null scores lie about" ... "below chance" | A leak of that size could hide. In 1 of 20 sound analyses this is luck, and more shuffles (`n_null=100`) show it. If it stays, see "The null scores are clearly below chance". |
 | "return them as negative numbers in both", "which is negative, but the pipeline returned" | Your scores are above 0 and those of the baseline below. scikit-learn makes errors negative, so do the same. |
-| "could not be compared" | You have fewer than 20 or more than 5,000 individuals, fewer than 20 numeric columns, or a time series. Check by hand that nobody has two IDs. |
+| "could not be compared" | You have fewer than 20 or more than 5,000 individuals, fewer than 20 usable columns, a time series, or data that is not a table of numbers in memory, such as images. Check by hand that nobody has two IDs. |
 | "a leak that both share stays hidden" | Not an error. Make sure that the baseline has every step inside its folds. |
 | "chance has no default unless the outcome has exactly two values" | See [more than two classes](#more-than-two-classes) or [regression](#regression-and-models-outside-scikit-learn). |
 | "The real labels score about as well as shuffled ones" | Either the score is mostly leak, or the function does not use the `y` it gets. Look for a global variable or a file with the real outcomes. |

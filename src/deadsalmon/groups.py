@@ -42,7 +42,7 @@ def find_groups(X: Any) -> GroupCheck:
     Finds repeat samples only if they resemble each other much more than unrelated rows do. Batches, tissues and
     cell types can look the same. The guess can be wrong or incomplete, so finding nothing proves nothing.
 
-    X is an array, a DataFrame or a sparse table with one row per sample. It needs 20 to 5,000 rows and at least 20 usable
+    X is an array, a DataFrame, a sparse table, a torch tensor or an AnnData object with one row per sample. It needs 20 to 5,000 rows and at least 20 usable
     numeric columns; otherwise `checked` is False. 5,000 rows and 2,000 columns take about 10 seconds and 3 GB of memory.
 
     >>> rng = np.random.default_rng(0)
@@ -52,6 +52,7 @@ def find_groups(X: Any) -> GroupCheck:
     >>> found.suspicious, len(np.unique(found.groups))  # there are 30 people, and the guess put some of them together
     (True, 28)
     """
+    _check_table(X)
     n = np.shape(X)[0]
     alone = np.arange(n)
     unchecked = GroupCheck(alone, 0.0, checked=False)
@@ -130,6 +131,7 @@ def neighbours_alike(X: Any, groups: Any = None) -> bool | None:
 
     Compares rows of different `groups` only. Of a large table, it looks at 5,000 rows spread over all of it.
     """
+    _check_table(X)
     n = len(X) if isinstance(X, list) else np.shape(X)[0]
     kept = np.unique(np.linspace(0, n - 1, min(n, MAX_ROWS)).astype(int))
     part = X.iloc[kept] if hasattr(X, "iloc") else X[kept] if hasattr(X, "shape") else np.asarray(X, dtype=float)[kept]
@@ -145,11 +147,36 @@ def neighbours_alike(X: Any, groups: Any = None) -> bool | None:
     return bool(next_to_it.mean() - other.mean() > 6 * other.std() / np.sqrt(len(after)))
 
 
+def _as_numpy(values: Any) -> Any:
+    """A torch tensor as a numpy array, also from a graphics card, and hidden values of a masked array as missing. Anything else stays as it is."""
+    if isinstance(values, np.ma.MaskedArray) and np.ma.is_masked(values):
+        return np.ma.filled(values.astype(object), np.nan)
+    if hasattr(values, "detach") and hasattr(values, "cpu"):
+        values = values.detach().cpu()
+        return np.asarray(values.float() if str(getattr(values, "dtype", "")) == "torch.bfloat16" else values)  # numpy has no bfloat16
+    return values
+
+
+def _check_table(X: Any) -> None:
+    """Refuse a dataset that loads each row when asked, because numpy would load all of it, such as a million images."""
+    if not isinstance(X, (list, tuple)) and not any(hasattr(X, each) for each in ("__array__", "tocsc", "iloc", "obs_names")):
+        raise TypeError(f"{type(X).__name__} is not a table of numbers")
+
+
 def _numbers(X: Any) -> np.ndarray:
     """The numeric columns where no single value fills 90% of the rows, with gaps filled by the column median.
 
     A rare value, such as the few ones in a dummy column, would make unrelated rows that share it look like repeats.
     """
+    if hasattr(X, "obs") and hasattr(X, "obs_names") and not hasattr(X, "iloc"):  # an AnnData object, or one like it without a table
+        table = None if getattr(X, "isbacked", False) else getattr(X, "X", None)
+        if table is None or hasattr(table, "dask"):  # one that stays on the disk may be too large to read
+            return np.empty((np.shape(X)[0], 0))
+        X = table
+    _check_table(X)
+    if len(getattr(X, "shape", (0, 0))) != 2:  # such as images: not worth copying from a graphics card
+        return np.empty((len(X), 0))
+    X = _as_numpy(X)
     if hasattr(X, "tocsc"):  # a scipy sparse table: drop its nearly empty columns before making it dense
         X = X.tocsc()
         X = X[:, np.diff(X.indptr) > 0.1 * X.shape[0]].toarray()

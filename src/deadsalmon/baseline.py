@@ -11,6 +11,7 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 from .core import _check_rows, _combinations
+from .groups import _as_numpy
 
 
 @dataclass(frozen=True, eq=False)
@@ -78,4 +79,8 @@ def trusted_cv(model: Any, *, scoring: str | Callable[..., float], groups: Array
         raise TypeError(f"model must be a scikit-learn model or pipeline, not {type(model).__name__}. Write your own function for anything else")
     if folds != int(folds) or folds < 2:
         raise ValueError("folds must be a whole number, at least 2")
-    return TrustedCV(model, scoring, groups, int(folds), seed)
+    try:
+        import sklearn.base  # noqa: F401
+    except ImportError as error:
+        raise ImportError("trusted_cv needs scikit-learn: pip install scikit-learn") from error
+    return TrustedCV(model, scoring, _as_numpy(groups), int(folds), seed)

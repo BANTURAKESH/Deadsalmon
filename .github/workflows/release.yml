@@ -1,0 +1,43 @@
+# Puts a version on PyPI, so that `pip install deadsalmon` works. It only starts when somebody publishes a release on GitHub, and only
+# works after PyPI was told to trust this file: see "Release a version" in CONTRIBUTING.md. No password or token is stored.
+name: release
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install build
+      - run: python -m build
+      - name: Check that the built package has the version of the release, and works on its own
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          python -m venv "$RUNNER_TEMP/clean"
+          "$RUNNER_TEMP/clean/bin/pip" install dist/*.whl
+          test "$("$RUNNER_TEMP/clean/bin/deadsalmon" --version)" = "deadsalmon ${TAG#v}"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: dist
+          path: dist/
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: pypi  # GitHub can ask for a person's approval here
+    permissions:
+      id-token: write  # how PyPI recognises this workflow
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

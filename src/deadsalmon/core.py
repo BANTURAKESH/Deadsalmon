@@ -16,7 +16,7 @@ from numpy.typing import ArrayLike
 from scipy import sparse, stats
 from scipy.special import gammaln
 
-from .groups import _numbers, find_groups, neighbours_alike
+from .groups import _as_numpy, _numbers, find_groups, neighbours_alike
 
 SORTABLE_DATE = r"\d{4}-\d\d(-\d\d([T ]\d\d(:\d\d(:\d\d([.,]\d+)?)?)?(Z|[+-]\d\d:?\d\d)?)?)?"
 """Dates that sort in the order of time even as text, such as 2024-01-31 or 2024-01-31T09:30."""
@@ -48,7 +48,7 @@ def shuffle_labels(y: ArrayLike, rng: np.random.Generator | int, groups: ArrayLi
         If the labels are periodic (day and night, weekends) or have only a few episodes, moved labels still line
         up with the real ones, so real signal can look like inflation.
     """
-    y = _checked_labels(y)
+    y, groups, strata, order = _checked_labels(y), _as_numpy(groups), _as_numpy(strata), _as_numpy(order)
     _check_rows(len(y), groups=groups, strata=strata, order=order)
     return _shuffle(y, np.random.default_rng(rng), groups, strata, order)
 
@@ -341,7 +341,7 @@ class AuditResult:
             if self.design.get("groups") == "given":
                 why.append("This trusts your `groups`: one individual under two names would hide a leak" + {
                     True: ", and only a clear likeness is noticed.", None: ".",
-                    False: ", and yours could not be compared. That needs 20 to 5,000 individuals, at least 20 numeric columns and no `order`.",
+                    False: ", and yours could not be compared. That needs a table of numbers in memory with at least 20 usable columns, 20 to 5,000 individuals and no `order`.",
                 }[self.design.get("groups_compared")])
             elif self.design.get("groups") == "none" and not self.design.get("strata") and not self.design.get("order"):
                 why.append("This trusts that every row is a different individual. Several rows of one individual would hide a leak.")
@@ -431,7 +431,8 @@ def audit(pipeline: Scorer, X: Any, y: ArrayLike, *, groups: ArrayLike | Literal
         choosing features, tuning, choosing a model and cross-validation. A step left out cannot be checked. Each call gets its own
         copy of X, unless X cannot be copied (an open file), and y as a numpy array.
     X
-        The features, in any form that your pipeline takes: an array, a DataFrame, a sparse table, or a dict of them.
+        The features, in any form that your pipeline takes: an array, a DataFrame, a sparse table, a torch tensor, an AnnData object, a
+        list of molecules, or a dict of them.
     y
         The outcome, one per row. It can have several columns, and then each row moves as a whole.
     groups
@@ -482,7 +483,7 @@ def audit(pipeline: Scorer, X: Any, y: ArrayLike, *, groups: ArrayLike | Literal
     >>> audit(best, X, y, chance=0.0, check_groups=False).verdict
     'inflated'
     """
-    y = _checked_labels(y)
+    y, groups, strata, order = _checked_labels(y), _as_numpy(groups), _as_numpy(strata), _as_numpy(order)
     _check_settings(pipeline, X, y, groups, order, n_null, alpha, chance, min_inflation)
     # Before any slow pipeline run.
     _check_rows(len(y), groups=None if isinstance(groups, str) else groups, strata=strata, order=order)
@@ -535,11 +536,11 @@ def audit(pipeline: Scorer, X: Any, y: ArrayLike, *, groups: ArrayLike | Literal
 def _checked_labels(y: Any) -> np.ndarray:
     if isinstance(y, str):
         raise ValueError(f"y is the text {y!r}: pass the column itself, such as table[{y!r}]")
-    labels = np.asarray(y)
+    labels = np.asarray(_as_numpy(y))
     if not labels.size or not labels.ndim:
         raise ValueError(f"y must hold one value per row, not {'nothing' if labels.size == 0 or y is None else repr(y)}")
     if labels.ndim == 2 and labels.shape[1] == 1:
-        raise ValueError(f"y has shape {labels.shape}. Pass one column, such as table['outcome']")
+        raise ValueError(f"y has shape {labels.shape}. Pass one column, such as table['outcome'], or y.ravel()")
     if unlabelled := int(np.sum(_missing(labels.ravel()))):
         raise ValueError(f"{unlabelled} rows have no label. Drop them from X, y and groups first")
     return labels
@@ -668,9 +669,9 @@ def _judge(real_score: float, null_scores: np.ndarray, baseline: np.ndarray, alp
 
 
 def _copy(X: Any) -> Any:
-    """A deep copy in which sparse tables and DataFrames, also those inside lists and dicts, are copied by their own `copy`.
+    """A deep copy in which sparse tables, DataFrames and AnnData objects, also those inside lists and dicts, are copied by their own `copy`.
 
-    A subset of an AnnData table needs that: `deepcopy` gives the whole table that it was taken from. What cannot be copied, such as an open
+    A subset of an AnnData object, or of the table in one, needs that: `deepcopy` gives the whole table that it was taken from. What cannot be copied, such as an open
     file, is passed on as it is.
     """
     copied: dict[int, Any] = {}
@@ -681,7 +682,7 @@ def _copy(X: Any) -> Any:
             if id(part) in seen:
                 continue
             seen.add(id(part))
-            if sparse.issparse(part) or hasattr(part, "iloc"):
+            if sparse.issparse(part) or hasattr(part, "iloc") or (hasattr(part, "obs_names") and hasattr(part, "copy")):
                 copied[id(part)] = part.copy()
             elif isinstance(part, dict):
                 waiting.extend(part.values())
