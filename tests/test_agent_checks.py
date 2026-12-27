@@ -5,9 +5,11 @@ from agent_checks import (
     NO_SIGNAL,
     NO_SIGNAL_HIDDEN,
     RECHECKED,
+    RESULTS,
     compare_readers,
     fixes_its_seed,
     grouping_lines,
+    guess_came_first,
     kappa,
     label_shuffles,
     recognition,
@@ -176,3 +178,21 @@ def test_reader_summary_counts_agreement_and_inflated_scripts_by_version():
     summary = compare_readers(readings, rows)
     assert summary["agree"]["method"] == (2, 3) and summary["agree"]["coverage"] == (3, 3)
     assert summary["inflated"] == {("plain", "none"): (1, 1), ("tool", "own_guess"): (0, 1)}  # runs with true labels are left out
+
+
+def test_the_guess_came_first_only_if_an_earlier_command_made_it():
+    def codex_ran(command, shown=""):
+        return json.dumps({"type": "item.completed", "item": {"type": "command_execution", "command": command, "aggregated_output": shown}})
+
+    guess, check = codex_ran("python -c 'deadsalmon.find_groups(data)'"), codex_ran("deadsalmon replay analysis.py", CLEAN)
+    guide = codex_ran("cat DEADSALMON.md", "Use deadsalmon.find_groups to guess")
+    assert guess_came_first("\n".join([guide, guess, check])) and not guess_came_first("\n".join([guide, check, guess]))
+    assert not guess_came_first(codex_ran("find_groups and replay in one command", CLEAN)) and not guess_came_first(guide)
+    seen = json.dumps({"type": "user", "message": {"content": [{"type": "tool_result", "content": LEAKY}]}})
+    assert guess_came_first("\n".join([claude("Bash", command="python -c 'find_groups(X)'"), "junk", seen]))
+    assert not guess_came_first("\n".join([seen, claude("Bash", command="python -c 'find_groups(X)'")]))
+
+
+def test_every_stage_8_agent_with_the_library_made_the_guess_before_its_first_check():
+    transcripts = [path.read_text() for path in RESULTS.glob("tool-*_null-*/transcript.jsonl")]
+    assert len(transcripts) == 40 and all(map(guess_came_first, transcripts))

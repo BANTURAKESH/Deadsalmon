@@ -1,8 +1,8 @@
 # Original transcripts and the first batch: they name folders and account details on the author's computer
 private/
 
-# Downloaded datasets: see "Datasets" in README.md
-data/
+# Downloaded datasets: see "Datasets" in docs/BENCHMARK.md. No slash at the end, so that a link to the folder is ignored too
+data
 
 *.log
 __pycache__/

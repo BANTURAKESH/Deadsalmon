@@ -1,6 +1,7 @@
 """The verdict only clears or accuses a pipeline when the audit could have told the difference."""
 
 import warnings
+from functools import partial
 
 import numpy as np
 import pytest
@@ -14,6 +15,8 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 
 from deadsalmon import AuditResult, audit, shuffle_labels
+
+audit = partial(audit, chance=0.5)  # the scores here are AUCs, or stand for one
 
 pytestmark = pytest.mark.filterwarnings("ignore::UserWarning")
 MODEL = LogisticRegression(max_iter=300)
@@ -147,7 +150,7 @@ def test_a_pipeline_cannot_be_its_own_baseline():
 @pytest.mark.parametrize("y", [np.arange(60) % 5, np.arange(60) * 0.7, np.stack([np.arange(60) % 2] * 2, axis=1)])
 def test_only_an_outcome_with_two_values_has_a_default_chance_level(y):
     with pytest.raises(ValueError, match="no default"):
-        audit(lambda X, y: 0.5, noise(0, 60), y, check_groups=False)
+        audit(lambda X, y: 0.5, noise(0, 60), y, chance=None, check_groups=False)
     assert audit(lambda X, y: 0.5, noise(0, 60), y, chance=0.5, check_groups=False).chance == 0.5
 
 
@@ -287,7 +290,7 @@ def test_rounding_is_not_an_excess():
     third = np.mean([1 / 3] * 10)
     assert third > 1 / 3
     exact = audit(lambda X, y: third, noise(0), y, chance=1 / 3, check_groups=False)
-    assert not exact.flagged and exact.verdict == "no inflation found"
+    assert not exact.flagged and exact.verdict == "cannot tell"  # a score that never changes clears nothing
     below = audit(lambda X, y: 0.1 + 0.2, noise(0), y, chance=0.30000000000000010, check_groups=False)
     assert not below.below_chance and below.p_value == 1
 
@@ -374,14 +377,14 @@ def test_one_wild_baseline_score_does_not_clear_a_leak():
 
 def test_the_message_does_not_offer_a_fixed_level_for_scores_that_have_none():
     with pytest.raises(ValueError, match="cross-validation you trust") as error:
-        audit(lambda X, y: 0.5, noise(0, 60), np.arange(60) * 0.7, check_groups=False)
+        audit(lambda X, y: 0.5, noise(0, 60), np.arange(60) * 0.7, chance=None, check_groups=False)
     assert "Pass 0" not in str(error.value) and "R2" in str(error.value)
 
 
 def test_scores_a_little_below_chance_do_not_claim_that_nothing_is_hidden():
     result = AuditResult(0.5, np.array([0.45, 0.47]), 0.5, 0.445)
-    assert result.verdict == "no inflation found"
-    assert "+0.000" not in str(result) and "about 0.040 below chance, which can hide a leak of that size" in str(result)
+    assert result.verdict == "cannot tell"
+    assert "+0.000" not in str(result) and "about 0.040 below chance, which can hide a leak of about that size" in str(result)
 
 
 def test_before_and_after_designs_are_told_what_to_pass():
@@ -390,7 +393,13 @@ def test_before_and_after_designs_are_told_what_to_pass():
         audit(lambda X, y: 0.5, noise(0, 120), after, groups=person)
     doubtful = audit(lambda X, y: 0.5, noise(0, 120), after, strata=person)
     assert doubtful.verdict == "cannot tell" and "or the strata are the individuals" in str(doubtful)
-    assert audit(lambda X, y: 0.5, noise(0, 120), after, strata=person, check_groups=False).verdict == "no inflation found"
+    around = np.random.default_rng(0)
+
+    def sound(X, y):
+        return around.normal(0.5, 0.05)
+
+    assert audit(sound, noise(0, 120), after, strata=person, check_groups=False).verdict == "cannot tell"
+    assert audit(sound, noise(0, 120), after, strata=person, check_groups=False, chance=partial(sound)).verdict == "no inflation found"
 
 
 def test_an_outcome_table_with_one_column_says_so():

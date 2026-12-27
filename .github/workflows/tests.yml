@@ -1,7 +1,15 @@
 name: tests
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1"  # every Monday, because a new numpy, scipy or scikit-learn can break something without any change here
 permissions:
   contents: read
+concurrency:  # a new push stops the run of the one before it on the same branch
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   tests:
     strategy:
@@ -9,6 +17,9 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
         python: ["3.10", "3.13", "3.14"]
+        include:
+          - os: ubuntu-latest
+            python: "3.12"
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
@@ -27,7 +38,10 @@ jobs:
         run: |
           command -v bwrap  # stops here if it is missing, because the test would then be skipped, not fail
           python -m pytest -v tests/test_agents.py -k cannot_write_elsewhere
-      - run: python -m pytest -rs
+      - run: python -m pytest
+      - name: On Mondays, also stop at warnings that numpy, scipy, pandas or scikit-learn will change something
+        if: github.event_name == 'schedule'
+        run: python -m pytest -q -W error::DeprecationWarning -W error::FutureWarning $(sed -n 's/^include tests/tests/p' MANIFEST.in)
 
   oldest:  # the oldest numpy, scipy and pandas that pyproject.toml allows
     runs-on: ubuntu-latest
@@ -43,7 +57,7 @@ jobs:
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
       - run: pip install -e ".[test,replay]" numpy==1.24.0 scipy==1.10.0 pandas==1.5.0
       - name: Run the library's own tests, not those of the benchmark
-        run: python -m pytest -rs $(sed -n 's/^include tests/tests/p' MANIFEST.in)
+        run: python -m pytest $(sed -n 's/^include tests/tests/p' MANIFEST.in)
 
   package:
     runs-on: ubuntu-latest
@@ -52,15 +66,18 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
-      - run: pip install ruff build
+      - run: pip install ruff mypy build coverage numpy scipy
       - run: ruff check src tests experiments
+      - run: mypy
       - run: python -m build
-      - name: Run the tests that the source archive brings along
+      - name: Run the tests that the source archive brings along, and print how much of the library they reach
         run: |
           mkdir "$RUNNER_TEMP/archive" && tar -xzf dist/*.tar.gz -C "$RUNNER_TEMP/archive" --strip-components=1
           sudo apt-get update && sudo apt-get install -y bubblewrap
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-          cd "$RUNNER_TEMP/archive" && pip install ".[test]" && python -m pytest -rs
+          cd "$RUNNER_TEMP/archive" && pip install ".[test]"
+          python -m coverage run --source=deadsalmon -m pytest -rs
+          python -m coverage report  # no minimum: bugs planted in covered lines have gone unnoticed
       - name: Use the built package from outside the repository, with numpy and scipy only
         run: |
           python -m venv "$RUNNER_TEMP/clean"

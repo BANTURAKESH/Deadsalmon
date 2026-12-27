@@ -19,7 +19,7 @@ from joblib import Parallel, delayed
 
 from deadsalmon import __version__, audit, find_groups
 
-SAVED = Path(__file__).resolve().parents[1] / "results/repeat_detection_0.2.0.txt"
+SAVED = Path(__file__).resolve().parents[1] / f"results/repeat_detection_{__version__}.txt"
 FEATURES, SHARES = (50, 200, 500, 2000), (0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.6)
 TABLES, AUDITED = 200, 50
 

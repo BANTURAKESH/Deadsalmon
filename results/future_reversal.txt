@@ -1,0 +1,12 @@
+deadsalmon 0.3.0, 400 series per row, 20 shuffles
+opposite of           rows  accused  by a change
+the average so far      60       25            0
+the average so far     100       29            0
+the average so far     200       22            0
+the average so far     400       14            0
+the average so far    1000       26            0
+the last outcome        60       26            0
+the last outcome       100       20            0
+the last outcome       200       20            0
+the last outcome       400       24            0
+the last outcome      1000       25            0

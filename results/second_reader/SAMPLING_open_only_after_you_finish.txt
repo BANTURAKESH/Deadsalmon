@@ -1,0 +1,15 @@
+How the scripts were drawn (experiments/second_reader.py). This would influence a reader, so read it after you finish.
+
+model    help     first reading   scripts  drawn  weight
+smaller  no help  does not group       40     18    2.22
+larger   no help  does not group        3      3    1.00
+smaller  no help  groups               16      7    2.29
+larger   no help  groups               80     16    5.00
+smaller  warning  groups               16      4    4.00
+larger   warning  groups               24      4    6.00
+smaller  library  groups               16      4    4.00
+larger   library  groups               24      4    6.00
+all                                   219     60
+
+Each drawn script stands for as many scripts as its weight. Scripts that do not group related rows were drawn more often
+than they occur, because agreement cannot be judged from a few of them. One run without a score was left out.

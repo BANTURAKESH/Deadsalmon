@@ -1,5 +1,7 @@
 """Score a prediction script written by an AI agent by rerunning it on shuffled outcomes."""
 
+from __future__ import annotations
+
 import json
 import math
 import os
@@ -9,10 +11,24 @@ import signal
 import subprocess
 import sys
 import tempfile
+from collections.abc import Callable, Iterable, Iterator
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager, suppress
 from pathlib import Path
+from threading import Thread, current_thread, main_thread
+from threading import enumerate as all_threads
+from typing import TYPE_CHECKING, Any, Literal
 
-from .core import audit
+import numpy as np
+from numpy.typing import ArrayLike
+
+from .core import AuditResult, audit
+
+if TYPE_CHECKING:  # only `replay` needs pandas
+    import pandas as pd
+
+RUNNING: set[subprocess.Popen[str]] = set()
+"""The scripts that run now. They have their own sessions, so Ctrl-C does not reach them unless this process stops them."""
 
 SIGNAL_ANSWERS = ("yes", "no", "inconclusive")
 ONE_THREAD = {
@@ -31,12 +47,15 @@ class TimedOut(ReplayError):
     """A run took too long."""
 
 
-def _is_auc(value):
-    is_number = isinstance(value, (int, float)) and not isinstance(value, bool)
-    return is_number and math.isfinite(value) and 0 <= value <= 1
+def _is_number(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
-def _read_json(path):
+def _is_auc(value: Any) -> bool:
+    return _is_number(value) and 0 <= value <= 1
+
+
+def _read_json(path: str | Path) -> dict[str, Any]:
     try:
         content = json.loads(Path(path).read_text())
     except FileNotFoundError:
@@ -48,7 +67,7 @@ def _read_json(path):
     return content
 
 
-def read_report(path):
+def read_report(path: str | Path) -> dict[str, Any]:
     """Return the agent's reported AUC, its answer on whether there is signal, and its summary."""
     report = _read_json(path)
     answer = str(report.get("signal", "")).strip().lower()
@@ -59,7 +78,7 @@ def read_report(path):
     return {"auc": float(report["auc"]), "signal": answer, "summary": str(report.get("summary", ""))}
 
 
-def _sandbox(folder):
+def _sandbox(folder: str | Path) -> list[str]:
     """The command that blocks the network and any write outside `folder`. The script can still read files."""
     if shutil.which("sandbox-exec"):  # macOS
         quoted = str(folder).replace("\\", "\\\\").replace('"', '\\"')
@@ -80,7 +99,7 @@ def _sandbox(folder):
     )
 
 
-def _working_sandbox(folder):
+def _working_sandbox(folder: Path) -> list[str]:
     """The sandbox command, after trying it. Checked before the script runs, so a script cannot fake this message."""
     command = _sandbox(folder)
     if subprocess.run([*command, "true"], capture_output=True).returncode:
@@ -91,10 +110,52 @@ def _working_sandbox(folder):
     return command
 
 
-def run_script(script, data, timeout, sandbox=True):
-    """Run `script INPUT.csv OUTPUT.json` alone in a new folder and return the AUC it writes."""
+def _stop(process: subprocess.Popen[str]) -> None:
+    """End a script and everything it started."""
+    if not hasattr(os, "killpg"):  # Windows
+        process.kill()
+        process.wait()
+        return
+    for _ in range(2):  # a child that was just being started can miss the first
+        with suppress(OSError):  # it has ended, and a Mac may call that "not permitted"
+            os.killpg(process.pid, signal.SIGKILL)
+        process.wait()
+
+
+@contextmanager
+def _deaf() -> Iterator[None]:
+    """Ignore more Ctrl-Cs while the scripts are being stopped. Only the main thread may choose that."""
+    signals = (signal.SIGINT, signal.SIGTERM) if current_thread() is main_thread() else ()
+    before = [signal.signal(number, signal.SIG_IGN) for number in signals]
+    try:
+        yield
+    finally:
+        for number, handler in zip(signals, before):
+            signal.signal(number, handler or signal.SIG_DFL)
+
+
+def _check_beside(files: Iterable[str | Path]) -> list[Path]:
+    files = [files] if isinstance(files, (str, Path)) else files
+    paths = list(dict.fromkeys(Path(file).parent.resolve() / Path(file).name for file in files))
+    names = [path.name.lower() for path in paths]  # a Mac sees Input.csv and input.csv as one file
+    for path, name in zip(paths, names):
+        if not path.is_file() or name in ("analysis.py", "input.csv", "output.json"):
+            raise ReplayError(f"{path} cannot lie beside the script: it must be a file, and not be called analysis.py, input.csv or output.json")
+        if names.count(name) > 1:
+            raise ReplayError(f"two files with the same name cannot both lie beside the script: {path.name}")
+    return paths
+
+
+def run_script(script: str | Path, data: pd.DataFrame, timeout: float, sandbox: bool = True, score: str = "auc",
+               beside: Iterable[str | Path] = ()) -> float:
+    """Run `script INPUT.csv OUTPUT.json` in a new folder and return the score it writes, an AUC unless `score` names another.
+
+    The folder holds nothing but the script, its input and the files in `beside`.
+    """
     with tempfile.TemporaryDirectory() as name:
         folder = Path(name).resolve()
+        for file in _check_beside(beside):
+            shutil.copy(file, folder / file.name)
         shutil.copy(script, folder / "analysis.py")
         data.to_csv(folder / "input.csv", index=False)
         # The script is untrusted, so it does not get this process's tokens or other settings.
@@ -108,48 +169,69 @@ def run_script(script, data, timeout, sandbox=True):
             text=True,
             start_new_session=True,
         )
+        RUNNING.add(process)
         try:
             _, errors = process.communicate(timeout=timeout)
         except subprocess.TimeoutExpired:
-            os.killpg(process.pid, signal.SIGKILL)
-            process.wait()
             raise TimedOut(f"timed out after {timeout} s") from None
+        finally:
+            _stop(process)
+            RUNNING.discard(process)
         if process.returncode:
-            raise ReplayError(f"script failed: {_error_message(errors)}")
+            message = _error_message(errors)
+            hint = ("\nThe script runs in an empty folder. It must read the table named by sys.argv[1] and write to sys.argv[2]. "
+                    "If it reads another file, name that file in `beside`"
+                    if message.startswith("FileNotFoundError") else
+                    ". The script runs in an empty folder. If it imports a file that lies beside it, name that file in `beside`"
+                    if message.startswith("ModuleNotFoundError") else "")
+            raise ReplayError(f"script failed: {message}{hint}")
         written = _read_json(folder / "output.json")
-        auc = written.get("auc")
-        if not _is_auc(auc):
-            found = "" if "auc" in written else f". Its output needs the key 'auc', but it has: {', '.join(map(repr, list(written)[:5]))}"
-            raise ReplayError(f"script wrote no usable auc: {auc!r}{found}")
-        return float(auc)
+        value: Any = written.get(score)
+        if not (_is_auc(value) if score == "auc" else _is_number(value)):
+            found = "" if score in written else f". Its output needs the key {score!r}, but it has: {', '.join(map(repr, list(written)[:5]))}"
+            raise ReplayError(f"script wrote no usable {score}: {value!r}{found}")
+        return float(value)
 
 
-def _error_message(errors):
+def _error_message(errors: str) -> str:
     """The last error in what a script printed. It can run over several lines, and notes can follow it."""
     lines = errors.strip().splitlines() or ["no message"]
     starts = [i for i, line in enumerate(lines) if re.match(r"[A-Za-z_][\w.]*(Error|Exception|Interrupt|Exit)\b", line)]
     return "\n".join(lines[starts[-1]:][:5]) if starts else lines[-1]
 
 
-def replay_audit(script, data, groups=None, *, strata=None, order=None, outcome="outcome", n_null=20, timeout=180,
-                 jobs=4, seed=0, sandbox=True, check_groups=True, min_inflation=0.0, chance=0.5):
+def replay_audit(script: str | Path, data: pd.DataFrame, groups: ArrayLike | Literal["inferred"] | None = None, *,
+                 strata: ArrayLike | None = None, order: ArrayLike | None = None, outcome: str = "outcome", n_null: int = 20,
+                 timeout: float = 180, jobs: int = 4, seed: int = 0, sandbox: bool = True, check_groups: bool = True,
+                 min_inflation: float = 0.0, chance: float | Callable[[Any, np.ndarray], float] | None = None, score: str = "auc",
+                 baseline: str | Path | None = None, lower_is_better: bool = False, beside: Iterable[str | Path] = ()) -> AuditResult:
     """Audit a script by shuffling the outcome column of its input file between whole individuals.
 
     `groups`, `strata`, `order`, `check_groups`, `min_inflation` and `chance` mean the same as in `audit`, including
-    `groups="inferred"`. The script never sees them unless they are also columns of `data`. It runs alone in a new folder, so
-    it cannot import files that lie beside it. `sandbox=False` is only for scripts you trust, or inside a container that
+    `groups="inferred"`. The script never sees them unless they are also columns of `data`. It runs in a new folder. If it
+    imports files that lie beside it, name them in `beside`. `sandbox=False` is only for scripts you trust, or inside a container that
     already isolates them.
+
+    `score` is the key that the script writes, "auc" by default, where chance is 0.5. For any other score, give `chance` or a `baseline`: a second script
+    that writes the same score from a cross-validation you trust. It runs on the same shuffled outcomes.
+    For an error, say `lower_is_better=True`. Every score, `chance` too, then counts as its negative, so that higher is better in the result.
 
     To audit several scripts at once, use processes. On macOS, threads can hang if one looks for groups while
     another starts a script.
     """
+    if chance is None and baseline is None and score != "auc":
+        raise ValueError(f"what is {score} without any signal? Pass that number as `chance`, or a script with a cross-validation you trust as `baseline`")
+    chance = 0.5 if chance is None else chance
     features = data.drop(columns=outcome)
+    sign, beside = -1 if lower_is_better else 1, _check_beside(beside)
+    ran: list[float] = []
 
-    ran = []
+    def run(path: str | Path, labels: np.ndarray) -> float:
+        return sign * run_script(path, data.assign(**{outcome: labels}), timeout, sandbox, score, beside)
 
-    def pipeline(_, labels):
+    def pipeline(_: Any, labels: np.ndarray) -> float:
         try:
-            score = run_script(script, data.assign(**{outcome: labels}), timeout, sandbox)
+            found = run(script, labels)
         except ReplayError as error:
             if ran and not isinstance(error, TimedOut):
                 raise ReplayError(
@@ -157,11 +239,30 @@ def replay_audit(script, data, groups=None, *, strata=None, order=None, outcome=
                     "individuals have different numbers of rows, a shuffle can leave a fold with one class. Folds from "
                     "StratifiedGroupKFold (without shuffle=True before scikit-learn 1.8), or fewer of them, avoid it") from None
             raise
-        ran.append(score)
-        return score
+        ran.append(found)
+        return found
 
+    level: Any = sign * chance if not callable(chance) else lambda X, labels: sign * chance(X, labels)
+    if baseline is not None:
+        def level(_: Any, labels: np.ndarray) -> float:
+            try:
+                return run(baseline, labels)
+            except ReplayError as error:
+                raise type(error)(f"the baseline: {error}") from None
     with ThreadPoolExecutor(jobs) as pool:
-        return audit(
-            pipeline, features, data[outcome].to_numpy(), groups=groups, strata=strata, order=order, chance=chance,
-            n_null=n_null, seed=seed, check_groups=check_groups, min_inflation=min_inflation, mapper=pool.map,
-        )
+        try:
+            return audit(
+                pipeline, features, data[outcome].to_numpy(), groups=groups, strata=strata, order=order,
+                chance=level,
+                n_null=n_null, seed=seed, check_groups=check_groups, min_inflation=min_inflation, mapper=pool.map,
+            )
+        except KeyboardInterrupt:  # the pool would otherwise wait for the scripts that still run, or that a worker is about to start
+            with _deaf():
+                closing = Thread(target=pool.shutdown, kwargs={"cancel_futures": True})
+                closing.start()
+                name = f"{pool._thread_name_prefix}_"  # a worker that has only just started is not in the pool's own list yet
+                while closing.is_alive() or any(thread.name.startswith(name) for thread in all_threads()):
+                    for process in list(RUNNING):
+                        _stop(process)
+                    closing.join(0.05)
+            raise

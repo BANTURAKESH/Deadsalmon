@@ -37,8 +37,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from deadsalmon import __version__, audit  # noqa: E402
 
-SAVED = Path(__file__).resolve().parents[1] / "results/other_scores_0.2.0.txt"
-SAVED_FOLDS = SAVED.with_name("other_scores_folds_0.2.0.txt")
+SAVED = Path(__file__).resolve().parents[1] / f"results/other_scores_{__version__}.txt"
+SAVED_FOLDS = SAVED.with_name(f"other_scores_folds_{__version__}.txt")
 TABLES, ROWS, FEATURES, CHOSEN, FOLDS = 200, 150, 200, 20, 5
 FOLD_PAIRS = (5, 5), (10, 5), (5, 10)  # folds of the audited pipeline, folds of the trusted one
 

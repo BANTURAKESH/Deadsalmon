@@ -1,0 +1,7 @@
+deadsalmon 0.3.0, 400 series per row, 20 shuffles
+ rows  accused  by a change
+   60      399            0
+  100      400            0
+  200      400            0
+  400      400            0
+ 1000      400            0

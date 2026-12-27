@@ -80,7 +80,7 @@ def flags(job):
     name, seed = job
     pipeline, X, y, rules = CASES[name](np.random.default_rng([2027, seed]))
     try:
-        result = audit(pipeline, X, y, n_null=20, **rules)
+        result = audit(pipeline, X, y, n_null=20, **{"chance": 0.5, **rules})
     except ValueError:  # a test period with only one outcome has no AUC
         return None
     return result.flagged, result.verdict == "inflated", *(replace(result, min_inflation=least).flagged for least in (0.02, 0.05))

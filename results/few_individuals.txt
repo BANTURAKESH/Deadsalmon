@@ -1,0 +1,14 @@
+deadsalmon 0.3.0, 400 tables per row: null scores clearly above chance / called inflated / refused. About 20 clear excesses are expected by chance.
+individuals  signal    sound, new folds   sound, same folds               leaky
+          4    none          12 / 0 / 0         121 / 0 / 0         400 / 0 / 0
+          4  strong          20 / 0 / 0         318 / 0 / 0         400 / 0 / 0
+          6    none         24 / 24 / 0         56 / 56 / 0       400 / 400 / 0
+          6  strong         15 / 15 / 0         37 / 37 / 0       400 / 400 / 0
+          8    none         24 / 24 / 0         39 / 39 / 0       400 / 400 / 0
+          8  strong         18 / 18 / 0         82 / 82 / 0       400 / 400 / 0
+         10    none         30 / 30 / 0         24 / 24 / 0       400 / 400 / 0
+         10  strong         19 / 19 / 0         39 / 39 / 0       400 / 400 / 0
+         16    none         10 / 10 / 0         18 / 18 / 0       400 / 400 / 0
+         16  strong         23 / 23 / 0         31 / 31 / 0       400 / 400 / 0
+         30    none         29 / 29 / 0         26 / 26 / 0       400 / 400 / 0
+         30  strong         17 / 17 / 0         19 / 19 / 0       400 / 400 / 0

@@ -1,6 +1,10 @@
-"""The documentation does what it says: its examples run, its links work, and versions agree."""
+"""The documentation does what it says: its examples run and print what is shown, its links work, and versions agree."""
 
+import dataclasses
+import inspect
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -9,35 +13,72 @@ import numpy as np
 import pandas as pd
 import pytest
 import scipy.sparse
-from sklearn.model_selection import StratifiedKFold
 
 import deadsalmon
-from deadsalmon.cli import main
+from deadsalmon.agents import replay_audit
 
 ROOT = Path(__file__).parents[1]
-PAGES = [ROOT / name for name in ("README.md", "CONTRIBUTING.md", "CHANGELOG.md", "docs/BENCHMARK.md", "docs/VALIDATION.md", "docs/TASKSET.md")]
-BLOCKS = re.findall(r"```python\n(.*?)```", (ROOT / "README.md").read_text(), flags=re.S)
-SCRIPT = next(block for block in BLOCKS if "sys.argv" in block)
-TABLE = next(block for block in BLOCKS if "data.csv" in block)
-CELLS = next(block for block in BLOCKS if "read_h5ad" in block)
+README, GUIDE, TUTORIAL, API = (ROOT / name for name in ("README.md", "docs/GUIDE.md", "docs/TUTORIAL.md", "docs/API.md"))
+PAGES = [ROOT / "README.md", ROOT / "CONTRIBUTING.md", ROOT / "CHANGELOG.md", ROOT / "SECURITY.md", ROOT / "CODE_OF_CONDUCT.md", *sorted((ROOT / "docs").glob("*.md"))]
+# numpy gives these warnings on some Macs. The numbers are the same as without them.
+pytestmark = pytest.mark.filterwarnings("ignore:.*encountered in matmul:RuntimeWarning")
 OURS = "https://github.com/BANTURAKESH/deadsalmon/blob/main/"  # the README is also shown on PyPI, where short links break
 
 
-def test_the_python_examples_print_what_their_comments_say(capsys):
-    names = {}
-    for block in BLOCKS:
-        if block not in (SCRIPT, TABLE, CELLS):
-            exec(block, names)
-    promised = re.findall(r"^print\(.*\)  # (.*)$", "".join(BLOCKS), flags=re.M)
-    assert capsys.readouterr().out.splitlines() == promised and len(promised) == 4
+def blocks(page, kind="python"):
+    return re.findall(rf"```{kind}\n(.*?)```", page.read_text(), flags=re.S)
 
 
-@pytest.mark.parametrize("split, said", [("cv=StratifiedGroupKFold(5)", "no inflation found"), ("cv=StratifiedKFold(5, shuffle=True, random_state=0)", "inflated")])
-def test_the_single_cell_example_runs_and_catches_split_donors(split, said, tmp_path, capsys, monkeypatch):
+def guide(part, kind="python"):
+    """The one block of the guide that contains `part`."""
+    found, = (block for block in blocks(GUIDE, kind) if part in block)
+    return found
+
+
+SCRIPT, BASELINE = guide("cross_validate("), guide('groups=table["patient_id"]')
+TABLE, CELLS, POOL = guide("data.csv"), guide("read_h5ad"), guide("ProcessPoolExecutor")
+APART = SCRIPT, BASELINE, TABLE, CELLS, POOL  # these are files of their own, and have tests of their own
+
+
+def words(text):
+    """The text without its line breaks, which the pages add to long lines, and without the version."""
+    return re.sub(r"deadsalmon \d+\.\d+\.\d+", "deadsalmon", " ".join(text.split()))
+
+
+@pytest.mark.parametrize("page", [README, GUIDE, TUTORIAL], ids=lambda page: page.name)
+def test_the_examples_print_what_the_page_shows(page, capsys):
+    names = {"__name__": "page"}
+    for code, shown in re.findall(r"```python\n(.*?)```(?:\n\n```text\n(.*?)```)?", page.read_text(), flags=re.S):
+        if code in APART:
+            continue
+        exec(code, names)
+        shown = shown or "\n".join(re.findall(r"^print\(.*\)  # (.*)$", code, flags=re.M))
+        assert words(capsys.readouterr().out) == words(shown), code
+
+
+RECIPES = re.split(r"^## ", GUIDE.read_text(), flags=re.M)
+
+
+@pytest.mark.parametrize("recipe", [each for each in RECIPES[1:] if "```python" in each], ids=lambda each: each.splitlines()[0])
+def test_each_recipe_of_the_guide_needs_only_the_first_block(recipe):
+    names = {"__name__": "page"}
+    for code in re.findall(r"```python\n(.*?)```", RECIPES[0] + recipe, flags=re.S):
+        if code not in APART:
+            exec(code, names)
+
+
+@pytest.mark.parametrize("page", [README, GUIDE, TUTORIAL], ids=lambda page: page.name)
+def test_every_shown_output_stands_right_below_the_code_that_prints_it(page):
+    for before in page.read_text().split("```text\n")[:-1]:
+        assert before.endswith(("```\n\n", "so your numbers will differ a little:\n\n"))
+
+
+@pytest.mark.parametrize("groups, said", [("groups=donor)(X, y)", "no inflation found"), ("groups=None)(X, y)", "inflated")])
+def test_the_single_cell_example_runs_and_catches_split_donors(groups, said, tmp_path, capsys, monkeypatch):
     rng = np.random.default_rng(0)
-    donor = np.repeat(np.arange(20), 30)
+    donor = np.repeat(np.arange(20), rng.integers(10, 50, 20))
     counts = scipy.sparse.csr_matrix(rng.poisson(rng.gamma(1, 1, size=(20, 200))[donor]).astype(float))
-    about = pd.DataFrame({"donor": donor, "disease": np.where(donor % 2, "sick", "healthy")}, index=[f"cell{i}" for i in range(600)])
+    about = pd.DataFrame({"donor": donor, "disease": np.where(donor % 2, "sick", "healthy")}, index=[f"cell{i}" for i in range(len(donor))])
     try:
         import anndata
     except ImportError:  # it is not installed on GitHub, where a stand-in has the two parts that the example uses
@@ -46,21 +87,106 @@ def test_the_single_cell_example_runs_and_catches_split_donors(split, said, tmp_
     else:
         anndata.AnnData(counts, obs=about).write_h5ad(tmp_path / "my_cells.h5ad")
     monkeypatch.chdir(tmp_path)
-    names = {"StratifiedKFold": StratifiedKFold}
-    exec(BLOCKS[0].split("rng =")[0], names)  # the imports of the quick start
-    assert "cv=StratifiedGroupKFold(5)" in CELLS
-    exec(CELLS.replace("cv=StratifiedGroupKFold(5)", split), names)
+    assert "groups=donor)(X, y)" in CELLS
+    exec(CELLS.replace("groups=donor)(X, y)", groups), {})
     assert capsys.readouterr().out.startswith(said)
 
 
-def test_the_example_script_is_caught_as_shown(tmp_path, capsys, monkeypatch):
-    monkeypatch.chdir(tmp_path)
-    exec(TABLE, {})
-    Path("analysis.py").write_text(SCRIPT)
-    assert main(["replay", "analysis.py", "data.csv", "--groups", "patient_id", "--n-null", "5"]) == 0
-    seen, shown = capsys.readouterr().out, re.search(r"INFLATED\. AUC .*", (ROOT / "README.md").read_text())[0]
-    scores = [[float(number) for number in re.findall(r"0\.\d{3}", text)] for text in (seen, shown)]
-    assert seen.startswith("INFLATED. AUC 0.") and np.allclose(*scores, atol=0.06)  # its folds are random: 0.93 to 0.99 in 60 runs
+def test_the_example_with_processes_runs_as_a_file(tmp_path):
+    (tmp_path / "my_audit.py").write_text(POOL)
+    ran = subprocess.run([sys.executable, "my_audit.py"], cwd=tmp_path, env=library_on_path(), capture_output=True, text=True)
+    assert ran.stdout == "(20,)\n", ran.stderr
+
+
+def library_on_path():
+    import os
+
+    return {**os.environ, "PYTHONPATH": str(ROOT / "src"), "OMP_NUM_THREADS": "1"}
+
+
+@pytest.fixture
+def shell(tmp_path):
+    """Runs a block of shell commands beside the example files, with fewer shuffles to save time."""
+    exec(TABLE.replace('"data.csv"', repr(str(tmp_path / "data.csv"))), {})
+    (tmp_path / "analysis.py").write_text(SCRIPT)
+    (tmp_path / "baseline.py").write_text(BASELINE)
+
+    def run(commands, n_null):
+        command = f'deadsalmon() {{ "{sys.executable}" -m deadsalmon "$@" --n-null {n_null} --jobs 2; }}\n'
+        return subprocess.run(["bash", "-c", command + commands], cwd=tmp_path, env=library_on_path(), capture_output=True, text=True)
+
+    return run
+
+
+@pytest.mark.skipif(not (shutil.which("sandbox-exec") or shutil.which("bwrap")), reason="no sandbox here")
+def test_the_example_script_is_caught_as_shown(shell):
+    ran = shell(guide("analysis.py data.csv --groups patient_id\n", "sh"), 3)
+    shown = guide("INFLATED. AUC", "text")
+    seen, told = (re.search(r"^INFLATED\. AUC (0\.\d+) on the outcomes as given, (0\.\d+) on average", text) for text in (ran.stdout, shown))
+    assert seen and told, ran.stderr
+    # The folds of the script are random. In 60 runs, the first number was 0.90 to 0.97.
+    assert np.allclose([float(seen[i]) for i in (1, 2)], [float(told[i]) for i in (1, 2)], atol=0.06)
+    # The sentence on real labels is only there if their score lies among the shuffled ones, which depends on the folds.
+    advice = ran.stdout.splitlines()[1:]
+    assert advice and all(words(line) in words(shown) for line in advice)
+
+
+@pytest.mark.skipif(not (shutil.which("sandbox-exec") or shutil.which("bwrap")), reason="no sandbox here")
+def test_the_example_with_a_baseline_script_is_caught(shell):
+    ran = shell(guide("--baseline baseline.py", "sh"), 3)
+    assert ran.stdout.startswith("INFLATED. average_precision 0."), ran.stderr
+
+
+@pytest.mark.skipif(not (shutil.which("sandbox-exec") or shutil.which("bwrap")), reason="no sandbox here")
+def test_the_loop_over_scripts_saves_a_result_and_names_a_script_that_fails(shell, tmp_path):
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts/first.py").write_text('import sys\nopen(sys.argv[2], "w").write(\'{"auc": 1.0}\')\n')
+    (tmp_path / "scripts/second.py").write_text("1 / 0\n")
+    ran = shell(guide("for script in", "sh"), 2)
+    assert ran.stdout == "scripts/second.py could not be audited\n"
+    assert '"verdict": "inflated"' in (tmp_path / "scripts/first.py.json").read_text()
+
+
+@pytest.mark.skipif(not (shutil.which("sandbox-exec") or shutil.which("bwrap")), reason="no sandbox here")
+def test_the_examples_on_the_page_of_all_functions_print_what_they_say(shell, tmp_path, capsys, monkeypatch):
+    monkeypatch.chdir(tmp_path)  # `shell` has put data.csv and analysis.py here
+    for code in blocks(API):
+        exec(code, {})
+        assert capsys.readouterr().out == re.search(r"\)  # (.*\n)$", code)[1]
+
+
+def documented(name):
+    """The names at the start of each line about `name` on the page of all functions."""
+    section = re.search(rf"^## {name}\n(.*?)(?=^## |\Z)", API.read_text(), flags=re.M | re.S)
+    assert section, f"docs/API.md has no section {name}"
+    listed = " ".join(re.findall(r"^- (`.*?`): ", section[1], flags=re.M))
+    return re.findall(r"`(\w+)", listed), dict(re.findall(r"`(\w+)=([^`]+)`", listed))
+
+
+@pytest.mark.parametrize("function", [
+    *(each for name in deadsalmon.__all__ if inspect.isfunction(each := getattr(deadsalmon, name))), replay_audit], ids=lambda each: each.__name__)
+def test_every_parameter_is_on_the_page_of_all_functions_with_its_default(function):
+    parameters = inspect.signature(function).parameters.values()
+    names, defaults = documented(function.__name__)
+    assert sorted(names) == sorted(each.name for each in parameters)
+    given = {each.name: "map" if each.default is map else repr(each.default).replace("'", '"') for each in parameters if each.default is not each.empty}
+    assert defaults == given
+
+
+@pytest.mark.parametrize("result", [each for name in deadsalmon.__all__ if inspect.isclass(each := getattr(deadsalmon, name))], ids=lambda each: each.__name__)
+def test_every_field_of_a_result_is_on_the_page_of_all_functions(result):
+    fields = {each.name for each in dataclasses.fields(result)} | {name for name in vars(result) if not name.startswith("_")}
+    assert sorted(documented(result.__name__)[0]) == sorted(fields)
+
+
+def test_the_guide_explains_messages_that_the_library_really_gives():
+    source = "".join(path.read_text() for path in (ROOT / "src/deadsalmon").glob("*.py"))
+    source = re.sub(r"[\"']\s*\n\s*f?[\"']", "", source)  # joins messages that are written over several lines
+    table = GUIDE.read_text().split("## Common messages")[1].split("\n## ")[0]
+    quoted = [message for row in re.findall(r"^\| (\".*?) \|", table, flags=re.M) for message in re.findall(r'"([^"]+)"', row)]
+    assert len(quoted) > 20
+    for message in quoted:
+        assert message in source, message
 
 
 def anchors(page):
@@ -72,20 +198,20 @@ def anchors(page):
 @pytest.mark.parametrize("page", PAGES, ids=lambda page: page.name)
 def test_links_between_pages_work(page):
     for link in re.findall(r"\]\((?!https?://)([^)\s]+)\)", page.read_text().replace(OURS, "")):
-        path, _, anchor = link.partition("#")
+        path, _, anchor = link.replace("?raw=true", "").partition("#")
         target = (page.parent / path).resolve() if path else page
         assert target.exists(), link
         assert not anchor or anchor in anchors(target), link
 
 
 def test_the_readme_has_no_links_that_break_on_pypi():
-    assert not re.findall(r"\]\((?!https?://|#)[^)]+\)", (ROOT / "README.md").read_text())
+    assert not re.findall(r"\]\((?!https?://|#)[^)]+\)", README.read_text())
 
 
 def test_the_files_that_the_pages_name_exist():
     for page in PAGES:
         for name in re.findall(r"`((?:experiments|results|docs|src)/[\w./-]+\.\w+)", page.read_text()):
-            assert (ROOT / name).exists(), f"{page.name} names {name}"
+            assert "NAME" in name or (ROOT / name).exists(), f"{page.name} names {name}"
 
 
 def test_the_citation_and_the_changelog_have_the_version_of_the_library():
@@ -93,8 +219,14 @@ def test_the_citation_and_the_changelog_have_the_version_of_the_library():
     assert f"## {deadsalmon.__version__} " in (ROOT / "CHANGELOG.md").read_text()
 
 
-@pytest.mark.parametrize("page", PAGES)
+@pytest.mark.parametrize("page", PAGES, ids=lambda page: page.name)
 def test_no_table_is_cut_in_two_by_a_blank_line(page):
-    lines = (ROOT / page).read_text().splitlines()
+    lines = page.read_text().splitlines()
     starts = [i for i, line in enumerate(lines) if line.startswith("|") and (i == 0 or not lines[i - 1].startswith("|"))]
     assert all(set(lines[i + 1]) <= set("|-: ") for i in starts)
+
+
+def test_every_saved_result_is_named_on_a_page():
+    text = "".join(page.read_text() for page in [*PAGES, ROOT / "results/README.md", ROOT / "PROTOCOL.md"])
+    for path in (ROOT / "results").iterdir():
+        assert path.is_dir() or path.name == "README.md" or path.name in text, path.name

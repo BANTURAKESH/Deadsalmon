@@ -52,7 +52,7 @@ def run(capsys, *arguments):
 def test_replay_reports_a_leak_as_json(files, capsys):
     code, out = run(capsys, *files(NEAREST), "--groups", "patient", "--n-null", "5", "--json")
     result = json.loads(out.out)
-    assert code == 0 and result["flagged"] and result["inflation"] > 0.3 and result["groups"] == "patient"
+    assert code == 0 and result["above_chance"] and result["inflation"] > 0.3 and result["groups"] == "patient"
     assert len(result["null_scores"]) == 5 and result["real_score"] > 0.9
 
 
@@ -319,3 +319,261 @@ def test_strata_are_named_as_an_option_for_outcomes_that_change(files, capsys):
     table.to_csv(data, index=False)
     code, out = run(capsys, script, data, "--groups", "patient")
     assert code == 2 and "--strata, with --no-repeats" in out.err
+
+
+R2_SCRIPT = """
+import json, sys
+import numpy as np, pandas as pd
+d = pd.read_csv(sys.argv[1]); y = d.pop("outcome").to_numpy(); x = d.to_numpy()
+best = max(np.corrcoef(column, y)[0, 1] ** 2 for column in x.T)
+json.dump({"r2": %s}, open(sys.argv[2], "w"))
+"""
+
+
+def numbers(tmp_path):
+    rng = np.random.default_rng(0)
+    table = pd.DataFrame(rng.normal(size=(60, 30))).rename(columns="f{}".format).assign(outcome=rng.normal(size=60))
+    table.to_csv(tmp_path / "numbers.csv", index=False)
+    (tmp_path / "best.py").write_text(R2_SCRIPT % "best")
+    (tmp_path / "sound.py").write_text(R2_SCRIPT % "-0.02 - best / 100")
+    return [str(tmp_path / name) for name in ("best.py", "numbers.csv", "sound.py")]
+
+
+def test_another_score_is_compared_with_a_second_script(tmp_path, capsys):
+    script, data, sound = numbers(tmp_path)
+    assert main(["replay", script, data, "--score", "r2", "--baseline", sound, "--no-repeats", "--n-null", "5", "--json"]) == 0
+    found = json.loads(capsys.readouterr().out)
+    assert found["verdict"] == "inflated" and found["score"] == "r2" and -0.03 < found["chance"] < -0.02
+    assert len(found["script_sha256"]) == len(found["data_sha256"]) == 64 and found["design"]["n_null"] == 5
+
+
+def test_another_score_is_compared_with_a_number_and_named_in_words(tmp_path, capsys):
+    script, data, _ = numbers(tmp_path)
+    assert main(["replay", script, data, "--score", "r2", "--chance", "0", "--no-repeats", "--n-null", "5"]) == 0
+    assert capsys.readouterr().out.startswith("INFLATED. r2 ")
+
+
+def test_another_score_without_a_chance_level_is_refused(tmp_path, capsys):
+    script, data, _ = numbers(tmp_path)
+    assert main(["replay", script, data, "--score", "r2", "--no-repeats"]) == 2
+    assert "--baseline" in capsys.readouterr().err
+
+
+def test_a_misspelt_column_gets_a_suggestion_and_a_fixed_path_gets_advice(tmp_path, capsys):
+    script, data, _ = numbers(tmp_path)
+    assert main(["replay", script, data, "--groups", "outcom"]) == 2
+    assert "Did you mean 'outcome'?" in capsys.readouterr().err
+    Path(script).write_text("open('my_table.csv')")
+    assert main(["replay", script, data, "--no-repeats"]) == 2
+    assert "sys.argv[1]" in capsys.readouterr().err
+
+
+def test_guessing_repeats_and_ruling_them_out_cannot_be_combined(tmp_path, capsys):
+    script, data, _ = numbers(tmp_path)
+    assert main(["replay", script, data, "--infer-groups", "--no-repeats"]) == 2
+    assert "Use one of them" in capsys.readouterr().err
+
+
+def test_groups_can_be_said_to_be_complete(tmp_path, monkeypatch):
+    script, data, _ = numbers(tmp_path)
+    seen = {}
+    monkeypatch.setattr("deadsalmon.cli.replay_audit", lambda *_, **options: seen.update(options) or 1 / 0)
+    with pytest.raises(ZeroDivisionError):
+        main(["replay", script, data, "--groups", "f1", "--no-repeats"])
+    assert seen["check_groups"] is False
+
+
+def test_the_defaults_are_the_documented_ones():
+    from deadsalmon.cli import _parser
+
+    given = vars(_parser().parse_args(["replay", "a.py", "b.csv"]))
+    assert given == {
+        "command": "replay", "script": "a.py", "data": "b.csv", "outcome": "outcome", "groups": None, "infer_groups": False, "no_repeats": False,
+        "strata": None, "order": None, "hide": [], "score": "auc", "lower_is_better": False, "chance": None, "baseline": None, "n_null": 20,
+        "min_inflation": None, "timeout": 180, "jobs": 4, "seed": 0, "json": False, "fail_if_inflated": False, "no_sandbox": False, "beside": []}
+
+
+ERROR = """
+import sys, json, hashlib
+n = int(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest(), 16) % 1000
+json.dump({"rmse": LEVEL + n / 10_000}, open(sys.argv[2], "w"))
+"""
+
+
+def test_an_error_where_lower_is_better_is_audited_as_it_is(files, tmp_path, capsys):
+    arguments = [*files(ERROR.replace("LEVEL", "3")), "--groups", "patient", "--n-null", "5", "--score", "rmse", "--lower-is-better"]
+    (tmp_path / "trusted.py").write_text(ERROR.replace("LEVEL", "5"))
+    code, out = run(capsys, *arguments, "--baseline", str(tmp_path / "trusted.py"))
+    assert code == 0 and out.out.startswith("INFLATED. Negative rmse -3.0")
+    _, out = run(capsys, *arguments, "--chance", "5", "--json")
+    result = json.loads(out.out)
+    assert result["chance"] == -5 and result["real_score"] < -3 and result["inflation"] > 1.8 and result["lower_is_better"]
+
+
+def test_an_auc_is_never_better_when_lower(files, capsys):
+    code, out = run(capsys, *files(COIN), "--groups", "patient", "--lower-is-better")
+    assert code == 2 and "--score" in out.err
+
+
+def test_a_script_can_bring_the_files_it_imports(files, tmp_path, capsys):
+    arguments = [*files("import helper\n" + COIN), "--groups", "patient", "--n-null", "5"]
+    (tmp_path / "helper.py").write_text("")
+    code, out = run(capsys, *arguments)
+    assert code == 2 and "No module named 'helper'" in out.err and "--with" in out.err
+    code, out = run(capsys, *arguments, "--with", str(tmp_path / "helper.py"), "--json")
+    assert code == 0 and list(json.loads(out.out)["with_sha256"]) == ["helper.py"]
+
+
+@pytest.mark.parametrize("name", ["missing.py", "input.csv", "."])
+def test_a_file_that_cannot_be_brought_is_refused(files, tmp_path, capsys, name):
+    (tmp_path / "input.csv").write_text("")
+    code, out = run(capsys, *files(COIN), "--groups", "patient", "--with", str(tmp_path / name))
+    assert code == 2 and "cannot lie beside the script" in out.err
+
+
+@pytest.mark.parametrize("when, name", [("first", "SIGINT"), ("on shuffled outcomes", "SIGINT"), ("first", "SIGTERM")])
+def test_stopping_the_command_stops_the_script(files, when, name):
+    import signal
+    import time
+
+    # The outcomes as given follow the row number, so a script can tell shuffled ones apart.
+    waits = "if True" if when == "first" else "if not (y == y.index // 4 % 2).all()"
+    script, data = files(COIN + f"\nimport pandas as pd, time\ny = pd.read_csv(sys.argv[1])['outcome']\n{waits}: time.sleep(60)\n")
+    command = [sys.executable, "-m", "deadsalmon", "replay", script, data, "--groups", "patient", "--no-sandbox"]
+    environment = {**os.environ, "PYTHONPATH": str(Path(agents.__file__).parents[1])}
+    process = subprocess.Popen(command, env=environment, stderr=subprocess.PIPE, text=True, start_new_session=True,
+                               preexec_fn=lambda: signal.signal(signal.SIGINT, signal.default_int_handler))  # a background job ignores Ctrl-C
+    deadline, children = time.monotonic() + 40, []
+    while time.monotonic() < deadline and len(children) < (1 if when == "first" else 4):
+        time.sleep(0.3)
+        children = subprocess.run(["pgrep", "-P", str(process.pid)], capture_output=True, text=True).stdout.split()
+    time.sleep(0.5)
+    process.send_signal(getattr(signal, name))
+    _, errors = process.communicate(timeout=20)
+    assert process.returncode == 130 and errors.strip().splitlines()[-1] == "deadsalmon: stopped"
+    assert children and not any(subprocess.run(["ps", "-p", child], capture_output=True).returncode == 0 for child in children)
+
+
+def test_two_files_of_the_same_name_cannot_both_lie_beside_the_script(files, tmp_path, capsys):
+    arguments = [*files(COIN), "--groups", "patient", "--n-null", "2"]
+    for folder in ("a", "b"):
+        (tmp_path / folder).mkdir()
+        (tmp_path / folder / "helper.py").write_text("")
+    (tmp_path / "Input.csv").write_text("")
+    code, out = run(capsys, *arguments, "--with", str(tmp_path / "a/helper.py"), "--with", str(tmp_path / "b/helper.py"))
+    assert code == 2 and "same name" in out.err
+    assert run(capsys, *arguments, "--with", str(tmp_path / "Input.csv"))[0] == 2  # on a Mac that is the same file as input.csv
+    assert run(capsys, *arguments, "--with", str(tmp_path / "a/helper.py"), "--with", str(tmp_path / "a/helper.py"))[0] == 0
+
+
+def test_a_link_beside_the_script_keeps_its_own_name(files, tmp_path, capsys):
+    (tmp_path / "helper_v2.py").write_text("")
+    (tmp_path / "helper.py").symlink_to(tmp_path / "helper_v2.py")
+    assert run(capsys, *files("import helper\n" + COIN), "--groups", "patient", "--n-null", "2", "--with", str(tmp_path / "helper.py"))[0] == 0
+
+
+def test_a_missing_file_names_the_option_that_brings_it(files, capsys):
+    code, out = run(capsys, *files("open('weights.txt')"), "--groups", "patient")
+    assert code == 2 and "sys.argv[1]" in out.err and "name that file in --with" in out.err
+
+
+def test_an_error_in_the_baseline_is_not_blamed_on_the_script(files, tmp_path, capsys):
+    (tmp_path / "bad.py").write_text("import nothere")
+    code, out = run(capsys, *files(COIN), "--groups", "patient", "--baseline", str(tmp_path / "bad.py"))
+    assert code == 2 and out.err.startswith("deadsalmon: the baseline: script failed")
+
+
+def test_an_error_score_that_is_worse_than_the_baseline_gets_the_right_option(files, tmp_path, capsys):
+    arguments = [*files(ERROR.replace("LEVEL", "5")), "--groups", "patient", "--n-null", "5", "--score", "rmse", "--baseline", str(tmp_path / "trusted.py")]
+    (tmp_path / "trusted.py").write_text(ERROR.replace("LEVEL", "3"))
+    _, out = run(capsys, *arguments)
+    assert out.out.startswith("INFLATED") and "If rmse is an error, add --lower-is-better" in out.out
+    (tmp_path / "trusted.py").write_text(ERROR.replace("LEVEL", "8"))
+    _, out = run(capsys, *arguments)
+    assert "add --lower-is-better" in out.err and "negative numbers" not in out.err
+    assert "--lower-is-better" not in run(capsys, *files(NEAREST), "--groups", "patient", "--n-null", "5")[1].out
+
+
+@pytest.mark.parametrize("option, value", [("--n-null", "1"), ("--seed", "-1"), ("--timeout", "nan"), ("--timeout", "0"), ("--min-inflation", "inf")])
+def test_a_wrong_number_is_named_as_its_option(files, capsys, option, value):
+    code, out = run(capsys, *files(COIN), "--groups", "patient", option, value)
+    assert code == 2 and out.err.startswith(f"deadsalmon: {option} must be")
+
+
+def test_json_names_every_setting(files, tmp_path, capsys):
+    arguments = files(COIN)
+    (tmp_path / "trusted.py").write_text(COIN)
+    _, out = run(capsys, *arguments, "--no-repeats", "--n-null", "2", "--hide", "site", "--baseline", str(tmp_path / "trusted.py"), "--json")
+    found = json.loads(out.out)
+    assert found["sandbox"] and found["jobs"] == 4 and found["hide"] == ["site"] and found["outcome"] == "outcome" and found["no_repeats"] and found["timeout"] == 180
+    assert found["baseline_sha256"] == found["script_sha256"]
+
+
+def test_advice_that_was_already_followed_is_not_repeated(files, tmp_path, capsys):
+    arguments = [*files(ERROR.replace("LEVEL", "5")), "--groups", "patient", "--n-null", "5", "--score", "rmse", "--lower-is-better"]
+    (tmp_path / "trusted.py").write_text(ERROR.replace("LEVEL", "3"))
+    _, out = run(capsys, *arguments, "--baseline", str(tmp_path / "trusted.py"))
+    assert "overfits more" in out.err and "--lower-is-better" not in out.err
+
+
+def test_one_file_in_two_spellings_is_one_file(files, tmp_path, capsys):
+    (tmp_path / "a").mkdir()
+    (tmp_path / "a/helper.py").write_text("")
+    spellings = ["--with", str(tmp_path / "a/helper.py"), "--with", str(tmp_path / "a/../a/helper.py")]
+    assert run(capsys, *files(COIN), "--groups", "patient", "--n-null", "2", *spellings)[0] == 0
+
+
+def test_an_endless_timeout_is_refused(files, capsys):
+    code, out = run(capsys, *files(COIN), "--groups", "patient", "--timeout", "2.2e6")
+    assert code == 2 and "--timeout must be" in out.err
+
+
+def test_a_file_is_found_through_a_link_to_a_folder(files, tmp_path, capsys):
+    """`link/..` is the folder above the one that the link points to, not the one that holds the link."""
+    (tmp_path / "real/sub").mkdir(parents=True)
+    (tmp_path / "here").mkdir()
+    (tmp_path / "here/link").symlink_to(tmp_path / "real/sub")
+    (tmp_path / "real/helper.py").write_text("LEVEL = 0.5")
+    (tmp_path / "here/helper.py").write_text("raise SystemExit('the wrong file')")
+    script = "import json, sys, helper\njson.dump({'auc': helper.LEVEL}, open(sys.argv[2], 'w'))"
+    assert run(capsys, *files(script), "--groups", "patient", "--n-null", "2", "--with", str(tmp_path / "here/link/../helper.py"))[0] == 0
+
+
+def test_the_margin_for_an_error_does_not_depend_on_its_unit(files, tmp_path, capsys):
+    """0.05 is a margin for scores between 0 and 1. An error of 0.007 instead of 0.011 is a leak too."""
+    (tmp_path / "trusted.py").write_text(ERROR.replace("LEVEL", "0.011").replace("10_000", "10_000_000"))
+    arguments = [*files(ERROR.replace("LEVEL", "0.007").replace("10_000", "10_000_000")), "--groups", "patient", "--n-null", "5", "--score", "rmse", "--lower-is-better",
+                 "--baseline", str(tmp_path / "trusted.py")]
+    assert run(capsys, *arguments)[1].out.startswith("INFLATED")
+    assert run(capsys, *arguments, "--min-inflation", "0.05")[1].out.startswith("Slightly above chance")
+
+
+def test_opposite_signs_get_one_advice_only(files, tmp_path, capsys):
+    (tmp_path / "trusted.py").write_text(ERROR.replace("LEVEL", "-3"))
+    out = run(capsys, *files(ERROR.replace("LEVEL", "3")), "--groups", "patient", "--n-null", "5", "--score", "rmse", "--baseline", str(tmp_path / "trusted.py"))[1].out
+    assert "return them as negative numbers in both" in out and "add --lower-is-better" not in out
+
+
+@pytest.mark.parametrize("name", ["SIGINT", "SIGTERM", "SIGHUP"])
+@pytest.mark.parametrize("times", [1, 3])
+def test_signals_of_every_kind_and_number_stop_the_scripts(files, tmp_path, name, times):
+    import os
+    import signal
+    import subprocess
+    import sys
+    import time
+
+    import deadsalmon
+
+    note = tmp_path / "started"
+    waits = f"import time\nopen({str(note)!r}, 'w').close()\ntime.sleep(61.5)"
+    command = subprocess.Popen([sys.executable, "-m", "deadsalmon", "replay", *files(waits), "--groups", "patient", "--no-sandbox"], stderr=subprocess.PIPE,
+                               env={**os.environ, "PYTHONPATH": os.path.dirname(os.path.dirname(deadsalmon.__file__))})
+    while not note.exists():
+        assert command.poll() is None, command.stderr.read()
+        time.sleep(0.05)
+    for _ in range(times):
+        command.send_signal(getattr(signal, name))
+    assert b"stopped" in command.communicate(timeout=20)[1]
+    assert command.returncode == 130 or times > 1  # a later one can still end this process itself, after the scripts
+    assert subprocess.run(["pgrep", "-f", str(note)], capture_output=True).stdout == b""

@@ -1,24 +1,45 @@
 """Run a whole ML pipeline on data with no signal and see whether it finds some."""
 
+from __future__ import annotations
+
 import re
 import warnings
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import partial
+from types import MethodType
+from typing import Any, Literal, SupportsFloat
 
 import numpy as np
+from numpy.typing import ArrayLike
 from scipy import sparse, stats
+from scipy.special import gammaln
 
-from .groups import find_groups
+from .groups import _numbers, find_groups, neighbours_alike
 
 SORTABLE_DATE = r"\d{4}-\d\d(-\d\d([T ]\d\d(:\d\d(:\d\d([.,]\d+)?)?)?(Z|[+-]\d\d:?\d\d)?)?)?"
 """Dates that sort in the order of time even as text, such as 2024-01-31 or 2024-01-31T09:30."""
 
+FEW_ARRANGEMENTS = 20
+"""With fewer ways to hand out the labels, no result can reach p = 0.05, and shuffles often repeat the real labels."""
 
-def shuffle_labels(y, rng: np.random.Generator, groups=None, strata=None, order=None) -> np.ndarray:
+Verdict = Literal["inflated", "slightly above chance", "cannot tell", "no inflation found"]
+Scorer = Callable[[Any, np.ndarray], SupportsFloat]
+"""A pipeline or a baseline: a function of (X, y) that returns one number."""
+
+
+FEW = 20
+"""With fewer individuals, folds that never change raise many false alarms (experiments/few_individuals.py)."""
+
+SINGLE_ROWS = "trusted_cv of single rows"
+
+
+def shuffle_labels(y: ArrayLike, rng: np.random.Generator | int, groups: ArrayLike | None = None, strata: ArrayLike | None = None,
+                   order: ArrayLike | None = None) -> np.ndarray:
     """Return a shuffled copy of `y`.
 
+    rng: a numpy random generator, or a number to start one.
     groups: rows sharing a value (a patient, say) move together and keep one label.
     strata: labels only move between units in the same stratum (a batch or site).
     order: time or position. Labels are rotated along it instead of shuffled, so episodes stay in one piece.
@@ -27,15 +48,15 @@ def shuffle_labels(y, rng: np.random.Generator, groups=None, strata=None, order=
         If the labels are periodic (day and night, weekends) or have only a few episodes, moved labels still line
         up with the real ones, so real signal can look like inflation.
     """
-    y = np.asarray(y)
+    y = _checked_labels(y)
     _check_rows(len(y), groups=groups, strata=strata, order=order)
-    return _shuffle(y, rng, groups, strata, order)
+    return _shuffle(y, np.random.default_rng(rng), groups, strata, order)
 
 
-def _shuffle(y, rng, groups, strata, order):
+def _shuffle(y: np.ndarray, rng: np.random.Generator, groups: Any, strata: Any, order: Any) -> np.ndarray:
     if order is not None:
         if strata is not None:
-            raise ValueError("order cannot be combined with strata")
+            raise ValueError("order cannot be combined with strata. For a few visits per person, pass the person as `strata`, with check_groups=False, and no order. If the outcome does not change within a person, pass the person as `groups` instead")
         return _rotate(y, rng, np.zeros(len(y), dtype=int) if groups is None else np.asarray(groups), np.asarray(order))
     groups = np.arange(len(y)) if groups is None else np.asarray(groups)
     strata = np.zeros(len(y), dtype=int) if strata is None else np.asarray(strata)
@@ -58,7 +79,7 @@ def _shuffle(y, rng, groups, strata, order):
     return shuffled[unit]
 
 
-def _check_rows(n, **columns):
+def _check_rows(n: int, **columns: Any) -> None:
     """Refuse groups, strata or order without exactly one value per row."""
     for name, values in columns.items():
         if values is None:
@@ -71,34 +92,41 @@ def _check_rows(n, **columns):
             raise ValueError(f"{name} has missing values. Drop those rows, or give each unknown one its own value")
         if name == "order" and not _sorts_by_time(array):
             raise ValueError('order holds text, which sorts wrongly for dates like 31/01/2024 and numbers like "10". '
-                             "Pass numbers, dates, or text like 2024-01-31")
+                             "Pass numbers, dates, or text like 2024-01-31, with all times in one zone, such as UTC")
         try:
             np.unique(array)
         except TypeError:
             raise ValueError(f"{name} mixes text and numbers. Convert it first, for example with .astype(str)") from None
 
 
-def _sorts_by_time(order):
-    """Numbers and dates do. Text only does when it is written like 2024-01-31."""
+def _sorts_by_time(order: np.ndarray) -> bool:
+    """Numbers and dates do. Text only does when it is written like 2024-01-31, in one time zone."""
     return order.dtype.kind not in "OSU" or all(
-        re.fullmatch(SORTABLE_DATE, str(value)) for value in order if isinstance(value, (str, bytes)))
+        re.fullmatch(SORTABLE_DATE, str(value)) for value in order if isinstance(value, (str, bytes))) and len(_time_zones(order)) < 2
 
 
-def _missing(values):
+def _time_zones(order: np.ndarray) -> set[str]:
+    """The offsets at the end of text times, or "" for none. Times from two zones do not sort as text."""
+    ends = (re.search(r"(Z|[+-]\d\d:?\d\d)$", str(value)) for value in order if isinstance(value, (str, bytes)))
+    return {end[0].replace("Z", "+00:00").replace(":", "") if end else "" for end in ends}
+
+
+def _missing(values: Any) -> np.ndarray:
     """Which values are missing: None, nan, NaT or pandas' NA."""
     if isinstance(values, np.ndarray) and values.dtype.kind not in "OSU":
-        return values != values
+        return np.asarray(values != values)
     return np.array([value is None or str(value) in ("<NA>", "NaT") or bool(value != value) for value in values], dtype=bool)
 
 
-def _rotate(y, rng, series, order):
+def _rotate(y: np.ndarray, rng: np.random.Generator, series: np.ndarray, order: np.ndarray) -> np.ndarray:
     """Move each series' labels along by 10% to 90% of its length, so they no longer line up with the features."""
     rotated = y.copy()
     for name in np.unique(series):
         rows = np.flatnonzero(series == name)
         n = len(rows)
         if n < 10:
-            raise ValueError("each series needs at least 10 rows to rotate its labels")
+            raise ValueError("each series needs at least 10 rows to rotate its labels. For a few visits per person, pass the person as `strata` instead of "
+                             "`groups` and order, with check_groups=False, if the outcome changes within a person. If it does not, keep `groups` and leave out order")
         rows = rows[np.argsort(order[rows], kind="stable")]
         rotated[rows] = np.roll(y[rows], rng.integers(-(-n // 10), 9 * n // 10 + 1), axis=0)
     return rotated
@@ -127,9 +155,20 @@ class AuditResult:
     below_chance: bool = False
     """True when the null scores are clearly below chance, which can hide a leak."""
     same_as_baseline: bool = False
-    """True when a baseline function gave exactly the pipeline's null scores."""
+    """True when a baseline function gave exactly the pipeline's null scores, though its folds could have been different ones."""
     ahead: int = 0
     """In how many shuffles the pipeline scored above chance, or above the baseline function."""
+    few_arrangements: bool = False
+    """True when so few individuals can swap outcomes that shuffled ones often repeat each other. An excess then proves nothing."""
+    alike_groups: float = 0.0
+    """Share of the given groups that look like another one, as if one individual had two names. 0 when there are too few of them to suspect
+    that, or when they could not be compared: see `design["groups_compared"]`."""
+    design: dict[str, Any] = field(default_factory=dict)
+    """How the audit was made: rows, units, groups, groups_compared, strata, order, chance, n_null, alpha, seed, commonest and sorted.
+
+    `chance` is "number", "function", "trusted_cv of single rows", or "assumed" when nobody gave it.
+    `commonest` is the share of rows with the commonest outcome, or None if there are more than ten outcomes.
+    `sorted` says whether neighbouring rows look alike, as in a table sorted by site, or is None if that was not judged."""
 
     @property
     def inflation(self) -> float:
@@ -137,7 +176,8 @@ class AuditResult:
         return float(self.null_scores.mean() - self.chance)
 
     @property
-    def _above_chance(self) -> bool:
+    def above_chance(self) -> bool:
+        """The null scores are clearly above chance, however little."""
         return bool(self.lower_bound - self.chance > _rounding(self.null_scores, self.chance))
 
     @property
@@ -146,7 +186,7 @@ class AuditResult:
 
         A sound pipeline is flagged in about `alpha` of audits.
         """
-        return self._above_chance and self.inflation >= self.min_inflation
+        return self.above_chance and self.inflation >= self.min_inflation
 
     @property
     def upper_bound(self) -> float:
@@ -157,19 +197,55 @@ class AuditResult:
         return float(2 * self.null_scores.mean() - self.lower_bound)
 
     @property
-    def verdict(self) -> str:
+    def verdict(self) -> Verdict:
         """"inflated", "slightly above chance", "cannot tell" or "no inflation found". `reasons` explains it."""
+        if self._chance_assumed:
+            return "cannot tell"
         if self.flagged:
-            return "cannot tell" if self.may_show_signal or self._ignores_labels else "inflated"
-        if self._above_chance:
+            return "cannot tell" if self.may_show_signal or self.few_arrangements or self._ignores_labels else "inflated"
+        if self.above_chance and not self._strata_may_hide:
             return "slightly above chance"
-        doubt = self.may_miss_repeats or self.below_chance or self.same_as_baseline or self._often_ahead
+        doubt = (self.may_miss_repeats or self.alike_groups > 0 or self._falls_short or self.same_as_baseline or self._often_ahead or self._unchanged
+                 or self._strata_may_hide)
         return "cannot tell" if doubt else "no inflation found"
+
+    @property
+    def _sorted(self) -> str:
+        """When folds that never change do most harm (experiments/sorted_tables.py)."""
+        return (", above all in a table like this one, where neighbouring rows look alike" if self.design.get("sorted") else
+                ", above all if the table is sorted by site, batch or person")
+
+    @property
+    def _falls_short(self) -> bool:
+        """Even the upper bound is below chance, so a leak of the difference would not show."""
+        return self.below_chance or bool(self.upper_bound - self.chance < -_rounding(self.null_scores, self.chance))
+
+    @property
+    def _too_low_for_accuracy(self) -> str:
+        """The share of the commonest outcome, if a sound accuracy would explain the excess over a fixed chance level."""
+        share = self.design.get("commonest") or 0.0
+        if self.design.get("chance") != "number" or not self.chance < self.null_scores.mean() <= share + 1e-9:
+            return ""
+        return (f"The commonest outcome makes up {share:.0%} of the rows, so a score of {self._shown(self.chance)} is too low if it is accuracy, "
+                "which reaches that share without any signal. ")
 
     @property
     def _often_ahead(self) -> bool:
         """Above chance in more shuffles than luck explains, whatever the average says."""
         return bool(stats.binom.sf(self.ahead - 1, len(self.null_scores), 0.5) < 0.001)
+
+    @property
+    def _chance_assumed(self) -> bool:
+        return self.design.get("chance") == "assumed"
+
+    @property
+    def _against_function(self) -> bool:
+        return self.design.get("chance") in ("function", SINGLE_ROWS)
+
+    @property
+    def _strata_may_hide(self) -> bool:
+        """Shuffling within strata can push sound scores below a fixed chance level (experiments/follow_the_advice.py)."""
+        return bool(self.design.get("strata")) and self.design.get("chance") == "number"
 
     @property
     def _unchanged(self) -> bool:
@@ -190,30 +266,64 @@ class AuditResult:
         exceed = int(np.sum(self.null_scores >= self.real_score - _rounding(self.null_scores)))
         return (1 + exceed) / (1 + len(self.null_scores))
 
+    def _shown(self, value: float, sign: str = "") -> str:
+        """Three decimals, or three digits when every score is small, as errors in small units are."""
+        largest = max(abs(self.real_score), abs(self.chance), float(np.abs(self.null_scores).max()))
+        return f"{value:{sign}{'.3f' if largest >= 0.1 or largest == 0 else '.3g'}}"
+
     def reasons(self) -> list[str]:
         """What the verdict rests on, and what would settle it."""
         why = []
+        if self._chance_assumed:
+            why.append("Nobody said what this score is without signal, so 0.5 was assumed. If it is ROC AUC or balanced accuracy for two classes, pass "
+                       "chance=0.5. For accuracy (scikit-learn's default), F1, average precision and others, pass a cross-validation you trust as "
+                       "`chance`, for example from `trusted_cv`.")
+        if self._unchanged:
+            why.append("The score did not change when the labels were shuffled. Does the pipeline use the y it is given?")
         if self.flagged:
-            if self._unchanged:
-                why.append("The score did not change when the labels were shuffled. Does the pipeline use the y it is given, "
-                           "or the script the input file it is given?")
-            elif self.null_scores.min() <= self.real_score <= self.null_scores.max():
-                why.append("The real labels score no better than shuffled ones. A leak does that when there is little signal, and so does a "
-                           "mix-up: Does the pipeline use the y it is given, or the script the input file it is given?")
+            if self._against_function and self.null_scores.min() > 0 > self.chance:
+                why.insert(0, "The scores are above 0 and the baseline is below 0. If they are errors, return them as negative numbers in both.")
+            if self.verdict == "inflated" and self.design.get("chance") == "number":
+                asked = (f"Is `chance` right? {self._too_low_for_accuracy}It is 0.5 for ROC AUC, and 1 / classes for balanced accuracy. For accuracy, F1, "
+                         "average precision and most others, pass a cross-validation you trust as `chance`.")
+                why.insert(0 if self._too_low_for_accuracy else len(why), asked)
+            if not self._unchanged and self.null_scores.min() <= self.real_score <= self.null_scores.max() and self.p_value > 0.2:
+                why.append("The real labels score about as well as shuffled ones. A leak does that when there is little signal, and so does a "
+                           "mix-up: Does the pipeline use the y it is given?")
+            if self._against_function:
+                why.append("A baseline with other folds or another way of averaging can cause this too.")
+            if self.few_arrangements:
+                why.append("So few individuals can swap outcomes that shuffled outcomes often repeat each other or equal the real ones. An excess can then come from chance or from real signal, and only more individuals help.")
+                return why
+            if self.design.get("units", FEW) < FEW and not self.may_show_signal:
+                kind = "individuals" if not self.design.get("order") else "rows" if self.design.get("groups") == "none" else "series"
+                why.append(f"There are only {self.design['units']} {kind}. If the folds of your analysis never change, this can happen without a leak. Let "
+                           "them change between calls and run the audit again.")
+            elif not self.design.get("order") and not self.may_show_signal:
+                why.append(f"Folds that never change, such as cv=5, can cause this without a leak{self._sorted}. Shuffle the folds of your analysis and run the audit again.")
             if self.may_show_signal:
                 why.append("The shuffled labels can still carry some of the real ones, so real signal can cause this excess as well as a "
-                           "leak. To tell them apart, pass a cross-validation you trust as `chance`. "
+                           f"leak. To tell them apart, pass a cross-validation you trust as `chance`{self._trusted_example}. "
                            f"Whether there is signal beyond the excess: p = {self.p_value:.2g}.")
             return why
-        if self._above_chance:
-            why.append(f"The excess of {self.inflation:+.3f} is clear, but below min_inflation = {self.min_inflation:g}, so it is ignored.")
+        if self.above_chance:
+            why.append(f"The excess of {self._shown(self.inflation, '+')} is clear, but below min_inflation = {self.min_inflation:g}, so it is ignored. "
+                       f"It is at most about {self._shown(self.upper_bound - self.chance, '+')}." + (" Real signal can cause it too." if self.may_show_signal else ""))
         if self.below_chance:
-            why.append(f"The null scores are clearly below chance, which can hide a leak of about {-self.inflation:.2f}.")
+            why.append(f"The null scores are clearly below chance, which can hide a leak of about {self._shown(-self.inflation)}. "
+                       f"Folds that never change, such as cv=5, can do this{self._sorted}.")
+        elif self._falls_short:
+            why.append(f"The null scores lie about {self._shown(-self.inflation)} below chance, which can hide a leak of about that size. By luck this happens to "
+                       f"about 1 in {1 / self.design.get('alpha', 0.05):.0f} sound analyses. More shuffles (n_null) settle that. If it stays, look at the folds: "
+                       f"those that never change, such as cv=5, can do this{self._sorted}.")
+        elif self._strata_may_hide:
+            why.append("Shuffling within strata can push sound scores below chance, and that would hide a leak. To rule it out, pass a cross-validation "
+                       f"you trust as `chance`{self._trusted_example}.")
         if self.same_as_baseline:
             why.append("The pipeline gave exactly the same scores as the baseline. If they share their steps, they share their leaks, and those "
-                       "cancel out. If you trust both, let the folds change between calls. Leave-one-out folds cannot change, so use 5 "
-                       "or 10 folds in both.")
-        elif self._often_ahead:
+                       "cancel out. If you trust both, let the folds change between calls. If both come from trusted_cv, give one of them another seed, such as "
+                       "seed=1. If your analysis leaves out one individual at a time, pass a trusted_cv with as many folds as there are individuals.")
+        elif self._often_ahead and not self.above_chance:
             why.append(f"The pipeline scored above chance in {self.ahead} of {len(self.null_scores)} shuffles, but the scores vary too much for a "
                        "clear average. A baseline with a few extreme scores does that, as R2 can on small folds.")
         if self.inferred_groups:
@@ -222,121 +332,319 @@ class AuditResult:
         elif self.may_miss_repeats:
             why.append("Nothing says which rows come from the same individual, and repeats would hide a leak. Pass `groups`, or "
                        "check_groups=False if every row is a different individual (with `order`: if all rows are one series) or the strata are the individuals.")
+        if self.alike_groups > 0:
+            why.append(f"{self.alike_groups:.0%} of your `groups` look like another one, as if one individual had two names, and that would hide a leak. "
+                       "Compare those individuals. If they really are different, pass check_groups=False.")
         if self.verdict == "no inflation found":
             most = self.upper_bound - self.chance
-            why.append(
-                f"The null scores lie about {-self.inflation:.3f} below chance, which can hide a leak of that size." if most < -_rounding(self.null_scores, self.chance) else
-                f"With {len(self.null_scores)} shuffles, inflation up to {max(most, 0):+.3f} cannot be ruled out.")
+            why.append(f"With {len(self.null_scores)} shuffles, inflation up to {self._shown(max(most, 0), '+')} cannot be ruled out.")
+            if self.design.get("groups") == "given":
+                why.append("This trusts your `groups`: one individual under two names would hide a leak" + {
+                    True: ", and only a clear likeness is noticed.", None: ".",
+                    False: ", and yours could not be compared. That needs 20 to 5,000 individuals, at least 20 numeric columns and no `order`.",
+                }[self.design.get("groups_compared")])
+            elif self.design.get("groups") == "none" and not self.design.get("strata") and not self.design.get("order"):
+                why.append("This trusts that every row is a different individual. Several rows of one individual would hide a leak.")
+            if self._against_function:
+                why.append("This also trusts your baseline: a leak that both share stays hidden.")
+            else:
+                why.append(f"This also trusts that the score is {self._shown(self.chance)} without signal. Too high a number hides a leak.")
+            if self.design.get("sorted"):
+                why.append("Neighbouring rows look alike, as in a table sorted by site. Folds that take the rows in blocks, such as cv=5, can hide a leak then. "
+                           "If yours do, shuffle them and run the audit again.")
+            if self.design.get("chance") == SINGLE_ROWS and self.design.get("strata"):
+                why.append("Your baseline splits single rows. If the strata are individuals, pass them to trusted_cv as `groups`.")
+            if self.p_value <= 0.05:
+                why.append("The real labels do score better. A feature that gives the outcome away does that too, and this audit cannot see it. "
+                           "So does a step that used the outcome before the audit, such as choosing features or training the model beforehand.")
+                if not self.design.get("strata") and not self.design.get("order"):
+                    why.append("So does a batch or site. If rows come from several, pass them as `strata`.")
         return why
 
-    def __str__(self):
+    @property
+    def _trusted_example(self) -> str:
+        """What a sound comparison looks like for this design. It splits as the analysis does and lacks only the suspected leak."""
+        if self.design.get("order"):
+            past = ", one that trains on the past only and leaves a gap before the test period"
+            whole = ", unless yours holds out whole series: then hold those out too, and train on the past only if yours does"
+            return past + whole if self.design.get("groups") == "given" else past
+        return (", one that splits the sites or batches as your analysis does or, if the strata are individuals, holds them out whole, once your analysis does too"
+                if self.design.get("strata") else "")
+
+    def to_dict(self) -> dict[str, Any]:
+        """What a report of the audit needs, in plain Python types, for JSON. `above_chance` says that an excess is clear, and `verdict` what it means."""
+        return {
+            "deadsalmon": _version(), "verdict": self.verdict, "reasons": self.reasons(), "above_chance": self.above_chance,
+            "inflation": self.inflation, "inflation_at_most": self.upper_bound - self.chance, "real_score": self.real_score,
+            "null_scores": self.null_scores.tolist(), "chance": self.chance, "p_value": self.p_value,
+            "lower_bound": self.lower_bound, "alike_groups": self.alike_groups, "min_inflation": self.min_inflation, "design": dict(self.design)}
+
+    def methods(self) -> str:
+        """Two or three sentences for a paper. Name your score and your individuals in place of the general words."""
+        d = self.design
+        moved = (f"rotated along time within each of {d['units']} series" if d["order"] and d["groups"] != "none" else
+                 "rotated along time" if d["order"] else
+                 f"shuffled between {d['units']} {'guessed ' if d['groups'] == 'guessed' else ''}groups of rows" if d["groups"] != "none" else
+                 "shuffled between rows")
+        moved += " within strata" if d["strata"] else ""
+        seed = f", seed {d['seed']}" if isinstance(d["seed"], int) else ""
+        source = ("the average of a comparison cross-validation on the same outcomes" if self._against_function else
+                  "a level that was assumed and not checked" if self._chance_assumed else "a fixed value")
+        reasons = " (print(result) gives the reasons)" if self.verdict == "cannot tell" else ""
+        margin = f" An average excess below {self.min_inflation:g} was not counted." if self.min_inflation else ""
+        return (
+            f"To check for leakage, the whole analysis was rerun {d['n_null']} times with outcomes {moved} "
+            f"(deadsalmon {_version()}{seed}). The mean score on these outcomes was {self._shown(self.null_scores.mean())}, where {self._shown(self.chance)} was "
+            f"expected without signal, {source} (one-sided {1 - d['alpha']:.0%} confidence bounds {self._shown(self.lower_bound)} and {self._shown(self.upper_bound)}).{margin} The score on "
+            f"the real outcomes was {self._shown(self.real_score)} (permutation p = {self.p_value:.2g}). Verdict: {self.verdict}{reasons}. This check does not cover a feature that gives the outcome "
+            "away, or a step that used the outcome before the audit.")
+
+    def plot(self, ax: Any = None) -> Any:
+        """Draw the null scores, the chance level and the real score. Needs matplotlib. Returns the axes."""
+        if ax is None:
+            from matplotlib import pyplot
+
+            ax = pyplot.subplots(figsize=(6, 2.6), layout="constrained")[1]
+        ax.hist(self.null_scores, bins=min(20, len(self.null_scores)), color="0.75", label="shuffled labels")
+        ax.axvline(self.chance, color="black", linestyle="--", label="chance")
+        ax.axvline(self.real_score, color="tab:red", label="labels as given")
+        ax.set(xlabel="score", ylabel="shuffles", title=self.verdict.capitalize())
+        ax.legend(frameon=False, fontsize="small")
+        return ax
+
+    def __str__(self) -> str:
         return "\n".join([
-            f"{self.verdict}: {self.null_scores.mean():.3f} on average over {len(self.null_scores)} shuffles, "
-            f"where chance is {self.chance:.3f}. Real labels: {self.real_score:.3f} (p = {self.p_value:.2g}).", *self.reasons()])
+            f"{self.verdict}: {self._shown(self.null_scores.mean())} on average over {len(self.null_scores)} shuffles, "
+            f"where chance is {self._shown(self.chance)}. Real labels: {self._shown(self.real_score)} (p = {self.p_value:.2g}).", *self.reasons()])
 
 
-def audit(pipeline: Callable, X, y, *, groups=None, strata=None, order=None, n_null: int = 20,
-          chance: float | Callable | None = None, alpha: float = 0.05, seed=0, mapper: Callable = map,
-          check_groups: bool = True, min_inflation: float = 0.0) -> AuditResult:
-    """Score `pipeline(X, y)` on the real labels, then on `n_null` shuffled versions.
+def audit(pipeline: Scorer, X: Any, y: ArrayLike, *, groups: ArrayLike | Literal["inferred"] | None = None, strata: ArrayLike | None = None,
+          order: ArrayLike | None = None, n_null: int = 20, chance: float | Scorer | None = None, alpha: float = 0.05,
+          seed: int | np.random.Generator | None = 0,
+          mapper: Callable[..., Iterable[Any]] = map, check_groups: bool = True, min_inflation: float = 0.0) -> AuditResult:
+    """Score `pipeline(X, y)` on the real labels, then on `n_null` shuffled versions, where a sound pipeline scores at chance.
 
-    `pipeline` must do everything that touched the labels: feature selection,
-    tuning, model choice and cross-validation. It returns one number, and higher must mean better.
-    Each call gets its own copy of X, unless X cannot be copied (an open file), and y as a numpy array.
+    Parameters
+    ----------
+    pipeline
+        A function of (X, y) that returns one number, where higher means better. It must do everything that touched the labels:
+        choosing features, tuning, choosing a model and cross-validation. A step left out cannot be checked. Each call gets its own
+        copy of X, unless X cannot be copied (an open file), and y as a numpy array.
+    X
+        The features, in any form that your pipeline takes: an array, a DataFrame, a sparse table, or a dict of them.
+    y
+        The outcome, one per row. It can have several columns, and then each row moves as a whole.
+    groups
+        Which rows belong to one individual, one value per row. They keep one shared label. Without it, rows are shuffled one by
+        one, which hides leaks between repeats, so a pipeline is never cleared. "inferred" uses the guess of `find_groups`, which can
+        expose a leak but not rule one out. If the pipeline was built on that guess too, the audit is blind to what the guess missed.
+    strata
+        A batch or site, one value per row. Labels only move within it. Scores above chance then come from a leak or from
+        the batch predicting the outcome. For an outcome that changes within an individual, such as before and after treatment, pass the
+        individual here, with `check_groups=False`. That shows overlap only if individuals differ in how often they have the outcome.
+    order
+        Time or position, as numbers, dates or text like 2024-01-31. Labels are rotated along it, which keeps episodes whole
+        and shows leaks between neighbouring times. All rows are one series that behaves the same way throughout. Pass `groups` too
+        if there are several.
+    n_null
+        The number of shuffles. Use at least 5, and at least 19 if you want `p_value` to reach 0.05.
+    chance
+        The score expected without signal: a number, or a function of (X, y) that scores a cross-validation you trust on the
+        same shuffled labels, such as `trusted_cv(model, scoring="f1", groups=groups)`. Pass 0.5 for ROC AUC, and for balanced accuracy with
+        two classes. Without it, 0.5 is assumed for two classes, and the verdict stays "cannot tell". The function needs the same model, score, number of folds and way of averaging as the
+        pipeline, and its own leaks go unseen, because they cancel out. A model that ignores the features is a wrong baseline.
+    alpha
+        How often a sound pipeline may be flagged by chance.
+    seed
+        Picks the shuffles. Do not make folds in the pipeline from the same number with numpy, because the first shuffle can
+        then line up with them.
+    mapper
+        Runs the shuffles. Pass an executor's `map` to run them in parallel. With processes, the pipeline must be defined
+        at the top level of a file.
+    check_groups
+        False says that you are sure: every row is a different individual, or with `groups` every group is, or all rows are one series (with
+        `order`), or `strata` names the individuals. Otherwise a warning says when many rows, or groups, look like repeats of each other. Weaker
+        likeness goes unnoticed.
+    min_inflation
+        The smallest average excess over chance that counts. A pipeline whose folds never change can sit a little above chance on
+        one table without any leak, and enough shuffles will flag that. Use about 0.02 with 100 shuffles or more, or let the folds change.
 
-    `groups` says which rows belong to one individual. Without it, rows are shuffled one by one, which hides leaks
-    between repeats, so a pipeline is never cleared. If every row is a different individual, say so with
-    `check_groups=False`. A warning says when many rows look like repeats, but weaker ones go unnoticed.
-    `groups="inferred"` uses the guess from `find_groups`. It can expose a leak but cannot rule one out. If the
-    pipeline was itself built on that guess, the audit is blind to leaks between rows that the guess missed.
+    Returns
+    -------
+    AuditResult
+        `print` it to read what was found. `verdict`, `inflation`, `p_value` and `to_dict()` give the parts.
 
-    With `strata`, scores above chance can come from the strata predicting the label (batch confounding) as well as from
-    leakage. If their shares of the outcomes differ, an excess over a fixed `chance` is therefore not called a leak. For an outcome that changes
-    within an individual, such as before and after treatment, pass the individual as `strata`, with `check_groups=False`.
-    That shows leaks such as feature selection before the split, and overlap only if individuals differ in how often they have the outcome.
-
-    `order` is for time series: numbers, dates, or text like 2024-01-31. Labels are rotated along it, which keeps their
-    episodes and shows leaks between neighbouring times. It assumes the series behaves the same way throughout. Rows of several
-    individuals need `groups` too, one series each. Rotated labels keep daily cycles and each individual's own rate, which
-    features can show, so an excess over a fixed `chance` is not called a leak. Pass a forecast you trust as `chance` for that.
-
-    `chance` is the score expected without signal. With two classes the default is 0.5, which is right for ROC AUC
-    and balanced accuracy only. A wrong level flags sound pipelines or hides leaks. For other scores, pass a function
-    `baseline(X, y)`: a cross-validation you trust, that does every step inside its folds and keeps individuals together. Give it
-    the same model, metric, number of folds and way of averaging as the pipeline: more folds alone raise some scores, such as average
-    precision. It is scored on the same shuffled labels. Its own leaks go unseen, because they cancel out. A
-    model that ignores the features is not a good baseline: it is wrong for F1 and average precision, and hides
-    leaks in R2 and, with unequal classes, in accuracy.
-
-    `n_null` is the number of shuffles. Use at least 5, and at least 19 if you want `p_value` to reach 0.05.
-
-    `alpha` is how often a sound pipeline may be flagged by chance.
-
-    `seed` picks the shuffles. Do not make folds in the pipeline from the same number with numpy, because the
-    first shuffle can then line up with the folds.
-
-    `min_inflation` is the smallest average excess over chance that counts. A pipeline whose folds never change can sit
-    a little above chance on one dataset without any leak, and enough shuffles will flag that. Use about 0.02
-    with 100 shuffles or more, or let the folds change between calls. With `order` and slow changes, even 0.02 can be
-    too little.
-
-    `mapper` runs the null scores; pass an executor's `map` to run them in parallel. With processes, `pipeline`
-    and a `chance` function must be defined at the top level of a file.
+    Examples
+    --------
+    >>> import numpy as np
+    >>> X, y = np.random.default_rng(0).normal(size=(60, 30)), np.repeat([0, 1], 30)
+    >>> best = lambda X, y: abs(np.corrcoef(X.T, y)[-1, :-1]).max()  # picks the best of 30 noise features
+    >>> audit(best, X, y, chance=0.0, check_groups=False).verdict
+    'inflated'
     """
-    if n_null < 2:
-        raise ValueError("n_null must be at least 2")
-    if not 0 < alpha < 1:
-        raise ValueError("alpha must be between 0 and 1, such as 0.05")
-    if not min_inflation >= 0:
-        raise ValueError("min_inflation cannot be negative")
-    if callable(chance) and chance is pipeline:
-        raise ValueError("chance is the pipeline itself, so its leaks would cancel out. Pass a cross-validation you trust")
-    if isinstance(chance, str):
-        raise ValueError(f"chance={chance!r}: pass a number, or a function that scores a baseline model on (X, y)")
-    y = np.asarray(y)
-    if y.ndim == 2 and y.shape[1] == 1:
-        raise ValueError(f"y has shape {y.shape}. Pass one column, such as table['outcome']")
-    if unlabelled := int(np.sum(_missing(y.ravel()))):
-        raise ValueError(f"{unlabelled} rows have no label. Drop them from X, y and groups first")
+    y = _checked_labels(y)
+    _check_settings(pipeline, X, y, groups, order, n_null, alpha, chance, min_inflation)
+    # Before any slow pipeline run.
+    _check_rows(len(y), groups=None if isinstance(groups, str) else groups, strata=strata, order=order)
+    single_rows = _splits_single_rows(chance, groups, order, len(y))
+    n_null, alpha, min_inflation = int(n_null), float(alpha), float(min_inflation)  # numpy's own numbers cannot be saved as JSON
     may_miss_repeats = check_groups and groups is None
     inferred = isinstance(groups, str)
     if inferred:
-        if groups != "inferred":
-            raise ValueError('groups must be one value per row, or "inferred"')
-        groups, may_miss_repeats = infer_units(X, y, strata), True
+        groups, may_miss_repeats = _infer_units(X, y, strata), True
     elif may_miss_repeats and order is None:  # neighbouring times look like repeats, so a series is not searched
         _warn_if_repeated(X)
 
-    # Shuffled first, because that checks the groups, strata and order before any slow pipeline run.
-    _check_rows(len(y), groups=groups, strata=strata, order=order)
     rng = np.random.default_rng(seed)
     shuffles = [_shuffle(y, rng, groups, strata, order) for _ in range(n_null)]
     _check_labels_can_move(y, groups, strata, order)
+    compare = check_groups and groups is not None and not inferred
+    alike_groups = _alike_groups(X, groups, strata) if compare and order is None else None
+    few_arrangements = order is None and _few_arrangements(y, groups, strata, against_function=callable(chance))
     # A baseline function meets the same shuffled labels, so any signal they carry cancels out.
     may_show_signal = not callable(chance) and (
-        order is not None or _shares_differ(y, strata, groups) or (inferred and _still_alike(y, shuffles)))
+        order is not None or few_arrangements or _shares_differ(y, strata, groups) or (inferred and _still_alike(y, shuffles)))
+    kind = SINGLE_ROWS if single_rows else "function" if callable(chance) else "assumed" if chance is None else "number"
     if chance is None:
         if y.ndim > 1 or len(np.unique(y)) != 2:
             raise ValueError(
                 "chance has no default unless the outcome has exactly two values. For R2, errors and most other scores, pass a function "
-                "that scores a cross-validation you trust. Balanced accuracy has 1 / classes, and a one-against-the-rest AUC 0.5")
+                "that scores a cross-validation you trust, for example from trusted_cv. Balanced accuracy has 1 / classes, and a "
+                "one-against-the-rest AUC 0.5")
         chance = 0.5
+    in_blocks = None if order is not None else _in_blocks(X, groups)
 
     real_score = _score(pipeline, X, y)
     if not np.isfinite(real_score):
-        raise ValueError("the pipeline gave a non-finite score on the real labels")
-    null_scores = np.array(list(mapper(partial(_score, pipeline, X), shuffles)))
-    if callable(chance):
-        baseline = np.array(list(mapper(partial(_score, chance, X), shuffles)))
-    else:
-        baseline = np.full(n_null, float(chance))
-    failed = int(np.sum(~np.isfinite(null_scores + baseline)))
-    if failed:
-        raise ValueError(
-            f"the pipeline or baseline gave a non-finite score on {failed} of {n_null} shuffles. A shuffle can leave a "
-            "fold with only one class when groups differ in size: use StratifiedGroupKFold (without shuffle=True before "
-            "scikit-learn 1.8), fewer folds, or a score that copes with that")
+        raise ValueError("the pipeline gave a non-finite score on the real labels. Missing values in X can cause this" + (
+            ". y holds text, and some scores need 0 and 1: pass (y == 'case').astype(int), with your own word" if y.dtype.kind in "OSU" else ""))
+    _check_sign(chance, real_score)
+    null_scores = np.array(list(mapper(partial(_finite_score, pipeline, X), shuffles)))
+    baseline = np.array(list(mapper(partial(_finite_score, chance, X), shuffles))) if callable(chance) else np.full(n_null, float(chance))
+    if len(null_scores) != n_null or len(baseline) != n_null:
+        raise ValueError(f"mapper returned {len(null_scores)} scores for {n_null} shuffles")
+    units = len(y) if groups is None else len(np.unique(groups))
+    design = {"rows": len(y), "units": units, "groups": "guessed" if inferred else "none" if groups is None else "given",
+              "groups_compared": alike_groups is not None if compare else None, "strata": strata is not None, "order": order is not None,
+              "chance": kind, "n_null": n_null, "alpha": alpha, "seed": int(seed) if isinstance(seed, (int, np.integer)) else str(seed),
+              "commonest": _commonest(y), "sorted": in_blocks}
+    return _judge(real_score, null_scores, baseline, alpha, against_function=callable(chance), one_out=_leaves_one_out(chance, len(y), strata),
+                  inferred_groups=inferred, min_inflation=min_inflation, may_miss_repeats=may_miss_repeats, may_show_signal=may_show_signal, few_arrangements=few_arrangements, alike_groups=alike_groups or 0.0, design=design)
 
+
+def _checked_labels(y: Any) -> np.ndarray:
+    if isinstance(y, str):
+        raise ValueError(f"y is the text {y!r}: pass the column itself, such as table[{y!r}]")
+    labels = np.asarray(y)
+    if not labels.size or not labels.ndim:
+        raise ValueError(f"y must hold one value per row, not {'nothing' if labels.size == 0 or y is None else repr(y)}")
+    if labels.ndim == 2 and labels.shape[1] == 1:
+        raise ValueError(f"y has shape {labels.shape}. Pass one column, such as table['outcome']")
+    if unlabelled := int(np.sum(_missing(labels.ravel()))):
+        raise ValueError(f"{unlabelled} rows have no label. Drop them from X, y and groups first")
+    return labels
+
+
+def _check_settings(pipeline: Any, X: Any, y: np.ndarray, groups: Any, order: Any, n_null: Any, alpha: float, chance: Any,
+                    min_inflation: float) -> None:
+    """Refuse what cannot work, before any slow run."""
+    if not callable(pipeline):
+        advice = ("Wrap it: lambda X, y: cross_val_score(model, X, y, scoring=\"roc_auc\").mean()" if hasattr(pipeline, "fit") else
+                  "To audit a function, pass the function itself: audit(my_analysis, X, y), not audit(my_analysis(X, y), ...)")
+        raise TypeError(f"pipeline must be a function of (X, y) that returns one number, not {type(pipeline).__name__}. {advice}")
+    if np.ndim(n_null) or int(n_null) != n_null or n_null < 2:
+        raise ValueError("n_null must be a whole number, at least 2")
+    if not 0 < alpha < 1:
+        raise ValueError("alpha must be between 0 and 1, such as 0.05")
+    if not min_inflation >= 0:
+        raise ValueError("min_inflation cannot be negative")
+    # The same method of the same object is a new object each time that it is looked up.
+    one, other = ((each.__self__, each.__func__) if isinstance(each, MethodType) else (each, None) for each in (chance, pipeline))
+    if callable(chance) and one[0] is other[0] and one[1] is other[1]:
+        raise ValueError("chance is the pipeline itself, so its leaks would cancel out. Pass a cross-validation you trust. If the pipeline is one, "
+                         "made by trusted_cv, make a second one with another seed")
+    if isinstance(chance, str):
+        raise ValueError(f"chance={chance!r}: pass a number, or a function that scores a baseline model on (X, y)")
+    if chance is not None and not callable(chance):
+        if np.ndim(chance) or not isinstance(chance, SupportsFloat):
+            raise TypeError(f"chance must be a number or a function of (X, y), not {type(chance).__name__}. For a model, pass trusted_cv(model, scoring=...)")
+        if not np.isfinite(float(chance)):
+            raise ValueError("chance must be a finite number, or a function")
+    if isinstance(groups, str) and groups != "inferred":
+        raise ValueError(f'groups must be one value per row, or "inferred". For a column, pass the column itself, such as table[{groups!r}]')
+    if isinstance(groups, str) and order is not None:
+        raise ValueError('order needs to know the real series, so it cannot be combined with groups="inferred"')
+    if y.ndim == 2 and len(getattr(X, "shape", "ab")) == 1 and getattr(getattr(X, "dtype", None), "kind", "") in ("b", "i", "u", "f"):
+        raise ValueError(f"X has one column and y has {y.shape[1]}. Are X and y swapped?")
+    _check_length(X, len(y))
+
+
+def _check_length(X: Any, n: int) -> None:
+    """Refuse a table with another number of rows than there are labels. Lists can hold anything that the pipeline unpacks, so only plain rows are counted."""
+    rows = int(X.shape[0]) if hasattr(X, "shape") and len(X.shape) else n
+    if isinstance(X, list) and X and all(isinstance(row, (list, tuple)) and len(row) == len(X[0]) != n and not hasattr(row[0] if row else 0, "__len__") for row in X):
+        rows = len(X)
+    if rows != n:
+        raise ValueError(f"X has {rows} rows, but y has {n} labels. If the columns of X are the samples, transpose it first")
+
+
+def _splits_single_rows(chance: Any, groups: Any, order: Any, rows: int) -> bool:
+    """Whether the baseline is a trusted_cv without groups. Refuse one that takes apart what the audit keeps together, because it would share the leak."""
+    from .baseline import TrustedCV
+
+    if not isinstance(chance, TrustedCV):
+        return False
+    _check_rows(rows, groups=chance.groups)
+    given = groups is not None and not isinstance(groups, str) and len(np.unique(np.asarray(groups))) < rows  # some have several rows
+    if chance.groups is None and given:
+        raise ValueError("the baseline splits single rows, so it would share the leak that this audit looks for. Pass trusted_cv(..., groups=groups)")
+    if chance.groups is None and order is not None:
+        raise ValueError("trusted_cv deals single rows into random folds, so it learns from neighbouring times and would share the leak that this audit "
+                         "looks for. Pass a function that trains on the past only: see \"Time series\" in docs/GUIDE.md")
+    if given and len(np.unique(_combinations([groups, chance.groups]))) > len(np.unique(np.asarray(groups))):
+        raise ValueError("the baseline splits some of your `groups`, so it could share the leak that this audit looks for. Pass the same groups to trusted_cv")
+    return chance.groups is None
+
+
+def _leaves_one_out(chance: Any, rows: int, strata: Any) -> bool:
+    """Whether the baseline is a trusted_cv with one individual per fold. Those folds cannot differ from the ones of a sound analysis that does the same.
+
+    `strata` can be individuals too. A baseline that takes them apart would share the leak of an analysis that does, so equal scores then clear nothing.
+    """
+    from .baseline import TrustedCV
+
+    if not isinstance(chance, TrustedCV):
+        return False
+    unit = np.arange(rows) if chance.groups is None else np.asarray(chance.groups)
+    whole = strata is None or len(np.unique(_combinations([strata, unit]))) == len(np.unique(np.asarray(strata)))
+    return whole and chance.folds == len(np.unique(unit))
+
+
+def _check_sign(chance: Any, real_score: float) -> None:
+    """Refuse an error that is positive in the pipeline and negative in the baseline, as scikit-learn's own names for errors make it."""
+    from .baseline import TrustedCV
+
+    name = chance.scoring if isinstance(chance, TrustedCV) else None
+    if isinstance(name, str) and re.match("neg_.*(error|loss|deviance|brier)", name) and real_score > 0:
+        raise ValueError(f'the baseline scores with "{name}", which is negative, but the pipeline returned {real_score:.3g}. Return its error as a negative number')
+
+
+def _in_blocks(X: Any, groups: Any) -> bool | None:
+    try:
+        return neighbours_alike(X, groups)
+    except Exception:  # not a table of numbers, or of a kind that cannot be compared. This is only a hint, so it must not stop the audit
+        return None
+
+
+def _commonest(y: np.ndarray) -> float | None:
+    """The share of rows with the commonest outcome: the accuracy of a model that always answers that."""
+    count = np.bincount(_combinations(y.reshape(len(y), -1).T))
+    return float(count.max() / len(y)) if len(count) <= 10 else None
+
+
+def _judge(real_score: float, null_scores: np.ndarray, baseline: np.ndarray, alpha: float, against_function: bool, one_out: bool = False, **known: Any) -> AuditResult:
+    """Compare the null scores with chance: a one-sided t interval for the mean difference."""
+    n_null = len(null_scores)
     gain, rounding = null_scores - baseline, _rounding(null_scores, baseline)
     standard_error = gain.std(ddof=1) / np.sqrt(n_null)
     level = float(baseline.mean())
@@ -345,57 +653,73 @@ def audit(pipeline: Callable, X, y, *, groups=None, strata=None, order=None, n_n
     if below_chance:
         cause = (
             "This happens when lower scores are better (return errors as negative numbers) or when the pipeline overfits more "
-            "than the baseline" if callable(chance) else
+            "than the baseline" + ("" if not known["design"]["strata"] or known["design"]["order"] else
+                               ". So does an analysis that splits the rows differently from the baseline: shuffle the folds if the table is sorted by site, "
+                               "and keep each person in one fold") if against_function else
             "Pooling predictions across folds can do this to an AUC. If the score is not an AUC, pass a baseline function "
-            "as `chance`")
+            "as `chance`" + ("" if not known["design"]["strata"] else
+                             ". Shuffling within small strata does it too: pass trusted_cv(...) with your groups as `chance`, once your analysis keeps each group in one fold too"))
         warnings.warn(
-            f"null scores average {null_scores.mean():.3f}, clearly below chance ({level:.3g}), and that can hide a leak of "
-            f"similar size. {cause}.", stacklevel=2)
+            f"null scores average {null_scores.mean():.3g}, clearly below chance ({level:.3g}), and that can hide a leak of "
+            f"similar size. {cause}.", stacklevel=3)
     return AuditResult(
-        real_score, null_scores, level, float(lower_bound), inferred, min_inflation, may_miss_repeats, may_show_signal, below_chance,
-        same_as_baseline=callable(chance) and bool(np.all(np.abs(gain) <= rounding)),
-        ahead=int(np.sum(gain > rounding)))
+        real_score, null_scores, level, float(lower_bound), below_chance=below_chance,
+        same_as_baseline=against_function and not one_out and bool(np.all(np.abs(gain) <= rounding)), ahead=int(np.sum(gain > rounding)), **known)
 
 
-def _copy(X):
+def _copy(X: Any) -> Any:
     """A deep copy in which sparse tables and DataFrames, also those inside lists and dicts, are copied by their own `copy`.
 
-    A subset of an AnnData table needs that: `deepcopy` gives the whole table that it was taken from.
+    A subset of an AnnData table needs that: `deepcopy` gives the whole table that it was taken from. What cannot be copied, such as an open
+    file, is passed on as it is.
     """
-    copied, waiting, seen = {}, [X], set()
-    while waiting:
-        part = waiting.pop()
-        if id(part) in seen:
-            continue
-        seen.add(id(part))
-        if sparse.issparse(part) or hasattr(part, "iloc"):
-            copied[id(part)] = part.copy()
-        elif isinstance(part, dict):
-            waiting.extend(part.values())
-        elif isinstance(part, (list, tuple)):
-            waiting.extend(part)
-    return deepcopy(X, copied)  # which takes the parts that are already copied from here
-
-
-def _score(function, X, y):
-    """One call on fresh copies, so a pipeline that edits its data cannot affect the next call."""
+    copied: dict[int, Any] = {}
+    waiting, seen = [X], set()
     try:
-        X = _copy(X)
-    except Exception:  # such as an open file, which the pipeline then gets as it is
-        pass
-    score = function(X, y.copy("K"))
+        while waiting:
+            part = waiting.pop()
+            if id(part) in seen:
+                continue
+            seen.add(id(part))
+            if sparse.issparse(part) or hasattr(part, "iloc"):
+                copied[id(part)] = part.copy()
+            elif isinstance(part, dict):
+                waiting.extend(part.values())
+            elif isinstance(part, (list, tuple)):
+                waiting.extend(part)
+        return deepcopy(X, copied)  # which takes the parts that are already copied from here
+    except Exception:
+        return X
+
+
+def _score(function: Callable[[Any, np.ndarray], Any], X: Any, y: np.ndarray) -> float:
+    """One call on fresh copies, so a pipeline that edits its data cannot affect the next call."""
+    score = function(_copy(X), y.copy("K"))
+    if score is None or isinstance(score, (str, bytes, dict)):
+        raise TypeError(f"the pipeline must return one number, but returned {'None' if score is None else type(score).__name__}")
     if np.prod(np.shape(score)) != 1:
         raise ValueError(f"the pipeline must return one number, but returned {np.shape(score)}. Is a .mean() missing?")
     return float(score if np.shape(score) == () else np.ravel(score)[0])
 
 
-def _combinations(columns):
+def _finite_score(function: Callable[[Any, np.ndarray], Any], X: Any, y: np.ndarray) -> float:
+    """The score on shuffled labels. One that is not a number stops the audit at once, not after hours of other runs."""
+    score = _score(function, X, y)
+    if not np.isfinite(score):
+        raise ValueError(
+            "the pipeline or baseline gave a non-finite score on shuffled labels. A shuffle can leave a "
+            "fold with only one class when groups differ in size: use StratifiedGroupKFold (without shuffle=True before "
+            "scikit-learn 1.8), fewer folds, or a score that copes with that")
+    return score
+
+
+def _combinations(columns: Iterable[Any]) -> np.ndarray:
     """A number per row, shared by the rows that agree in every column. Older numpy cannot compare whole rows of text."""
     codes = np.stack([np.unique(np.asarray(column), return_inverse=True)[1] for column in columns])
     return np.unique(codes, axis=1, return_inverse=True)[1].ravel()
 
 
-def infer_units(X, y, strata=None):
+def _infer_units(X: Any, y: np.ndarray, strata: Any = None) -> np.ndarray:
     """Guessed groups that can be shuffled: a guess that mixes labels or strata is split."""
     try:
         found = find_groups(X)
@@ -404,7 +728,8 @@ def infer_units(X, y, strata=None):
     if not found.suspicious:
         reason = "found no repeats" if found.checked else "could not check this table and assumed no repeats"
         warnings.warn(f"deadsalmon {reason}, so rows are shuffled one by one", stacklevel=3)
-    keys = [found.groups, y] if strata is None else [found.groups, y, strata]
+    outcome = _combinations(y.reshape(len(y), -1).T)
+    keys = [found.groups, outcome] if strata is None else [found.groups, outcome, strata]
     units = _combinations(keys)
     varies = "y" if strata is None else "y or the stratum"
     alone = _repeats_left_alone(found.groups, units)
@@ -419,16 +744,16 @@ def infer_units(X, y, strata=None):
     return units
 
 
-def _repeats_left_alone(guessed, units):
+def _repeats_left_alone(guessed: np.ndarray, units: np.ndarray) -> float:
     """Share of rows that were guessed to have repeats but no longer move with any other row."""
-    def size(names):
+    def size(names: np.ndarray) -> np.ndarray:
         _, unit, count = np.unique(names, return_inverse=True, return_counts=True)
         return count[unit.ravel()]
 
     return float(np.mean((size(guessed) > 1) & (size(units) == 1)))
 
 
-def _warn_if_repeated(X):
+def _warn_if_repeated(X: Any) -> None:
     """Say so when many rows look like repeats. Without a warning, there can still be some."""
     try:
         found = find_groups(X)
@@ -441,12 +766,70 @@ def _warn_if_repeated(X):
             'Pass `groups`, or try groups="inferred" for a rough check.', stacklevel=3)
 
 
-def _still_alike(y, shuffles):
-    """Whether labels shuffled between guessed groups line up with the real ones, which carries real signal into the null."""
-    if y.ndim > 1:
+def _alike_groups(X: Any, groups: Any, strata: Any) -> float | None:
+    """The share of groups that look like another group, 0 when too few do to suspect one individual under two names, or None if it cannot be judged.
+
+    Looks for repeats among the averages of the groups. Only a clear likeness is noticed (experiments/split_ids.py).
+    """
+    try:
+        values = _numbers(X)
+        names, unit = np.unique(np.asarray(groups), return_inverse=True)
+        if len(values) != len(unit) or not values.size:
+            return None
+        if strata is not None:  # a site makes its individuals alike
+            values = _averages(values, _combinations([strata]), subtract=True)
+        averages = _averages(values, unit.ravel())
+        found = find_groups(averages)
+    except (IndexError, TypeError, ValueError):  # not a table of numbers
+        return None
+    if not found.suspicious:
+        return 0.0 if found.checked else None
+    averages = averages[:, averages.std(axis=0) > 1e-9 * np.abs(averages).max(axis=0)]  # a visit number has the same average for everyone
+    sizes = np.bincount(unit.ravel())
+    if sizes.max() > 2 * sizes.min():  # an average of few rows is noisier, and that alone can make groups look alike
+        ranks = stats.rankdata(averages, axis=0) - (len(averages) + 1) / 2
+        if not find_groups(ranks / ranks.std(axis=1, keepdims=True)).suspicious:
+            return 0.0
+    alike = np.corrcoef((averages - averages.mean(axis=0)) / averages.std(axis=0))
+    np.fill_diagonal(alike, -1)
+    first, second = names[sorted(np.unravel_index(np.argmax(alike), alike.shape))]
+    warnings.warn(
+        f"{found.linked:.0%} of the groups look like another group, for example {first} and {second}. Are they the same individual under two names? "
+        "That would hide a leak. Groups from one tissue or batch can look alike too. If all are different individuals, pass check_groups=False", stacklevel=3)
+    return found.linked
+
+
+def _averages(values: np.ndarray, unit: np.ndarray, subtract: bool = False) -> np.ndarray:
+    """The average row of each unit, or every row minus the average of its unit."""
+    total = np.zeros((unit.max() + 1, values.shape[1]))
+    np.add.at(total, unit, values)
+    average = total / np.bincount(unit)[:, None]
+    return values - average[unit] if subtract else average
+
+
+def _few_arrangements(y: np.ndarray, groups: Any, strata: Any, against_function: bool) -> bool:
+    """Whether there are so few ways to hand out the labels that shuffles often repeat each other.
+
+    A baseline that picks its folds from the labels then repeats its scores, and that needs a slightly stricter limit
+    (experiments/few_individuals_baseline.py).
+    """
+    ways = _arrangements(y, groups, strata)
+    if ways > FEW_ARRANGEMENTS + 0.5 or (ways > FEW_ARRANGEMENTS - 0.5 and not against_function):
         return False
-    values, codes = np.unique(y, return_inverse=True)
-    alike = np.mean([abs(np.corrcoef(codes, np.searchsorted(values, labels))[0, 1]) for labels in shuffles])
+    warnings.warn(
+        f"there are only {ways:.0f} ways to hand out these outcomes, because so few {'rows' if groups is None else 'groups'} can swap them. Shuffled "
+        "outcomes then often repeat each other or equal the real ones, so an excess proves nothing", stacklevel=3)
+    return True
+
+
+def _still_alike(y: np.ndarray, shuffles: list[np.ndarray]) -> bool:
+    """Whether shuffled labels often line up with the real ones, which carries real signal into the null."""
+    alike = 0.0
+    for i, column in enumerate(y.reshape(len(y), -1).T):
+        values, codes = np.unique(column, return_inverse=True)
+        if len(values) > 1:
+            columns = (labels.reshape(len(y), -1)[:, i] for labels in shuffles)
+            alike = max(alike, np.mean([abs(np.corrcoef(codes, np.searchsorted(values, labels))[0, 1]) for labels in columns]))
     if alike <= 0.3:
         return False
     warnings.warn(
@@ -455,12 +838,21 @@ def _still_alike(y, shuffles):
     return True
 
 
-def _rounding(*scores):
-    """Scores that differ by less are the same score, computed in another order. Tiny scores need a tiny limit."""
-    return 1e-9 * min(1.0, max(float(np.max(np.abs(each))) for each in scores))
+def _arrangements(y: np.ndarray, groups: Any, strata: Any) -> float:
+    """In how many different ways the labels can be handed out to the units, within each stratum."""
+    first = np.arange(len(y)) if groups is None else np.unique(groups, return_index=True)[1]
+    outcome = _combinations(y[first].reshape(len(first), -1).T)
+    stratum = np.zeros(len(first), dtype=int) if strata is None else _combinations([np.asarray(strata)[first]])
+    log = sum(gammaln(np.sum(stratum == name) + 1) - gammaln(np.bincount(outcome[stratum == name]) + 1).sum() for name in np.unique(stratum))
+    return float(np.exp(min(log, 50.0)))
 
 
-def _shares_differ(y, strata, groups):
+def _rounding(*scores: ArrayLike) -> float:
+    """Scores that differ by less are the same score, computed in another order. The limit follows the size of the scores."""
+    return 1e-9 * max(float(np.max(np.abs(each))) for each in scores)
+
+
+def _shares_differ(y: np.ndarray, strata: Any, groups: Any) -> bool:
     """Whether some strata have an outcome more often than others. Shuffling within them keeps that, and features can show it.
 
     Labels move between whole groups, so each group counts once.
@@ -475,14 +867,14 @@ def _shares_differ(y, strata, groups):
     return bool(np.any(rows * len(y) != np.outer(rows.sum(axis=1), rows.sum(axis=0))))
 
 
-def _check_labels_can_move(y, groups, strata, order):
+def _check_labels_can_move(y: np.ndarray, groups: Any, strata: Any, order: Any) -> None:
     """A stratum, or with `order` a series, whose labels are all the same comes out unchanged."""
     if order is None:
         within, one, several, moving = strata, "stratum", "strata", "Shuffling"
     else:
         within, one, several, moving = groups, "series", "series", "Rotating"
     within = np.zeros(len(y), dtype=int) if within is None else np.asarray(within)
-    stuck = np.zeros(len(y), dtype=bool)
+    stuck, y = np.zeros(len(y), dtype=bool), _combinations(y.reshape(len(y), -1).T)
     for name in np.unique(within):
         rows = within == name
         stuck[rows] = len(np.unique(y[rows])) == 1
@@ -492,3 +884,9 @@ def _check_labels_can_move(y, groups, strata, order):
         warnings.warn(
             f"{stuck.mean():.0%} of rows are in {several} where every label is the same. {moving} leaves them "
             f"unchanged, so scores above chance may come from the {several}.", stacklevel=3)
+
+
+def _version() -> str:
+    from . import __version__
+
+    return __version__

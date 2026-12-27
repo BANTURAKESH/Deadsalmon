@@ -1,0 +1,81 @@
+Literature check of 2026-12-27
+==============================
+
+This is a check made after the work, not the search behind it. No list of searches was saved for the earlier search.
+It is not a systematic review. Claude ran the queries and chose what to keep. No second person checked the choice.
+"Looked at" means that titles were read. Only the entries under "Opened" were read further, and mostly only their abstracts.
+An index changes every day, so the counts will differ later.
+
+QUERIES
+
+arXiv (export.arxiv.org/api/query, newest first, up to 15 titles looked at; number = all hits)
+  5   abs:"identity confounding"
+  1   abs:"repeated measures" AND abs:"data leakage"
+  2   abs:"record-wise" AND abs:"subject-wise"
+  5   abs:"label permutation" AND abs:leakage
+  0   abs:"near-duplicate" AND abs:tabular AND abs:leakage
+ 10   abs:"LLM agents" AND abs:"data leakage"
+  0   abs:"coding agents" AND abs:pseudoreplication
+  0   abs:agents AND abs:"data analysis" AND abs:"false positives" AND abs:null
+  0   abs:agents AND abs:pseudoreplication
+  0   abs:agents AND abs:"data leakage" AND abs:"cross-validation"
+ 14   abs:"identity leakage" AND abs:subject
+  1   abs:permuted AND abs:labels AND abs:agent AND abs:analysis
+
+OpenAlex (api.openalex.org/works, search=, published 2024-01-01 to 2026-12-27, first 15 titles looked at)
+   3764   permutation test repeated measures identity confounding machine learning
+  22020   record-wise subject-wise cross-validation leakage
+   2336   near-duplicate rows tabular data train test leakage
+  12329   large language model agents data leakage machine learning pipelines audit
+    541   language model agents pseudoreplication statistical analysis
+   2044   recover unknown subject identity clustering repeated samples cross-validation leakage
+
+PubMed (all titles looked at)
+  0   "repeated measures" AND "machine learning" AND "data leakage" AND permutation
+ 21   (record-wise OR subject-wise) AND cross-validation AND leakage
+
+Web search (the 10 to 18 links of each answer looked at)
+  AI agents pseudoreplication repeated measures leakage benchmark rerun agent's script permuted labels arXiv 2026
+  detect repeated subjects without subject ID clustering rows tabular data leakage permutation test machine learning
+  Python package audit machine learning pipeline leakage label shuffling groups near-duplicate rows
+  LLM data science agents grouped data split leakage patient ID hidden evaluation rerun code cross-validation inflated performance
+
+KEPT, and added to docs/VALIDATION.md
+
+  arXiv 2601.06704, Wadduwage and others, 10 January 2026 (abstract, parts of the text)
+      Moves labels between whole patients or isolates and trains again. New to us, and close to the method used here.
+  arXiv 2612.19212, Parashar and Bajaj, 11 December 2026 (abstract, parts of the text)
+      Already named by an AI review of these pages. The search found it too.
+  doi 10.1371/journal.pone.0204394, Handorf and others, 2018 (abstract, on PubMed)
+      Finds repeated enrolments from similar survey answers, without an ID. New to us.
+
+  Not from this search. An AI review named them, and they were opened on the same day:
+  doi 10.1186/1471-2288-9-85, Boulesteix and Strobl, 2009 (abstract, on PubMed)
+  doi 10.1038/s41467-025-58606-8, DataSAIL, 2025 (abstract, on PubMed; and the project's GitHub page)
+  VeriPattern 0.14.0 (its PyPI page) and cleanlab (its page on issue types)
+
+FOUND AGAIN, already on our pages
+
+  Eight Donors; LeakBench; The Silent Failures in Agentic Data Science; Chaibub Neto and others; bioLeak; Leakly; trustcv;
+  Yang and others on notebooks. Rosenblatt and others on brain imaging.
+
+OPENED, not kept
+
+  doi 10.5281/zenodo.25628696, sample overlap in GEO: matches sample numbers. Similar expression only gives candidates.
+  arXiv 2611.14533, Parkinson's disease: compares splits when the subjects are known.
+  arXiv 2611.18598, tabular leakage: copied rows and leaky preparation, no repeated individuals in its abstract.
+  doi 10.3390/s26196180, EEG: how much of each feature belongs to the person, with known IDs.
+  gp3ml (R), one vignette: compares splits when the participants are known.
+  doi 10.1177/09287329261516051, voice data for Parkinson's disease: a benchmark on the voice table that we use too, with known IDs.
+  doi 10.1109/EMBC60369.2026.11836823: an agent that reads EEG pipelines for faults, and does not rerun them on shuffled labels
+      as far as its abstract says.
+
+NOT OPENED, or could not be opened
+
+  The full texts of Eight Donors (its OpenReview page checks for a browser), Boulesteix and Strobl, DataSAIL and Handorf.
+  doi 10.20944/preprints202612.0139.v1, identity leakage in EEG for dyslexia: the site refused the page. By its title it concerns splits by subject.
+  arXiv 2610.33592, seen only in search results: leakage in tests of language models, not in data analysis.
+  Other hits were left out by title. Most were single medical studies that split by subject, copied rows in public tables, or
+      privacy and security.
+  Packages seen only in the search results, and not opened: noleak, verascan, leaklens, targetleak, ml-xray, rupudata, mlleak, leakr, leakaudit.
+  One of them could overlap with this project.

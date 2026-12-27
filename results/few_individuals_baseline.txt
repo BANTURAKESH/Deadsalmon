@@ -1,0 +1,12 @@
+deadsalmon 0.3.0, 400 tables without signal per number, 20 shuffles, chance from trusted_cv: sound analyses with a clear excess / called inflated. About 20 clear excesses are expected by chance.
+table                                 trusted_cv  scikit-learn, same folds   scikit-learn, new names
+4 individuals                            137 / 0                   155 / 0                   105 / 0
+5 individuals                             62 / 0                    69 / 0                    50 / 0
+6 individuals                             26 / 0                    83 / 0                    35 / 0
+8 individuals                            29 / 29                   86 / 86                   27 / 27
+10 individuals                           36 / 36                   72 / 72                   32 / 32
+16 individuals                           21 / 21                   28 / 28                   16 / 16
+30 individuals                           24 / 24                   32 / 32                   19 / 19
+uneven, f1                               16 / 16                   65 / 65                   59 / 59
+uneven, accuracy                         21 / 21                   55 / 55                   54 / 54
+uneven, r2                                 9 / 9                   45 / 45                   46 / 46

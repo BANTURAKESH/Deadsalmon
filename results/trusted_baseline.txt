@@ -1,0 +1,18 @@
+deadsalmon 0.3.0, 200 tables without signal per number, 20 shuffles: how many analyses are flagged
+score                    table    sound  small leak   leak
+accuracy                 rows        12           -    200
+accuracy                 even        10         200    200
+accuracy                 uneven      13         200    200
+f1                       rows        14           -    200
+f1                       even         9         200    200
+f1                       uneven      10         200    200
+average_precision        rows         9           -    200
+average_precision        even         4         200    200
+average_precision        uneven      15         200    200
+r2                       rows         9           -    200
+r2                       even         6         200    200
+r2                       uneven      13         200    200
+neg_mean_absolute_error  rows         9           -    200
+neg_mean_absolute_error  even        13         200    200
+neg_mean_absolute_error  uneven       8         200    200
+Sound analyses flagged in all: 154 of 3000 (5.1%)

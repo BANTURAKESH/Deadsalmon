@@ -1,0 +1,66 @@
+deadsalmon 0.3.0
+1. Simulated, 200 tables per row, 20 shuffles
+ share   two IDs  cleared before  cleared  flagged with the true IDs  true inflation
+   50%   0 of 50             189      182                         11          -0.000
+   50%   5 of 50             191      183                        137          +0.041
+   50%  10 of 50             190        0                        199          +0.081
+   50%  20 of 50             195        0                        200          +0.158
+   20%  10 of 50             189      176                        136          +0.034
+   20%  20 of 50             191      183                        198          +0.064
+2. Real, 50 tables per row (voice 1, because its tables all have the same rows): share of tables with a warning
+dataset          complete IDs   10% with two IDs   20% with two IDs   40% with two IDs
+voice                      0%                 0%                 0%               100%
+mouse                      0%                56%               100%               100%
+blood                      0%                14%                72%               100%
+brain                      0%                 0%                26%                96%
+heart                      0%                 0%                 0%                50%
+drugs                      0%                 4%                34%                92%
+chemistry                  0%                 0%                 0%                64%
+womb                       4%                 0%                 0%                 0%
+3. Simulated, 40 people with uneven numbers of rows, 200 tables per number: tables with a warning (with the first look alone)
+values       rows each features   complete IDs   10 of 40 with two IDs
+normal             4-4      100          0 (0)                   0 (0)
+normal             4-4      300          0 (0)                 17 (17)
+normal             4-4     1000          0 (0)               200 (200)
+normal             1-7      100          0 (0)                   0 (0)
+normal             1-7      300        0 (171)                 0 (192)
+normal             1-7     1000        0 (200)                98 (200)
+normal            1-20      100          0 (0)                  0 (92)
+normal            1-20      300        0 (165)                63 (199)
+normal            1-20     1000        0 (200)               198 (200)
+normal           1-100      100          0 (0)               195 (200)
+normal           1-100      300         0 (31)               200 (200)
+normal           1-100     1000        0 (181)               200 (200)
+normal          20-200      100          0 (0)               200 (200)
+normal          20-200      300          0 (0)               200 (200)
+normal          20-200     1000          1 (4)               200 (200)
+sparse             4-4      100          0 (0)                   0 (0)
+sparse             4-4      300          0 (0)                   0 (0)
+sparse             4-4     1000          0 (0)               179 (179)
+sparse             1-7      100          0 (0)                   0 (0)
+sparse             1-7      300         4 (52)                  0 (13)
+sparse             1-7     1000      199 (200)               200 (200)
+sparse            1-20      100          0 (1)                   0 (0)
+sparse            1-20      300        0 (136)                 0 (183)
+sparse            1-20     1000        3 (200)                63 (200)
+sparse           1-100      100          0 (0)                 3 (140)
+sparse           1-100      300        0 (124)               105 (200)
+sparse           1-100     1000        0 (200)               199 (200)
+sparse          20-200      100          0 (0)               133 (166)
+sparse          20-200      300          0 (1)               200 (200)
+sparse          20-200     1000        0 (146)               200 (200)
+very sparse        4-4      100          0 (0)                   0 (0)
+very sparse        4-4      300          0 (0)                   0 (0)
+very sparse        4-4     1000          0 (0)                   3 (3)
+very sparse        1-7      100          0 (0)                   0 (0)
+very sparse        1-7      300          0 (0)                   0 (0)
+very sparse        1-7     1000        14 (27)                   3 (3)
+very sparse       1-20      100          0 (0)                   0 (0)
+very sparse       1-20      300          0 (0)                   0 (0)
+very sparse       1-20     1000        0 (140)                 3 (126)
+very sparse      1-100      100          0 (0)                   0 (0)
+very sparse      1-100      300          0 (0)                  0 (65)
+very sparse      1-100     1000        0 (156)                22 (199)
+very sparse     20-200      100          0 (0)                   0 (0)
+very sparse     20-200      300          0 (0)                 25 (82)
+very sparse     20-200     1000         0 (15)               173 (197)

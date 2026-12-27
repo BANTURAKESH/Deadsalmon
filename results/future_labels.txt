@@ -1,0 +1,62 @@
+deadsalmon 0.3.0, 400 tables per row, 20 shuffles
+series           forecast          model          check_future  audit, order
+memory 0         expanding window  linear                    4            13
+memory 0         expanding window  nearest rows             11            25
+memory 0         expanding window  tree                      9            15
+memory 0         one split         linear                   19            31
+memory 0         one split         nearest rows             20            15
+memory 0         one split         tree                     24            27
+memory 0         shuffled folds    linear                   31             1
+memory 0         shuffled folds    nearest rows             22             9
+memory 0         shuffled folds    tree                     21             1
+memory 0.95      expanding window  linear                    8           131
+memory 0.95      expanding window  nearest rows              7           334
+memory 0.95      expanding window  tree                      8            94
+memory 0.95      one split         linear                   19            59
+memory 0.95      one split         nearest rows             16            89
+memory 0.95      one split         tree                     13            57
+memory 0.95      shuffled folds    linear                  400           400
+memory 0.95      shuffled folds    nearest rows            400           400
+memory 0.95      shuffled folds    tree                    400           400
+memory 0.98      expanding window  linear                    4           295
+memory 0.98      expanding window  nearest rows              3           375
+memory 0.98      expanding window  tree                      8           248
+memory 0.98      one split         linear                   20            75
+memory 0.98      one split         nearest rows             15           142
+memory 0.98      one split         tree                     13            69
+memory 0.98      shuffled folds    linear                  400           400
+memory 0.98      shuffled folds    nearest rows            400           400
+memory 0.98      shuffled folds    tree                    400           400
+sea temperature  expanding window  linear                    1             2
+sea temperature  expanding window  nearest rows              4             1
+sea temperature  expanding window  tree                      2             1
+sea temperature  one split         linear                   16            45
+sea temperature  one split         nearest rows             14            58
+sea temperature  one split         tree                     19            31
+sea temperature  shuffled folds    linear                  299            98
+sea temperature  shuffled folds    nearest rows             30            48
+sea temperature  shuffled folds    tree                    122            71
+CO2              expanding window  linear                    1             7
+CO2              expanding window  nearest rows             11            24
+CO2              expanding window  tree                      8             2
+CO2              one split         linear                   18            70
+CO2              one split         nearest rows             16            65
+CO2              one split         tree                     24            40
+CO2              shuffled folds    linear                  179            46
+CO2              shuffled folds    nearest rows             51            65
+CO2              shuffled folds    tree                    110            36
+economy          expanding window  linear                    1           201
+economy          expanding window  nearest rows              2           325
+economy          expanding window  tree                     11           349
+economy          one split         linear                   24            45
+economy          one split         nearest rows             16            22
+economy          one split         tree                     25            50
+economy          shuffled folds    linear                  400           400
+economy          shuffled folds    nearest rows            400           400
+economy          shuffled folds    tree                    400           400
+memory 0.9       10 steps, gap 10  nearest rows              3             1   of 100 tables, true excess -0.02
+memory 0.9       10 steps, gap 0   nearest rows              1           100   of 100 tables, true excess +0.29
+memory 0.98      10 steps, gap 10  nearest rows              1            19   of 100 tables, true excess -0.02
+memory 0.98      10 steps, gap 0   nearest rows              0           100   of 100 tables, true excess +0.33
+1. Past only: at most 6.2% accused (limit 7.5%): passed
+2. Shuffled folds, series with a memory: at least 7.5% found (limit 95%): FAILED

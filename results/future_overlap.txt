@@ -1,0 +1,6 @@
+deadsalmon 0.3.0, 100 tables without signal per row, 20 shuffles
+memory  gap  check_future  audit, order  true excess
+   0.9   10             3             1        -0.02
+   0.9    0             6           100        +0.29
+  0.98   10             7            19        -0.02
+  0.98    0             6           100        +0.33

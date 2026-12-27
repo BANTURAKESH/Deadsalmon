@@ -1,11 +1,14 @@
 """What an audit says about itself: no reassurance that the check cannot support."""
 
 import json
+from functools import partial
 
 import numpy as np
 import pytest
 
 from deadsalmon import AuditResult, audit, cli
+
+audit = partial(audit, chance=0.5)  # the scores here are AUCs, or stand for one
 
 X = np.zeros((60, 1))
 Y = np.repeat([0, 1], 30)
@@ -84,6 +87,7 @@ def test_a_result_can_be_compared_without_an_error():
 @pytest.fixture
 def replay(tmp_path, monkeypatch, capsys):
     """Runs the command with a made-up audit result, to test only what it says."""
+    (tmp_path / "analysis.py").write_text("")
     (tmp_path / "data.csv").write_text("person,outcome\n" + "".join(f"{i // 2},{i // 2 % 2}\n" for i in range(20)))
 
     def run(lower, null, *arguments, **fields):
@@ -94,19 +98,19 @@ def replay(tmp_path, monkeypatch, capsys):
             return AuditResult(0.7, np.array([null - 0.01, null + 0.01]), 0.5, lower, min_inflation=min_inflation, **fields)
 
         monkeypatch.setattr(cli, "replay_audit", made_up)
-        code = cli.main(["replay", "analysis.py", str(tmp_path / "data.csv"), *arguments])
+        code = cli.main(["replay", str(tmp_path / "analysis.py"), str(tmp_path / "data.csv"), *arguments])
         return code, capsys.readouterr().out, seen
 
     return run
 
 
-@pytest.mark.parametrize("lower, null, flagged, inflated", [
+@pytest.mark.parametrize("lower, null, above, inflated", [
     (0.51, 0.52, True, False), (0.49, 0.60, False, False), (0.55, 0.60, True, True),
 ])
-def test_inflated_needs_both_a_flag_and_a_large_enough_excess(replay, lower, null, flagged, inflated):
+def test_inflated_needs_both_a_flag_and_a_large_enough_excess(replay, lower, null, above, inflated):
     code, out, _ = replay(lower, null, "--json", "--fail-if-inflated")
     result = json.loads(out)
-    assert (result["flagged"], result["inflated"], code) == (flagged, inflated, int(inflated))
+    assert (result["above_chance"], result["inflated"], code) == (above, inflated, int(inflated))
     assert result["p_value"] == pytest.approx(1 / 3)
     assert result["inflation_at_most"] == pytest.approx(2 * null - lower - 0.5)
 
@@ -159,7 +163,7 @@ def test_scores_below_chance_are_explained_on_the_command_line(replay):
 
 def test_strata_are_named_and_may_explain_the_excess(replay):
     _, out, _ = replay(0.55, 0.60, "--strata", "person", may_show_signal=True)
-    assert out.startswith("Cannot tell.") and "in Python" in out
+    assert out.startswith("Cannot tell.") and "as --baseline" in out
     assert "shuffled between single rows within each `person`" in out
     assert "or `person` itself predicting the outcome" in out and "p = 0.33" in out
 
@@ -168,3 +172,26 @@ def test_rows_that_are_all_different_individuals_can_be_cleared(replay):
     _, out, seen = replay(0.48, 0.50, "--no-repeats")
     assert out.startswith("No inflation found.") and "+0.020" in out
     assert seen["check_groups"] is False
+
+
+def test_scores_in_small_units_are_shown_with_three_digits():
+    """A mean squared error of returns or concentrations would otherwise print as 0.000."""
+    import numpy as np
+
+    from deadsalmon import audit
+
+    around, X, y = np.linspace(-1e-6, 1e-6, 20), np.zeros((40, 1)), np.arange(40) % 2
+    for level, words in ((-1.2e-4, "inflated: -0.00012"), (-2.4e-4, "up to +")):
+        left = iter([level, *(level + around)])
+        result = audit(lambda X, y, left=left: next(left), X, y, chance=lambda X, y: -2.4e-4, check_groups=False)
+        assert words in str(result) and "0.000 " not in str(result) + result.methods() and "+0.000" not in str(result)
+
+
+def test_a_short_series_is_counted_in_rows_not_individuals():
+    import numpy as np
+
+    from deadsalmon import audit
+
+    left = iter([0.8, *np.linspace(0.75, 0.85, 20)])
+    text = str(audit(lambda X, y: next(left), np.zeros((15, 1)), np.arange(15) % 2, order=np.arange(15), check_groups=False, chance=lambda X, y: 0.5))
+    assert "only 15 rows" in text and "individuals. If" not in text

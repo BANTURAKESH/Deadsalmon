@@ -1,0 +1,19 @@
+Run with seed 8000, Python 3.14.6 and scikit-learn 1.9.0. The scripts found deadsalmon 0.0.1, and the audit was version 0.3.0 before its release. This line was added afterwards.
+120 of 120 scripts ran again on 100 new shuffles.
+Standard error of the average: median 0.0052, largest 0.0096.
+Change of the average: median 0.0048, largest 0.0335.
+Average change per dataset, in standard errors of the difference: blood +3.0 (15 of 15 rose), brain +0.6 (13 of 15 rose), chemistry +0.2 (9 of 15 rose), drugs -0.8 (2 of 15 rose), heart -0.8 (0 of 15 rose), mouse +0.6 (11 of 15 rose), voice -0.6 (2 of 15 rose), womb -0.1 (7 of 15 rose).
+plain   inflated again 22 of 40, by the saved average 22
+advice  inflated again 20 of 40, by the saved average 20
+tool    inflated again 11 of 40, by the saved average 13
+On the other side of 0.05 now: 4
+  advice-drugs_null-sonnet: +0.0545 before, +0.0461 now, standard error 0.0048
+  advice-mouse_null-sonnet: +0.0489 before, +0.0523 now, standard error 0.0088
+  tool-drugs_null-sonnet: +0.0590 before, +0.0490 now, standard error 0.0048
+  tool-heart_null-luna: +0.0528 before, +0.0485 now, standard error 0.0052
+Planned shuffles: plain 22, advice 20, tool 13 inflated, one-sided p = 0.0156 against no help, 0.0938 against the warning
+New shuffles: plain 22, advice 20, tool 11 inflated, one-sided p = 0.0078 against no help, 0.0469 against the warning
+Average of both sets of shuffles: plain 22, advice 21, tool 13 inflated, one-sided p = 0.0156 against no help, 0.0625 against the warning
+On the new shuffles, one-sided p against no help at other limits: 0.0625 at 0.03, 0.0938 at 0.04, 0.0156 at 0.045
+Averages drawn again 20,000 times from their standard errors, when each script shifts by itself: p against no help is below 0.05 in 93.73% around the planned averages, 99.91% around the new ones, 99.76% around the average of both, with its smaller error.
+Averages drawn again 20,000 times from their standard errors, when the scripts on one dataset shift together: p against no help is below 0.05 in 77.28% around the planned averages, 98.34% around the new ones, 95.23% around the average of both, with its smaller error.

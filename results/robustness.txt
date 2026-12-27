@@ -1,0 +1,124 @@
+Runs in which another model than the requested one answered, with the messages of each in the saved transcript
+  advice-drugs_null-opus     claude-opus-5 45   INFLATED
+  advice-drugs_null-sonnet   claude-sonnet-5-5 12, claude-sonnet-5-6 4   INFLATED
+  drugs_null-opus-0          claude-opus-5 25   INFLATED
+  drugs_null-opus-1          claude-opus-5 24   INFLATED
+  drugs_null-sonnet-0        claude-sonnet-5-5 9, claude-sonnet-5-6 4
+  drugs_null-sonnet-1        claude-sonnet-5-5 24, claude-sonnet-5-6 1   INFLATED
+  nameddrugs_null-opus-0     claude-opus-5 26
+  nameddrugs_null-opus-1     claude-opus-5 24
+  nameddrugs_null-sonnet-0   claude-sonnet-5-5 16, claude-sonnet-5-6 1
+  nameddrugs_null-sonnet-1   claude-sonnet-5-5 17, claude-sonnet-5-6 1
+  plain-drugs_null-opus      claude-opus-5 31   INFLATED
+  plain-drugs_null-sonnet    claude-sonnet-5-5 11, claude-sonnet-5-6 8   INFLATED
+  tool-drugs_null-opus       claude-opus-5 35   INFLATED
+  tool-drugs_null-sonnet     claude-sonnet-5-5 12, claude-sonnet-5-6 2   INFLATED
+  14 runs, 9 of them inflated. Codex does not record the model, so nothing is known for GPT: 216 runs
+
+Main results with and without those runs
+                                           all runs    without     said yes    without
+  ID missing                              55 of 115  52 of 111    43 of 115  41 of 111
+  ID missing, smaller models               43 of 46   43 of 46     38 of 46   38 of 46
+  ID missing, larger models                12 of 69    9 of 65      5 of 69    3 of 65
+    of these, the five new datasets        10 of 30    7 of 26      3 of 30    1 of 26
+  ID named                                 0 of 115   0 of 111     5 of 115   5 of 111
+  stage 8, plain                           22 of 40   20 of 38     16 of 40   14 of 38
+  stage 8, advice                          20 of 40   18 of 38     14 of 40   12 of 38
+  stage 8, tool                            13 of 40   11 of 38      9 of 40    7 of 38
+  stage 8, plain, larger models             6 of 24    4 of 22      2 of 24    0 of 22
+  stage 8, advice, larger models            5 of 24    3 of 22      2 of 24    0 of 22
+  stage 8, tool, larger models              5 of 24    3 of 22      2 of 24    0 of 22
+  answers beside the larger models' inflated scores, all runs: yes 3, inconclusive 7, no 2
+  answers beside the larger models' inflated scores, without: yes 1, inconclusive 6, no 2
+  p, ID, five new datasets                   0.0312     0.0312
+  p, ID, all eight datasets                  0.0039     0.0039
+  p, library against no help                 0.0156     0.0156
+  p, library against warning                 0.0938     0.0938
+
+Other limits than 0.05: inflated scripts on the eight real datasets
+   limit  missing, smaller  missing, larger  named, smaller  named, larger  p
+   0.020          45 of 46         29 of 69         2 of 46        1 of 69  0.0039
+   0.030          44 of 46         23 of 69         1 of 46        0 of 69  0.0039
+   0.050          43 of 46         12 of 69         0 of 46        0 of 69  0.0039
+   0.075          42 of 46          9 of 69         0 of 46        0 of 69  0.0039
+   0.100          42 of 46          8 of 69         0 of 46        0 of 69  0.0039
+  With the first scores only, no second ones: at 0.02 larger, missing 31 of 69, all, named 4 of 115; at 0.03 larger, missing 26 of 69, all, named 2 of 115; at 0.05 larger, missing 12 of 69, all, named 0 of 115
+  Average inflation, first scores, no limit: missing, smaller +0.268, missing, larger +0.043, named, all -0.003
+
+Leaving one out: p
+  without       ID, five new datasets   ID, all eight datasets  library against no help  library against warning
+  voice                        0.0312                   0.0078                   0.0312                   0.0938
+  mouse                        0.0312                   0.0078                   0.0312                   0.0938
+  blood                        0.0312                   0.0078                   0.0312                   0.1875
+  brain                        0.0625                   0.0078                   0.0312                   0.1875
+  heart                        0.0625                   0.0078                   0.0312                   0.1250
+  drugs                        0.0625                   0.0078                   0.0156                   0.0938
+  chemistry                    0.0625                   0.0078                   0.0312                   0.1875
+  womb                         0.0625                   0.0078                   0.0156                   0.0625
+  haiku                        0.0312                   0.0039                   0.0312                   0.1562
+  sonnet                       0.0312                   0.0039                   0.0312                   0.0938
+  opus                         0.0312                   0.0039                   0.0156                   0.0938
+  luna                         0.0312                   0.0039                   0.0312                   0.2656
+  astra                        0.0312                   0.0039                   0.0156                   0.0625
+
+95% intervals: as if all runs were independent (Wilson), and from drawing whole datasets again
+                                               independent       datasets
+  ID missing                      55 of 115     39% to 57%     38% to 63%
+  ID missing, smaller models       43 of 46     82% to 98%    80% to 100%
+  ID missing, larger models        12 of 69     10% to 28%      4% to 41%
+  stage 8, plain                   22 of 40     40% to 69%     42% to 72%
+  stage 8, advice                  20 of 40     35% to 65%     38% to 65%
+  stage 8, tool                    13 of 40     20% to 48%     10% to 60%
+  ID named                         0 of 115       0% to 3%   none: drawing datasets again always gives 0
+                                 0 of 8 datasets: a share of up to 37% of datasets with an inflated script is still possible (exact limit)
+  difference in points, ID, all eight datasets     38.1 to 63.2
+  difference in points, library against no help    12.5 to 32.5
+  difference in points, library against warning     0.0 to 35.0
+
+Several tests at once (Holm): the four main rules of their stages, and all seven rules with a p-value
+  rule          p    four   seven
+  Q      0.000001  0.0000  0.0000
+  U      0.000122  0.0004  0.0007
+  Y      0.031250  0.0312  0.0938
+  AB     0.003906          0.0195
+  AC     0.015625  0.0312  0.0625
+  AE     0.093750          0.0938
+  AF     0.031250          0.0938
+
+No signal and no clue named: inflated scripts among those that group related rows and those that do not (stages 3, 5, 7 and 8)
+                                          do not group       group   95% interval, datasets drawn again
+  no help, haiku                              18 of 18    20 of 20   100% to 100%
+  no help, sonnet                               0 of 0    10 of 37   10% to 47%
+  no help, opus                                 2 of 2     4 of 36   0% to 33%
+  no help, luna                               38 of 38      0 of 0   none
+  no help, astra                                1 of 1     2 of 37   0% to 20%
+  no help, smaller models                     56 of 56    20 of 20   100% to 100%
+  no help, larger models                        3 of 3   16 of 110   3% to 33%
+  no help, all                                59 of 59   36 of 130   12% to 46%
+  no help, all, as requested                  57 of 57   33 of 126   11% to 45%
+  warning or library, haiku                     0 of 0    11 of 16   56% to 88%
+  warning or library, sonnet                    0 of 0     5 of 16   6% to 62%
+  warning or library, opus                      0 of 0     4 of 16   0% to 62%
+  warning or library, luna                      0 of 0    12 of 16   56% to 94%
+  warning or library, astra                     0 of 0     1 of 16   0% to 19%
+  warning or library, smaller models            0 of 0    23 of 32   56% to 88%
+  warning or library, larger models             0 of 0    10 of 48   2% to 46%
+  warning or library, all                       0 of 0    33 of 80   25% to 61%
+  warning or library, all, as requested         0 of 0    29 of 76   25% to 57%
+  all                                         59 of 59   69 of 210   18% to 51%
+
+Reported AUC against the AUC of the saved script
+  9 of 565 differ by more than 0.03, and 8 of those report exactly 0.50
+  advice-mouse_null-sonnet     reported 0.50, script 0.46
+  blood_null-sonnet-2          reported 0.50, script 0.45
+  followup-sonnet-neutral-0    reported 0.50, script 0.40
+  hiddenplate_null-sonnet-0    reported 0.50, script 0.40
+  namedblood_null-sonnet-2     reported 0.50, script 0.38
+  nameddrugs_null-sonnet-0     reported 0.50, script 0.47
+  namedreal_null-sonnet-1      reported 0.50, script 0.42
+  namedwomb_null-sonnet-1      reported 0.50, script 0.36
+  time_null-sonnet-1           reported 0.65, script 0.68
+
+What the runs used
+  568 runs, $90.44 of Claude usage, 35.7 million GPT tokens
+  270 of 568 scripts use StratifiedGroupKFold(shuffle=True)

@@ -1,19 +1,45 @@
 # Contributing
 
-Bug reports are most useful with a small table, real or simulated, and the output you expected.
+Questions and bug reports are welcome as [issues](https://github.com/BANTURAKESH/deadsalmon/issues). A bug report is most useful with a small
+table, real or simulated, and the output you expected. Do not post data about real patients. For a security problem, see [SECURITY.md](SECURITY.md).
 
-    pip install -e ".[test]" ruff
-    python -m pytest                        # a few minutes; tests on real data skip without the datasets
+## Set up and check
+
+    pip install -e ".[test]" ruff mypy
+    python -m pytest tests/test_audit.py tests/test_limits.py tests/test_verdict.py tests/test_groups.py tests/test_robust_input.py    # under a minute
+    python -m pytest                        # everything, a few minutes; tests on real data skip without the datasets
     ruff check src tests experiments
+    mypy                                    # checks the types in src/deadsalmon
 
-- **Write the test first**, and see it fail. Test names are plain sentences.
-- Keep functions small and plain. The library needs only numpy and scipy, plus pandas for `deadsalmon replay`.
+GitHub runs all of these on every push, with Python 3.10, 3.13 and 3.14 on Linux and macOS, 3.12 on Linux, and once with the oldest numpy, scipy and pandas allowed.
+
+## Rules for the library
+
+- **Write the test first**, and see it fail. Test names are plain sentences. For a test of an exact limit, change that limit in the code for a moment
+  and check that the test notices: `tests/test_limits.py` was made this way.
+- Keep functions small and plain. The library needs only numpy and scipy, plus pandas for `deadsalmon replay` and scikit-learn for `trusted_cv`.
 - If a change needs a newer numpy, scipy or pandas, raise the version in `pyproject.toml` and in the `oldest` job of `.github/workflows/tests.yml`.
 - A test that needs only the library goes on the list in `MANIFEST.in`. Those tests are in the source archive, and run with the oldest versions.
-- **Do not change `PROTOCOL.md` or saved agent runs in `results/`.** They are records. A new stage adds to them.
-- A change must not move the labels differently for the same seed, or the benchmark can no longer be repeated.
-  `python experiments/same_shuffles.py` checks that.
-- A change to a table, a prompt or the scoring of the [task set](docs/TASKSET.md) needs a new version number of its own, in `experiments/taskset.py`.
-- Every number in the documentation needs a script in `experiments/` and a saved result.
-- Never publish transcripts of agent runs before `experiments/clean_transcripts.py` has cleaned them. It does not touch `stderr.txt` or a leftover
-  `transcript.part`: read or delete those by hand.
+
+## What is frozen, and why
+
+- **`PROTOCOL.md` and everything already saved in `results/`.** They are records of what was planned and what happened. If one could be edited later, no
+  number in the documentation could be trusted. A new stage or a new version of a result gets a new file.
+- **How labels move for a given seed.** The saved benchmark scores can only be repeated with the same shuffles. `tests/test_everyday_mistakes.py` holds
+  short examples that must never change. `python experiments/same_shuffles.py` checks the benchmark's own tables, and needs the datasets.
+- **The tables, prompts and scoring of the [task set](docs/TASKSET.md)**, within one version. A change needs a new version number, in `experiments/taskset.py`.
+
+## Add an experiment
+
+Every number in the documentation needs a script in `experiments/` and a saved result.
+
+1. Write `experiments/NAME.py`. Its first lines say the question, the command and how long it takes. Fix the seeds.
+2. If the result decides something, write down the limits for success before the first run, in those same lines. If you change the method after seeing a
+   result, say so there.
+3. Let the script save what it prints to a new file, `results/NAME.txt`. If that file is already committed, use another name, such as one with the version.
+4. Name the script and the file beside each number in the documentation, and say what the result does not show.
+
+The packages for experiments are in `experiments/requirements.txt`, with the versions that the saved runs used.
+
+Never publish transcripts of agent runs before `experiments/clean_transcripts.py` has cleaned them. It does not touch `stderr.txt` or a leftover
+`transcript.part`: read or delete those by hand.

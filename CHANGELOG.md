@@ -1,8 +1,86 @@
 # Changelog
 
-## 0.2.0 (not released yet)
+## 0.3.0 (not released yet)
 
-Two rounds of independent review found answers that were confidently wrong. Labels still move exactly as before for the same seed, so benchmark
+AI reviewers scored every part of the project against published standards, and this version closes many of the gaps they found. Labels still move exactly as
+before for the same seed, and benchmark scores are unchanged.
+
+**New**
+- `trusted_cv(model, scoring=..., groups=...)` makes the trusted cross-validation that scores other than AUC need. Before, everyone had to write it.
+- `check_future(forecast, X, y, order=...)`, **experimental**, shows whether a forecast uses labels of later rows. It can only find a leak, never clear a forecast.
+  With fixed random numbers it found every leak in our two large simulations, and accused about 5% of sound forecasts. In the worst groups of tables that was 8% to 9.5%, and two of five limits set in
+  advance failed by a little. With 10 series or fewer it is wrong more often, if a forecast holds out whole series. It is the fifth version, and each earlier one had a fault that showed only later ([details](docs/VALIDATION.md#forecasts-that-use-later-outcomes)).
+  It changes only later labels and sees whether earlier predictions move, an idea from placebokit's `check_causal`.
+  It refuses text with three or more classes, because it cannot know their order.
+- The command line takes errors with `--lower-is-better`, and files that a script imports with `--with FILE`. Ctrl-C, a closed terminal, or being ended by `timeout` or a job queue, stops the script and
+  what it started.
+- `AuditResult` has `to_dict()` for saving, `methods()` for the sentences in a paper, `plot()`, `above_chance` and `design`.
+- **`audit` warns when some of your `groups` look alike**, as if one individual had two IDs, and then does not clear the pipeline. It only notices a clear
+  likeness, and counts that are mostly zero, with few rows per person, can get a false warning ([how often](docs/VALIDATION.md#one-individual-with-two-ids)). `AuditResult.alike_groups` has the share. On the command line, `--no-repeats` with `--groups` turns it off.
+- Scores in small units, such as squared errors of returns, are shown with three digits. Before, they printed as 0.000.
+- The command line takes any score with `--score KEY`, compared with `--chance NUMBER` or with a second script, `--baseline SCRIPT`. The margin is 0.05 for the
+  default `auc` and 0 for any other `--score`. In Python, `replay_audit(score=...)` needs `chance` or `baseline`. The JSON names the
+  version, every setting and the checksums of the script, the baseline and the data.
+
+**Code that ran with 0.2.0 can behave differently**
+- **With `strata` and a number as `chance`, a clean result is now "cannot tell".** Shuffling within sites can push sound scores below chance, which hid large leaks. Pass a baseline as `chance`.
+- A score that is not a number stops the audit at once, not after all runs.
+- **A score that never changes clears nothing.** Such a pipeline may ignore the labels it is given, or always name the commoner class. Before, that gave "no inflation found".
+- **When nobody gives `chance`, `audit` always answers "cannot tell".** 0.5 was assumed before, and sound pipelines scored on accuracy, F1 or average precision were
+  called "inflated". If the score is an AUC, pass `chance=0.5`.
+- An excess is "cannot tell" if the labels can be handed out in fewer than 20 ways, as with 5 individuals and two classes. Against a baseline function, 20 ways are too few as well, as with 6.
+- **Scores that stay below chance are now "cannot tell", also when the gap is small.** If even the upper bound is below chance, a leak of about that size could hide. About 1 in
+  20 sound pipelines get this by luck with a fixed `chance`, and more shuffles settle it.
+- `audit` refuses a pipeline that returns errors above 0 beside a scikit-learn baseline that makes them negative.
+- `flagged` is gone from the JSON of the command line. It is `above_chance` now, because it never meant the verdict.
+- Text times from several time zones are refused, because they do not sort by time.
+- `X` and `y` with different numbers of rows are refused.
+- With `groups` that look alike, a clean result is now "cannot tell". Pass `check_groups=False` if all of them are different individuals.
+
+**Better answers**
+- The advice on a baseline says that it has to split as your analysis does. Holding out whole sites or series when the analysis does not gets sound ones accused
+  ([guide](docs/GUIDE.md#several-sites-or-batches)).
+- An inflated result asks whether a number passed as `chance` is right, since 0.5 is wrong for accuracy with unequal classes.
+- A clean result says what `check_groups=False` rests on, and that a number for `chance` which is too high hides a leak.
+- A step that used the outcome before the audit is named beside a feature that gives it away.
+- A clean result says that it trusts the `groups` it was given, and names batches as a possible cause when the real labels score better.
+- Common mistakes, such as passing a model, a column name or a pipeline that returns nothing, get a message that says what to do.
+- **`audit` notices when neighbouring rows look alike**, as in a table sorted by site. Folds that take the rows as they stand, such as `cv=5`, can hide a leak there or fake one
+  ([how often](docs/VALIDATION.md#sorted-tables)). An inflated result always names such folds as another possible cause.
+- An analysis that leaves out one person or site at a time can be cleared against a `trusted_cv` with as many folds as groups. The two have the same folds, so equal scores are no accident.
+- If the commonest outcome alone would score more than the `chance` you passed, the result says so first, because the score may be accuracy.
+- "Slightly above chance" says how large the inflation may be, and that real signal can cause it too.
+- `groups="inferred"` works when `y` has several columns. Before, it stopped with an unclear error.
+- The command line hints at `--lower-is-better` whatever the verdict, and knows the names of more errors.
+- Swapped `X` and `y`, a column name as `groups`, missing `y` and lists of tables get messages that say what to do.
+- An inflated result with fewer than 20 individuals says that folds which never change can cause it, and what to do.
+- A result says when your IDs could not be compared with each other, that a baseline is trusted, and that a feature which gives the outcome away is not seen.
+- Tables with columns that are not pandas tables, such as pyarrow's, no longer stop `audit`.
+- Large scores, such as squared errors in dollars, are compared with a limit that grows with them. Before, a copy of the pipeline as its own baseline could clear a leak.
+- The package has type hints that type checkers can read.
+- The check for repeats is faster on large tables, with the same groups on every table that we compared.
+
+**Benchmark: a correction**
+- **14 runs were not answered by the model they are labelled with.** On the drug-treated cells, a safety filter of the requested Claude model took the
+  task for biology research, and Claude Code went on with an older model. This was not noticed when the results were written. No conclusion changes
+  without these runs. [The benchmark page](docs/BENCHMARK.md) has the details.
+- New: intervals that resample whole datasets, results at other limits, one table of all runs (`results/runs.csv`), and a [datasheet](docs/DATASHEET.md).
+- New: the 120 scripts of stage 8 without signal, run again on other shuffles. 11 instead of 13 of the scripts written with the library are inflated, and the other
+  counts stay the same ([details](docs/BENCHMARK.md#how-sure-are-the-main-numbers)). The planned verdicts are unchanged.
+- **Task set 1.1:** 25 tasks instead of 16, with lab plates, time series and real signal, a `summary` that compares agents, baselines, and fresh tables with
+  `--seed-offset`. Tasks 1 to 16 are unchanged. The page now says that the blood data state no licence.
+- **Corrected:** why the blood scripts scored lower on the planned shuffles than on new ones. Most likely those shuffles scored low by luck.
+- Stage 8 compared with the written warning too, on both sets of shuffles, and an account of how the guess of repeats was used.
+- The closest earlier work was searched again, and `results/literature_check.txt` keeps what was searched and found.
+- **Task set:** scripts are run even if the report cannot be used, `summary` has a column for runs without a result or report, and scores close to the limit are named.
+- **Task set:** `summary` also counts reports whose AUC is not the one the script gives, and `scores.json` has the standard error of the shuffled average (`null_se`).
+  No result changes. `experiments/Dockerfile` and a GitHub job for it are new.
+- The benchmark page shows the main result as a figure, names the closest related study, and says where each table comes from.
+- `docs/SECOND_READER.md` has everything a second person needs to check how the agents' scripts were classified. Nobody has done so yet.
+
+## 0.2.0 (never released)
+
+Two rounds of AI review found answers that were confidently wrong. Labels still move exactly as before for the same seed, so benchmark
 scores are unchanged (`experiments/same_shuffles.py`).
 
 **Code that ran with 0.1.0 can behave differently**

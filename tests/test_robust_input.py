@@ -2,6 +2,8 @@
 
 import warnings
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
+from itertools import cycle
 
 import numpy as np
 import pandas as pd
@@ -9,6 +11,8 @@ import pytest
 from scipy import sparse
 
 from deadsalmon import audit, find_groups, shuffle_labels
+
+audit = partial(audit, chance=0.5)  # the scores here are AUCs, or stand for one
 
 Y = np.repeat([0, 1], 30)
 
@@ -103,8 +107,8 @@ def test_order_moves_whole_rows_when_there_are_several_targets():
 def test_a_score_that_fails_says_which_runs_it_failed_on():
     with pytest.raises(ValueError, match="non-finite score on the real labels"):
         audit(lambda X, y: float("nan"), rows(), Y, n_null=5)
-    scores = iter([0.5, 0.5, float("nan"), 0.5, float("nan"), 0.5])
-    with pytest.raises(ValueError, match="non-finite score on 2 of 5 shuffles"):
+    scores = iter([0.5, 0.5, float("nan")])
+    with pytest.raises(ValueError, match="non-finite score on shuffled labels"):
         audit(lambda X, y: next(scores), rows(), Y, n_null=5)
 
 
@@ -190,6 +194,12 @@ def test_the_limits_on_table_size_are_exact(shape):
     assert not find_groups(np.random.default_rng(0).normal(size=shape)).checked
 
 
+def near_half():
+    """A sound pipeline without signal: its score goes a little up and down."""
+    scores = cycle([0.48, 0.52, 0.49, 0.5])
+    return lambda X, y: next(scores)
+
+
 @pytest.mark.parametrize("X", [
     np.random.default_rng(0).normal(size=(60, 10)), np.random.default_rng(0).normal(size=(15, 100)),
     (np.random.default_rng(0).random((300, 1000)) < 0.02).astype(float), np.array([["a", "b"]] * 60),
@@ -200,7 +210,7 @@ def test_data_that_cannot_be_checked_for_repeats_is_not_cleared(X):
     assert audit(half, X, y, n_null=2).verdict == "cannot tell"
     with warnings.catch_warnings():
         warnings.simplefilter("error")
-        assert audit(half, X, y, n_null=2, check_groups=False).verdict == "no inflation found"
+        assert audit(near_half(), X, y, n_null=2, check_groups=False).verdict == "no inflation found"
 
 
 def test_a_list_with_a_missing_id_is_refused():
@@ -322,7 +332,7 @@ def test_a_time_series_is_cleared_only_when_it_is_said_to_be_one_series():
     with warnings.catch_warnings():
         warnings.simplefilter("error")  # neighbouring times look like repeats, so nothing is said about them
         assert audit(half, X, y, order=np.arange(160)).verdict == "cannot tell"
-    assert audit(half, X, y, order=np.arange(160), check_groups=False).verdict == "no inflation found"
+    assert audit(near_half(), X, y, order=np.arange(160), check_groups=False).verdict == "no inflation found"
 
 
 def test_guessed_groups_work_together_with_strata():

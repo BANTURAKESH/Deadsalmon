@@ -1,0 +1,19 @@
+deadsalmon 0.3.0
+1. Simulated, 200 tables per row, 20 shuffles
+ share   two IDs  cleared before  cleared  flagged with the true IDs  true inflation
+   50%   0 of 50             189      189                         11          -0.000
+   50%   5 of 50             191      191                        137          +0.041
+   50%  10 of 50             190        0                        199          +0.081
+   50%  20 of 50             195        0                        200          +0.158
+   20%  10 of 50             189      184                        136          +0.034
+   20%  20 of 50             191      191                        198          +0.064
+2. Real, 50 tables per row (voice 1, because its tables all have the same rows): share of tables with a warning
+dataset          complete IDs   10% with two IDs   20% with two IDs   40% with two IDs
+voice                      0%                 0%                 0%               100%
+mouse                      0%                80%               100%               100%
+blood                      0%                18%                72%               100%
+brain                      2%                 4%                44%               100%
+heart                      0%                 0%                 0%                52%
+drugs                      0%                 4%                34%                92%
+chemistry                  0%                 0%                 0%                64%
+womb                       4%                 0%                 0%                 0%

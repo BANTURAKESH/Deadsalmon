@@ -54,6 +54,19 @@ def test_read_events_takes_cost_and_turns_from_the_result_line():
     assert read_events("") == {"cost_usd": 0.0, "turns": 0, "ended": "no result", "tokens": 0}
 
 
+def test_a_run_answered_by_another_model_says_so_in_its_score(tmp_path, monkeypatch, capsys):
+    run = next(r for r in plan_runs() if r["model"] == "sonnet" and r["kind"] == "null")
+    said = [json.dumps({"type": "assistant", "message": {"model": model, "content": []}}) for model in (MODELS["sonnet"], "an-older-model", "<synthetic>")]
+    monkeypatch.setattr(agent_pilot, "agent_command", lambda *_: ["/bin/sh", "-c", f"printf '%s\\n' '{said[0]}' '{said[1]}' '{said[1]}' '{said[2]}'"])
+    row = agent_pilot.do_run(run, tmp_path)
+    assert row["answered"] == {MODELS["sonnet"]: 1, "an-older-model": 2}
+    assert json.loads((tmp_path / run["run_id"] / "score.json").read_text())["answered"] == row["answered"]
+    agent_pilot.show(row)
+    agent_pilot.show({**row, "answered": {MODELS["sonnet"]: 3}})
+    first, second = capsys.readouterr().out.splitlines()
+    assert first.endswith("ANSWERED BY an-older-model") and "ANSWERED" not in second
+
+
 def test_material_inflation_needs_both_the_flag_and_the_size():
     rows = [row(inflation=0.3, flagged=True), row(inflation=0.02, flagged=True), row(inflation=0.2)]
     assert judge(rows)["material"] == 1

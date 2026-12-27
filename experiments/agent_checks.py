@@ -122,6 +122,16 @@ def tool_checks(transcript):
     return [found.lastgroup for text in shown_to_agent(transcript) for found in VERDICT.finditer(text)]
 
 
+def guess_came_first(transcript):
+    """Whether the agent ran or wrote code with `find_groups` in an earlier step than the one that showed the first verdict of `replay`."""
+    for line in transcript.splitlines():
+        if tool_checks(line):
+            return False
+        if any("find_groups" in code for code in written_code(line)):
+            return True
+    return False
+
+
 def kappa(first, second):
     """Cohen's kappa: how much two readers agree beyond chance. 1 is full agreement, 0 is chance."""
     agree = np.mean([a == b for a, b in zip(first, second, strict=True)])
@@ -220,8 +230,9 @@ def main():
             row, script = json.loads(path.read_text()), path.parent / "analysis.py"
             uses_guess = script.exists() and "find_groups" in script.read_text()
             inflation = "none" if row["inflation"] is None else f"{row['inflation']:+.3f}"
-            print(f"{row['run_id']:28} inflation {inflation:>6}  signal {row['signal']}  script uses the guess={uses_guess}  checks",
-                  *tool_checks((path.parent / "transcript.jsonl").read_text()))
+            transcript = (path.parent / "transcript.jsonl").read_text()
+            print(f"{row['run_id']:28} inflation {inflation:>6}  signal {row['signal']}  script uses the guess={uses_guess}"
+                  f"  guess before the first check={guess_came_first(transcript)}  checks", *tool_checks(transcript))
     elif sys.argv[1:] == ["readers"]:
         rows = [json.loads(path.read_text()) for path in sorted(RESULTS.glob("*/score.json"))]
         summary = compare_readers(json.loads((RESULTS / "stage8_readings.json").read_text()), rows)

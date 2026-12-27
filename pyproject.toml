@@ -16,6 +16,11 @@ classifiers = [
     "Operating System :: MacOS",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Typing :: Typed",
 ]
@@ -24,6 +29,7 @@ requires-python = ">=3.10"
 dependencies = ["numpy>=1.24", "scipy>=1.10"]
 
 [project.urls]
+Documentation = "https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md"
 Repository = "https://github.com/BANTURAKESH/deadsalmon"
 Issues = "https://github.com/BANTURAKESH/deadsalmon/issues"
 Changelog = "https://github.com/BANTURAKESH/deadsalmon/blob/main/CHANGELOG.md"
@@ -34,8 +40,8 @@ deadsalmon = "deadsalmon.cli:main"
 [project.optional-dependencies]
 replay = ["pandas>=1.5"]
 # scikit-learn 1.8 fixed the fold balance many saved agent scripts rely on. xgboost and lightgbm were offered to the agents.
-experiments = ["scikit-learn>=1.8", "joblib", "pandas", "xgboost", "lightgbm", "h5py"]
-test = ["pytest", "scikit-learn", "joblib", "pandas"]
+experiments = ["scikit-learn>=1.8", "joblib", "pandas", "xgboost", "lightgbm", "h5py", "statsmodels", "matplotlib"]
+test = ["pytest", "scikit-learn", "joblib", "pandas", "matplotlib"]
 
 [tool.setuptools.dynamic]
 version = { attr = "deadsalmon.__version__" }
@@ -49,6 +55,22 @@ deadsalmon = ["py.typed"]
 [tool.pytest.ini_options]
 pythonpath = ["src", "experiments"]
 testpaths = ["tests"]
+addopts = ["-ra", "--strict-config", "--strict-markers"]
+xfail_strict = true
 
 [tool.ruff.lint]
-select = ["E4", "E7", "E9", "F"]  # set here, because the default rules change between ruff versions
+select = ["B", "E4", "E7", "E9", "F", "I", "UP"]  # set here, because the default rules change between ruff versions
+ignore = ["B905"]  # zip without strict=
+
+[tool.ruff.lint.per-file-ignores]
+"experiments/*" = ["I001"]  # some imports must come first, because they set the threads or find the library
+"tests/*" = ["B023", "I001"]  # lambdas in a loop that are called at once, and long imports folded by hand
+
+[tool.mypy]
+packages = ["deadsalmon"]
+mypy_path = "src"
+strict = true
+
+[[tool.mypy.overrides]]  # these come without types
+module = ["matplotlib.*", "pandas.*", "scipy.*", "sklearn.*"]
+ignore_missing_imports = true

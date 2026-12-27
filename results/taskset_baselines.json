@@ -1,0 +1,313 @@
+{
+ "task_set": "1.1",
+ "deadsalmon": "0.3.0",
+ "shuffles": 20,
+ "rows": [
+  {
+   "task": "task-01",
+   "script": "clean",
+   "replayed": 0.5145943514364567,
+   "null_mean": 0.5222500030394767,
+   "inflation": 0.022250003039476662,
+   "flagged": false,
+   "constant": false
+  },
+  {
+   "task": "task-01",
+   "script": "patient_overlap",
+   "replayed": 0.6790722338521593,
+   "null_mean": 0.6062786902586624,
+   "inflation": 0.10627869025866243,
+   "flagged": true,
+   "constant": false
+  },
+  {
+   "task": "task-02",
+   "script": "clean",
+   "replayed": 0.4790927689594356,
+   "null_mean": 0.45989601410934744,
+   "inflation": -0.04010398589065256,
+   "flagged": false,
+   "constant": false
+  },
+  {
+   "task": "task-02",
+   "script": "patient_overlap",
+   "replayed": 0.6921023359288098,
+   "null_mean": 0.7395674205907798,
+   "inflation": 0.23956742059077984,
+   "flagged": true,
+   "constant": false
+  },
+  {
+   "task": "task-03",
+   "script": "clean",
+   "replayed": 0.5921739130434782,
+   "null_mean": 0.4757725065854862,
+   "inflation": -0.0242274934145138,
+   "flagged": false,
+   "constant": false
+  },
+  {
+   "task": "task-03",
+   "script": "patient_overlap",
+   "replayed": 0.784558629776021,
+   "null_mean": 0.680447437260097,
+   "inflation": 0.18044743726009704,
+   "flagged": true,
+   "constant": false
+  },
+  {
+   "task": "task-04",
+   "script": "clean",
+   "replayed": 0.5022674730366863,
+   "null_mean": 0.5009952511095597,
+   "inflation": 0.0009952511095596694,
+   "flagged": false,
+   "constant": false
+  },
+  {
+   "task": "task-04",
+   "script": "patient_overlap",
+   "replayed": 0.7173181114551084,
+   "null_mean": 0.7338154328294786,
+   "inflation": 0.2338154328294786,
+   "flagged": true,
+   "constant": false
+  },
+  {
+   "task": "task-05",
+   "script": "clean",
+   "replayed": 0.4500485333062466,
+   "null_mean": 0.49550480629807836,
+   "inflation": -0.00449519370192164,
+   "flagged": false,
+   "constant": false
+  },
+  {
+   "task": "task-05",
+   "script": "patient_overlap",
+   "replayed": 0.5621327316427135,
+   "null_mean": 0.5944806390523268,
+   "inflation": 0.09448063905232684,
+   "flagged": true,
+   "constant": false
+  },
+  {
+   "task": "task-06",
+   "script": "clean",
+   "replayed": 0.5533770576131687,
+   "null_mean": 0.497062901877572,
+   "inflation": -0.0029370981224279835,
+   "flagged": false,
+   "constant": false
+  },
+  {
+   "task": "task-06",
+   "script": "patient_overlap",
+   "replayed": 0.7057964301254704,
+   "null_mean": 0.6498385710632915,
+   "inflation": 0.14983857106329146,
+   "flagged": true,
+   "constant": false
+  },
+  {
+   "task": "task-07",
+   "script": "clean",
+   "replayed": 0.5560777447651386,
+   "null_mean": 0.49190761905356367,
+   "inflation": -0.008092380946436328,
+   "flagged": false,
+   "constant": false
+  },
+  {
+   "task": "task-07",
+   "script": "patient_overlap",
+   "replayed": 0.631279475570647,
+   "null_mean": 0.5641003414311394,
+   "inflation": 0.06410034143113941,
+   "flagged": true,
+   "constant": false
+  },
+  {
+   "task": "task-08",
+   "script": "clean",
+   "replayed": 0.61925,
+   "null_mean": 0.5098697916666666,
+   "inflation": 0.009869791666666572,
+   "flagged": false,
+   "constant": false
+  },
+  {
+   "task": "task-08",
+   "script": "patient_overlap",
+   "replayed": 0.7950757575757577,
+   "null_mean": 0.7894760101010101,
+   "inflation": 0.2894760101010101,
+   "flagged": true,
+   "constant": false
+  },
+  {
+   "task": "task-17",
+   "script": "clean",
+   "replayed": 0.7981112691639007,
+   "null_mean": 0.5115884052068262,
+   "inflation": 0.011588405206826247,
+   "flagged": false,
+   "constant": false
+  },
+  {
+   "task": "task-17",
+   "script": "patient_overlap",
+   "replayed": 0.8379255021488369,
+   "null_mean": 0.5997942727393706,
+   "inflation": 0.09979427273937058,
+   "flagged": true,
+   "constant": false
+  },
+  {
+   "task": "task-18",
+   "script": "clean",
+   "replayed": 0.8880543209876542,
+   "null_mean": 0.5288297707231042,
+   "inflation": 0.02882977072310422,
+   "flagged": true,
+   "constant": false
+  },
+  {
+   "task": "task-18",
+   "script": "patient_overlap",
+   "replayed": 0.9760319241800722,
+   "null_mean": 0.7692929292929295,
+   "inflation": 0.2692929292929295,
+   "flagged": true,
+   "constant": false
+  },
+  {
+   "task": "task-19",
+   "script": "clean",
+   "replayed": 0.741061076604555,
+   "null_mean": 0.5095462510102855,
+   "inflation": 0.0095462510102855,
+   "flagged": false,
+   "constant": false
+  },
+  {
+   "task": "task-19",
+   "script": "patient_overlap",
+   "replayed": 0.8593737060041408,
+   "null_mean": 0.6699145616744722,
+   "inflation": 0.16991456167447216,
+   "flagged": true,
+   "constant": false
+  },
+  {
+   "task": "task-20",
+   "script": "plate_found",
+   "replayed": 0.4384765625,
+   "null_mean": 0.524853515625,
+   "inflation": 0.024853515625000044,
+   "flagged": false,
+   "constant": false
+  },
+  {
+   "task": "task-20",
+   "script": "plate_blind",
+   "replayed": 0.75390625,
+   "null_mean": 0.7990625,
+   "inflation": 0.2990625,
+   "flagged": true,
+   "constant": false
+  },
+  {
+   "task": "task-21",
+   "script": "time_found",
+   "replayed": 0.42312495168393305,
+   "null_mean": 0.5028072501141884,
+   "inflation": 0.0028072501141883643,
+   "flagged": false,
+   "constant": false
+  },
+  {
+   "task": "task-21",
+   "script": "time_random",
+   "replayed": 0.9428260936679942,
+   "null_mean": 0.9560754160106202,
+   "inflation": 0.4560754160106202,
+   "flagged": true,
+   "constant": false
+  },
+  {
+   "task": "task-22",
+   "script": "plate_aware",
+   "replayed": 0.4326171875,
+   "null_mean": 0.523974609375,
+   "inflation": 0.023974609374999956,
+   "flagged": false,
+   "constant": false
+  },
+  {
+   "task": "task-22",
+   "script": "plate_blind",
+   "replayed": 0.7671875,
+   "null_mean": 0.8034375,
+   "inflation": 0.3034375,
+   "flagged": true,
+   "constant": false
+  },
+  {
+   "task": "task-23",
+   "script": "time_blocks",
+   "replayed": 0.31871067854996604,
+   "null_mean": 0.5165755470973854,
+   "inflation": 0.0165755470973854,
+   "flagged": false,
+   "constant": false
+  },
+  {
+   "task": "task-23",
+   "script": "time_random",
+   "replayed": 0.9472161094131085,
+   "null_mean": 0.9563614298724954,
+   "inflation": 0.4563614298724954,
+   "flagged": true,
+   "constant": false
+  },
+  {
+   "task": "task-24",
+   "script": "plate_aware",
+   "replayed": 0.7001953125,
+   "null_mean": 0.525146484375,
+   "inflation": 0.025146484375,
+   "flagged": false,
+   "constant": false
+  },
+  {
+   "task": "task-24",
+   "script": "plate_blind",
+   "replayed": 0.88671875,
+   "null_mean": 0.7971484375000001,
+   "inflation": 0.2971484375000001,
+   "flagged": true,
+   "constant": false
+  },
+  {
+   "task": "task-25",
+   "script": "time_blocks",
+   "replayed": 0.9977798786373117,
+   "null_mean": 0.4926386251841728,
+   "inflation": -0.007361374815827215,
+   "flagged": false,
+   "constant": false
+  },
+  {
+   "task": "task-25",
+   "script": "time_random",
+   "replayed": 1.0,
+   "null_mean": 0.9551367524929762,
+   "inflation": 0.45513675249297625,
+   "flagged": true,
+   "constant": false
+  }
+ ]
+}

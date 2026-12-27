@@ -1,0 +1,171 @@
+# All functions
+
+[Back to the library](../README.md) · [Guide](GUIDE.md) · [Tutorial](TUTORIAL.md)
+
+Everything here comes from `from deadsalmon import ...`, except `replay_audit`. `help(audit)` says more about each argument. An argument without a default must be given.
+
+[audit](#audit) · [AuditResult](#auditresult) · [trusted_cv](#trusted_cv) · [TrustedCV](#trustedcv) · [check_future](#check_future) · [FutureCheck](#futurecheck) ·
+[find_groups](#find_groups) · [GroupCheck](#groupcheck) · [shuffle_labels](#shuffle_labels) · [replay_audit](#replay_audit)
+
+## audit
+
+`audit(pipeline, X, y, *, ...)` scores a pipeline on the real outcomes and then on shuffled ones. Returns an [`AuditResult`](#auditresult).
+Recipes: [the first example](../README.md#quick-start), [regression](GUIDE.md#regression-and-models-outside-scikit-learn), [sites](GUIDE.md#several-sites-or-batches), [time series](GUIDE.md#time-series).
+
+- `pipeline`: a function of (X, y) that returns one number, where higher means better. It must do everything that used the outcome.
+- `X`: the features, in any form that your pipeline takes. Each call gets its own copy.
+- `y`: the outcome, one per row. It can have several columns, which then move together. The pipeline gets it as a numpy array.
+- `groups=None`: which rows belong to one individual. They keep one shared outcome. `"inferred"` guesses them.
+- `strata=None`: a batch or site. Outcomes only move within it. Also the individual, when its outcome changes. With a number as `chance`, it can expose a leak but never clears a pipeline.
+- `order=None`: time or position. Outcomes are rotated along it and not shuffled.
+- `n_null=20`: the number of shuffles.
+- `chance=None`: the score without signal, as a number or as a function of (X, y) such as [`trusted_cv`](#trusted_cv) makes. Pass 0.5 for ROC AUC, and for balanced accuracy with two classes. Without it, 0.5 is assumed for two classes and the verdict stays `"cannot tell"`.
+- `alpha=0.05`: how often a sound pipeline may be flagged by chance.
+- `seed=0`: picks the shuffles.
+- `mapper=map`: runs the shuffles. Pass an executor's `map` to run them in parallel.
+- `check_groups=True`: looks for repeats that you did not declare. Without `groups`, it compares the rows. With `groups`, it compares the averages of the groups, because one individual can
+  have two IDs. `False` turns this off. It says that every row, or every group that you passed, is a different individual, that all rows are one series, or that `strata` names the individuals.
+- `min_inflation=0.0`: the smallest average excess over chance that counts, in the units of the score.
+
+## AuditResult
+
+What `audit` found. `print(result)` says it in words.
+
+- `verdict`: `"inflated"`, `"no inflation found"`, `"cannot tell"` or `"slightly above chance"`.
+- `reasons()`: what the verdict rests on and what would settle it, as a list of sentences.
+- `inflation`: the average score on shuffled outcomes, minus chance.
+- `p_value`: does the real score beat the shuffled ones? At least 1 / (1 + `n_null`).
+- `real_score`: the score on the outcomes as given.
+- `null_scores`: the scores on shuffled outcomes, one per shuffle.
+- `chance`: the chance level, or the average score of the function you passed.
+- `lower_bound`: the average score on shuffled outcomes is at least this, with one-sided confidence 1 - `alpha`.
+- `upper_bound`: the same, at most this. It only counts shuffles, not repeats that you did not declare.
+- `above_chance`: the excess is clear, however small.
+- `flagged`: the excess is clear and at least `min_inflation`. The verdict can still be `"cannot tell"`.
+- `to_dict()`: what a report needs, in plain Python types, for JSON.
+- `methods()`: a few sentences for a paper.
+- `plot(ax=None)`: draws the shuffled scores, chance and the real score. Needs matplotlib. Returns the axes.
+- `design`: how the audit was made: rows, units, groups, groups_compared, strata, order, chance, n_null, alpha, seed, commonest and sorted. `groups_compared` says whether the look-alike check could run, and is `None` if it was not asked for.
+  `commonest` is the share of rows with the commonest outcome, or `None` with more than ten outcomes. `sorted` says whether neighbouring rows look alike, or is `None` if that was not judged.
+  `chance` is `"number"`, `"function"`, `"trusted_cv of single rows"` or `"assumed"`.
+- `min_inflation`: the value you passed.
+- `inferred_groups`: the groups were guessed.
+- `may_miss_repeats`: nobody said for certain which rows belong together.
+- `alike_groups`: the share of your `groups` that look like another one, as if one individual had two IDs. 0 if too few do to suspect that, or if they could not be compared.
+- `may_show_signal`: shuffled outcomes can still carry some of the real ones, so real signal can cause an excess.
+- `below_chance`: the scores are clearly below chance, which can hide a leak.
+- `same_as_baseline`: the function passed as `chance` gave exactly the same scores.
+- `ahead`: in how many shuffles the pipeline scored above chance.
+- `few_arrangements`: so few individuals can swap outcomes that an excess proves nothing.
+
+## trusted_cv
+
+`trusted_cv(model, *, scoring, ...)` makes a sound cross-validation from a scikit-learn model, to pass as `chance`. Returns a [`TrustedCV`](#trustedcv).
+Recipe: [scores other than AUC](GUIDE.md#scores-other-than-auc).
+
+- `model`: a scikit-learn model or pipeline. Every step that uses the outcome must be inside it.
+- `scoring`: the score, by scikit-learn's name for it or as a scorer. Higher must mean better.
+- `groups=None`: which rows belong to one individual. The same as you pass to `audit`, or the individuals that you pass there as `strata`.
+- `folds=5`: the number of folds. Use as many as your analysis does.
+- `seed=0`: picks the folds.
+
+## TrustedCV
+
+What `trusted_cv` returns. Call it with (X, y) to get the average score over the folds. The same outcomes always give the same folds, and other outcomes give new ones. The folds are random,
+so do not use it for one series in time.
+
+- `model`, `scoring`, `groups`, `folds`, `seed`: the values you passed.
+
+## check_future
+
+**Experimental.** `check_future(forecast, X, y, *, order, ...)` looks for signs that a forecast uses later outcomes. It first shuffles only later outcomes and looks whether earlier predictions move, which
+needs a forecast with fixed random numbers. If that shows nothing, it looks whether predictions follow the outcomes that come next. Returns a [`FutureCheck`](#futurecheck).
+Recipe: [time series](GUIDE.md#time-series).
+
+- `forecast`: a function of (X, y) that returns one prediction per row, and `nan` for rows it does not predict. Higher must mean a higher outcome.
+- `X`: the features, as your forecast takes them.
+- `y`: the outcome, one number or one of two classes per row.
+- `order`: time or position, one value per row.
+- `groups=None`: which series each row belongs to, if there are several.
+- `n_null=20`: the number of shuffles.
+- `steps=5`: how many of the following rows to look at. Shorter series count with the steps they have.
+- `alpha=0.05`: about how often a forecast that only knows the past may be accused by chance. With few shuffles or predictions it can be twice as often, and with 10 series or fewer
+  even more often for one that holds out whole series.
+- `seed=0`: picks the shuffles.
+
+## FutureCheck
+
+What `check_future` found. `print` says it in words.
+
+- `uses_future`: `True` if the predictions depend on later outcomes. `False` does not clear the forecast.
+- `moved`: the largest share of earlier predictions that changed, every time, when only later outcomes did. `None` if this could not be tried: the forecast gives other predictions on the same outcomes, or no
+  prediction has two later rows with different outcomes to shuffle.
+- `correlations`: for each shuffle, how well the predictions follow the outcomes of the next rows. On average 0 or less for a forecast that only knows the past, about 1 for one that
+  knows the outcomes of every step. Empty if `moved` decided.
+- `lower_bound`: the average of these is at least this, with one-sided confidence of about 1 - `alpha`.
+- `series`: how many series there were.
+
+## find_groups
+
+`find_groups(X)` guesses which rows belong together, from the features alone. Returns a [`GroupCheck`](#groupcheck).
+Recipe: [no IDs](GUIDE.md#if-you-have-no-ids).
+
+- `X`: an array, a DataFrame or a sparse table with 20 to 5,000 rows and at least 20 usable numeric columns.
+
+## GroupCheck
+
+What `find_groups` guessed.
+
+- `groups`: a guessed group for every row. Rows without a partner are alone in theirs.
+- `linked`: the share of rows that are far more similar to another row than unrelated rows would be.
+- `suspicious`: enough rows are linked to suspect repeats.
+- `checked`: `False` when the table is too small, too large or too uniform to judge.
+
+## shuffle_labels
+
+`shuffle_labels(y, rng, ...)` returns a shuffled copy of the outcomes, moved in the same way as in `audit`. Use it to check a step that `audit` cannot call:
+
+```python
+from deadsalmon import shuffle_labels
+
+sick = [0, 0, 1, 1, 0, 0]
+print(shuffle_labels(sick, 0, groups=["Ann", "Ann", "Bob", "Bob", "Cem", "Cem"]))  # [0 0 0 0 1 1]
+```
+
+- `y`: the outcome, one per row.
+- `rng`: a numpy random generator, or a number to start one.
+- `groups=None`: rows of one individual move together and keep one outcome.
+- `strata=None`: outcomes only move within a batch or site.
+- `order=None`: outcomes are rotated along it. With `groups`, each group is a series of its own.
+
+## replay_audit
+
+`from deadsalmon.agents import replay_audit`. Audits a script, like [the command line](GUIDE.md#check-a-script-from-the-command-line), which has the warnings about running scripts you do not
+trust. Returns an [`AuditResult`](#auditresult). If the script cannot be scored, it raises `deadsalmon.agents.ReplayError`.
+
+```python
+import pandas as pd
+
+from deadsalmon.agents import replay_audit
+
+table = pd.read_csv("data.csv")
+print(replay_audit("analysis.py", table.drop(columns="patient_id"), groups=table["patient_id"]).verdict)  # inflated
+```
+
+This uses the `data.csv` and `analysis.py` of [the guide](GUIDE.md#check-a-script-from-the-command-line). The script does not see the IDs, because they are dropped from its table.
+
+- `script`: the path of the script. It must run as `python SCRIPT INPUT.csv OUTPUT.json`.
+- `data`: its input table, as a pandas DataFrame. The script sees all its columns.
+- `groups=None`, `strata=None`, `order=None`: as in `audit`, one value per row.
+- `outcome="outcome"`: the name of the column to shuffle.
+- `n_null=20`: the number of shuffles.
+- `timeout=180`: seconds allowed per run.
+- `jobs=4`: runs at the same time.
+- `seed=0`: picks the shuffles.
+- `sandbox=True`: `False` only for scripts you trust, or inside a container that isolates them.
+- `check_groups=True`, `min_inflation=0.0`: as in `audit`. The command line has 0.05 for the second if the score is `auc`, and 0 for any other `--score`.
+- `chance=None`: as in `audit`, but 0.5 if `score` is `"auc"`. Any other score needs it, or a `baseline`. A function gets the table without its outcome column, and the shuffled outcomes.
+- `score="auc"`: the key of the score that the script writes.
+- `baseline=None`: the path of a second script that writes the same score from a cross-validation you trust. It replaces `chance`.
+- `lower_is_better=False`: `True` for an error. Every score, `chance` too, then counts as its negative, so that higher is better in the result.
+- `beside=()`: files that the script or the baseline imports or reads. They are put beside it.

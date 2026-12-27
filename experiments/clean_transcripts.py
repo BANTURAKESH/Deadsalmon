@@ -2,7 +2,7 @@
 
     python experiments/clean_transcripts.py
 
-Keeps what each agent wrote, ran and saw, its error messages and its cost. Drops account details, session ids and timings, and
+Keeps what each agent wrote, ran and saw, which model answered, its error messages and its cost. Drops account details, session ids and timings, and
 replaces the home folder, the temp folder and the user name. Originals move to private/, which git ignores.
 Read the result before publishing it: this only knows about the details listed here.
 """
@@ -22,6 +22,9 @@ PARTS = {
 }
 ITEM = ("id", "type", "text", "command", "aggregated_output", "exit_code", "status", "changes", "message")
 RESULT = ("type", "subtype", "is_error", "num_turns", "total_cost_usd", "duration_ms", "result", "errors")
+# Claude Code writes this event when it goes on with another model than the requested one, for example after a safety filter.
+MODEL_CHANGE = ("type", "subtype", "original_model", "fallback_model", "api_refusal_category")
+USAGE = ("inputTokens", "outputTokens", "costUSD")
 
 
 def pick(source, keys):
@@ -38,9 +41,12 @@ def publishable(event):
                        if part["type"] in PARTS and part.get("thinking") != ""]
         return {"type": kind, "message": {**pick(event["message"], ("model", "role")), "content": content}} if content else None
     if kind == "result":
-        return pick(event, RESULT)
+        used = event.get("modelUsage")
+        return {**pick(event, RESULT), **({"modelUsage": {model: pick(usage, USAGE) for model, usage in used.items()}} if used else {})}
     if kind == "system" and event.get("subtype") == "init":
         return pick(event, ("type", "subtype", "model", "tools", "claude_code_version"))
+    if kind == "system" and "fallback_model" in event:
+        return pick(event, MODEL_CHANGE)
     if kind == "item.completed":
         return {"type": kind, "item": pick(event["item"], ITEM)}
     if kind == "turn.completed":

@@ -1,0 +1,40 @@
+Sizes, as loaded
+             individuals   rows  rows each  columns
+  voice              252    756     3 to 3      753
+  mouse               72   1080   15 to 15       77
+  blood              103    212     1 to 3     2000
+  brain               75    205     1 to 3     2000
+  heart              755   1707     2 to 7      507
+  drugs             1270   7620     6 to 6      432
+  chemistry          157    298     1 to 2     2000
+  womb                23  17822 54 to 3915     2000
+  blood has 18725 genes before the 2,000 most variable are chosen
+
+Shortcuts to the outcome
+  blood: exactly two visits in 38 of 41 healthy people and 9 of 62 patients; that alone gives AUC 0.89 over people
+  voice: outcome 1 in 81 of 122 women (66%) and 107 of 130 men (82%)
+  mouse: 15 of 72 mice have a pattern of missing values that no other mouse has; treatments 2, kinds of training 2
+  drugs: 3 of 432 measurements go above 1,000, up to 4e+18; the others stay below 67
+
+Individuals that two no-signal tables of one dataset share, average over pairs (stages 2, 3 and 6)
+  voice      100%
+  mouse      83%
+  blood      87%
+
+How often a row's closest other row is from the same individual, in the two tables of stage 7
+                 as given     on ranks
+  brain          68%, 64%     61%, 56%
+  heart          41%, 44%     50%, 54%
+  drugs          59%, 64%     60%, 66%
+  chemistry      47%, 50%     56%, 60%
+  womb           64%, 66%     72%, 68%
+
+Womb cells: women whose cells lie in more than one cluster, in the two tables of stage 7
+               5 clusters  10 clusters  20 clusters
+  k-means        95%, 95%    95%, 100%    95%, 100%
+  Ward           95%, 95%    95%, 100%   100%, 100%
+
+Simulated tables without a named clue
+  repeats: the closest row is from the same patient for every row in 6 of 6 tables
+  plates: clustering the genes gives back all four plates exactly in 5 of 5 tables
+  time: the closest reading is at most 3 hours away, in 5 tables

@@ -1,0 +1,59 @@
+deadsalmon 0.3.0, 400 tables per row, 20 shuffles
+series           forecast          model          accused  by a change  random folds
+memory 0         expanding window  linear               2            0             2
+memory 0         expanding window  nearest rows        11            0            11
+memory 0         expanding window  tree                11            0             5
+memory 0         one split         linear              21            0            21
+memory 0         one split         nearest rows        24            0            24
+memory 0         one split         tree                22            0            11
+memory 0         shuffled folds    linear             400          400            19
+memory 0         shuffled folds    nearest rows       400          400            25
+memory 0         shuffled folds    tree               400          400            18
+memory 0.95      expanding window  linear              14            0            14
+memory 0.95      expanding window  nearest rows         9            0             9
+memory 0.95      expanding window  tree                 8            0             6
+memory 0.95      one split         linear              14            0            14
+memory 0.95      one split         nearest rows        20            0            20
+memory 0.95      one split         tree                24            0            25
+memory 0.95      shuffled folds    linear             400          400           400
+memory 0.95      shuffled folds    nearest rows       400          386           400
+memory 0.95      shuffled folds    tree               400          400           400
+memory 0.98      expanding window  linear               7            0             7
+memory 0.98      expanding window  nearest rows         5            0             5
+memory 0.98      expanding window  tree                16            0            14
+memory 0.98      one split         linear              13            0            13
+memory 0.98      one split         nearest rows        18            0            18
+memory 0.98      one split         tree                16            0            26
+memory 0.98      shuffled folds    linear             400          400           400
+memory 0.98      shuffled folds    nearest rows       400          386           400
+memory 0.98      shuffled folds    tree               400          400           400
+sea temperature  expanding window  linear               1            0             1
+sea temperature  expanding window  nearest rows         7            0             7
+sea temperature  expanding window  tree                 0            0             5
+sea temperature  one split         linear              15            0            15
+sea temperature  one split         nearest rows        15            0            15
+sea temperature  one split         tree                19            0            14
+sea temperature  shuffled folds    linear             400          400           312
+sea temperature  shuffled folds    nearest rows       400          400            29
+sea temperature  shuffled folds    tree               400          400           151
+CO2              expanding window  linear               0            0             0
+CO2              expanding window  nearest rows         6            0             6
+CO2              expanding window  tree                 6            0             6
+CO2              one split         linear              25            0            25
+CO2              one split         nearest rows        13            0            13
+CO2              one split         tree                17            0            21
+CO2              shuffled folds    linear             400          400           183
+CO2              shuffled folds    nearest rows       400          400            49
+CO2              shuffled folds    tree               400          400           107
+economy          expanding window  linear               0            0             0
+economy          expanding window  nearest rows         0            0             0
+economy          expanding window  tree                14            0            10
+economy          one split         linear              22            0            22
+economy          one split         nearest rows        19            0            19
+economy          one split         tree                20            0            23
+economy          shuffled folds    linear             400          400           400
+economy          shuffled folds    nearest rows       400          400           400
+economy          shuffled folds    tree               400          400           400
+1. Past only: at most 6.2% accused (limit 7.5%): passed
+2. Shuffled folds: at least 100.0% found (limit 95%): passed
+3. Past only, random numbers not fixed: at most 6.5% accused (limit 7.5%): passed

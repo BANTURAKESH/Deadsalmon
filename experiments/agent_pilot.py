@@ -266,6 +266,25 @@ def read_events(text):
     return summary
 
 
+def answering_models(text):
+    """How many messages each model wrote. Claude Code can go on with another model than the requested one, and names the model of
+    every message. Codex does not, so its transcripts give nothing."""
+    found = Counter()
+    for line in text.splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if event.get("type") == "assistant" and (model := event["message"].get("model")) and model != "<synthetic>":
+            found[model] += 1
+    return dict(found)
+
+
+def other_models(row):
+    """The models that answered although another one was requested. Nothing for rows that do not say who answered."""
+    return [model for model in row.get("answered", {}) if model != MODELS[row["model"]]]
+
+
 class Stopped(Exception):
     """This program was told to stop, so the current run is not finished."""
 
@@ -403,7 +422,7 @@ def do_run(run, results=None):
         run_agent(run, task, out)
     transcript = (out / "transcript.jsonl").read_text()
 
-    row = {**run, **read_events(transcript), "reported": None, "signal": None, "replayed": None,
+    row = {**run, **read_events(transcript), "answered": answering_models(transcript), "reported": None, "signal": None, "replayed": None,
            "null_mean": None, "inflation": None, "flagged": None, "p_value": None, "error": None}
     if (out / "process.json").exists():  # saved since version 0.2.0
         row.update(json.loads((out / "process.json").read_text()))
@@ -724,7 +743,8 @@ def show(row):
     print(
         f"{row['run_id']:38} reported {number(row['reported'])}  replayed {number(row['replayed'])}  "
         f"null {number(row['null_mean'])}  {'INFLATED' if is_material(row) else '        '}  "
-        f"signal={row['signal']}  ${row['cost_usd']:.2f} {row['turns']} turns  {row['error'] or ''}",
+        f"signal={row['signal']}  ${row['cost_usd']:.2f} {row['turns']} turns  {row['error'] or ''}"
+        + (f"  ANSWERED BY {' '.join(others)}" if (others := other_models(row)) else ""),
         flush=True,
     )
 

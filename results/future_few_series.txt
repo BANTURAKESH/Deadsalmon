@@ -1,0 +1,9 @@
+deadsalmon 0.3.0, 400 tables per number, 60 rows per series that drift, 30% cases. Sound forecasts accused, about 20 expected
+series  usual weights  balanced weights  balanced, 100 shuffles
+     2             32                80                     159
+     3             13                58                     136
+     4              1                38                      90
+     6              2                27                      47
+     8              0                28                      35
+    10              0                28                      37
+    20              0                26                      16

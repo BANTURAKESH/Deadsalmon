@@ -1,0 +1,5 @@
+One pass, 5 against 1 of 8 inflated: p = 0.119
+One pass, 6 against 1 of 8 inflated: p = 0.041
+1 pass(es), true rates 60% and 20%: p < 0.05 in 24% of comparisons
+3 pass(es), true rates 60% and 20%: p < 0.05 in 76% of comparisons
+5 pass(es), true rates 60% and 20%: p < 0.05 in 95% of comparisons

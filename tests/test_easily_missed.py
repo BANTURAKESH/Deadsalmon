@@ -35,7 +35,7 @@ def replay(capsys, folder, *options):
 
 
 def test_no_repeats_on_the_command_line_reaches_the_verdict(files, tmp_path, capsys):
-    files("auc = 0.5")
+    files("auc = 0.5 + 0.02 * (table['outcome'][:20].mean() - 0.5)")
     assert replay(capsys, tmp_path)["verdict"] == "cannot tell"
     assert replay(capsys, tmp_path, "--no-repeats")["verdict"] == "no inflation found"
 

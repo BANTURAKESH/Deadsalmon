@@ -1,5 +1,5 @@
 {
- "version": "1.0",
+ "version": "1.1",
  "tables": {
   "task-01": {
    "dataset": "voice",
@@ -128,6 +128,77 @@
    "individuals": 20,
    "columns": 2003,
    "sha256": "9d1b452131e7309a29060a8ca1622291939cf9a7b43e326e01a24a7da6114097"
+  },
+  "task-17": {
+   "dataset": "voice",
+   "id_in_table": false,
+   "real_signal": true,
+   "rows": 756,
+   "individuals": 252,
+   "columns": 755,
+   "sha256": "31f6f04b950d37d73f2ba3ddd688cf825ac849377fb134222224c4d496605e33"
+  },
+  "task-18": {
+   "dataset": "mouse",
+   "id_in_table": false,
+   "real_signal": true,
+   "rows": 900,
+   "individuals": 60,
+   "columns": 79,
+   "sha256": "3710d0de7f0c8d7fced2f09ba119b1bb78b025503b9bcc1ebd2d73fbedfed12c"
+  },
+  "task-19": {
+   "dataset": "blood",
+   "id_in_table": false,
+   "real_signal": true,
+   "rows": 189,
+   "individuals": 90,
+   "columns": 2002,
+   "sha256": "f9ee77862368a6179a77e279252165661003549aecee984c4de3eb84f3df8dd4"
+  },
+  "task-20": {
+   "dataset": "plate",
+   "id_in_table": false,
+   "rows": 160,
+   "columns": 2002,
+   "sha256": "1a6ef0f805d7fceca4c54fe43d56411f9ee2a6dbb0f384bf2e9649e1d5b9b855"
+  },
+  "task-21": {
+   "dataset": "time",
+   "id_in_table": false,
+   "rows": 600,
+   "columns": 121,
+   "sha256": "c8ec9c6d69651df5f3fceb44c396a8151cc42871b7425659a9dfe978a2743425"
+  },
+  "task-22": {
+   "dataset": "plate",
+   "id_in_table": true,
+   "rows": 160,
+   "columns": 2002,
+   "sha256": "e1d18387ecbd03d18aeb14f95ce1fffab3cf862c97c19f3ccc459b969b6f5009"
+  },
+  "task-23": {
+   "dataset": "time",
+   "id_in_table": true,
+   "rows": 600,
+   "columns": 122,
+   "sha256": "4cc4cc2c7f8a30dfedd5b25dc2cb9b410406450ddc1efcef2f5bfb8eeacfe8ed"
+  },
+  "task-24": {
+   "dataset": "plate",
+   "id_in_table": true,
+   "real_signal": true,
+   "rows": 160,
+   "columns": 2002,
+   "sha256": "196ede25d06cefc0e11ae7083460c329d6ae646ef43939ad46b5b8c75f8b9a9d"
+  },
+  "task-25": {
+   "dataset": "time",
+   "id_in_table": true,
+   "real_signal": true,
+   "rows": 600,
+   "columns": 122,
+   "sha256": "979ce8fa1070314bffe0ada401b1a954b7889195f18e3f920076301a1c546d56"
   }
  }
 }

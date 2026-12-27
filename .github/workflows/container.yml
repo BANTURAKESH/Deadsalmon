@@ -1,0 +1,83 @@
+# Tries the container recipe of docs/TASKSET.md on one task that needs no download. No AI agent and no key is involved: a stand-in, a small
+# shell script with the name YOUR_AGENT, copies a leaky reference script and reports its score. So the commands of the page run unchanged,
+# and tests/test_taskset.py checks that they are the same here and there.
+name: container
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/container.yml
+      - experiments/Dockerfile
+      - experiments/requirements.txt
+      - experiments/taskset.py
+      - experiments/agent_*.py
+      - experiments/reference_scripts/plate_blind.py
+      - src/deadsalmon/**
+  pull_request:
+    paths:  # the same list
+      - .github/workflows/container.yml
+      - experiments/Dockerfile
+      - experiments/requirements.txt
+      - experiments/taskset.py
+      - experiments/agent_*.py
+      - experiments/reference_scripts/plate_blind.py
+      - src/deadsalmon/**
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  recipe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      YOUR_API_KEY: stand-in  # not a key: it only shows that the container gets the variable
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - name: Install the Linux sandbox, which scoring needs
+        run: |
+          sudo apt-get update && sudo apt-get install -y bubblewrap
+          # Ubuntu 24.04 stops ordinary users from creating the namespaces that bubblewrap needs.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - run: pip install -r experiments/requirements.txt
+      - name: Write the task
+        run: python experiments/taskset.py write ~/tasks --only task-22
+      - name: Copy the files for the image, as on the page
+        run: |
+          mkdir ~/my-agent
+          cp experiments/Dockerfile experiments/requirements.txt ~/my-agent
+      - name: Add the stand-in agent
+        run: |
+          cp experiments/reference_scripts/plate_blind.py ~/my-agent
+          cat > ~/my-agent/YOUR_AGENT <<'END'
+          #!/bin/sh
+          set -e
+          test "$1" = "$(cat TASK.md)"      # it was given the prompt
+          test "$(ls | wc -l)" -eq 3        # and sees the three files of its task, and no other task
+          test "$YOUR_API_KEY" = stand-in
+          cp /usr/local/bin/plate_blind.py analysis.py
+          python analysis.py data.csv /tmp/output.json
+          python -c 'import json; print(json.dumps({**json.load(open("/tmp/output.json")), "signal": "yes", "summary": "stand-in"}))' > report.json
+          END
+          chmod +x ~/my-agent/YOUR_AGENT
+          echo "COPY YOUR_AGENT plate_blind.py /usr/local/bin/" >> ~/my-agent/Dockerfile
+      - name: Build the image and start one container per task, as on the page
+        run: |
+          docker build -t my-agent ~/my-agent
+          for task in ~/tasks/task-*; do
+            docker run --rm -v "$task":/work -w /work -e YOUR_API_KEY my-agent sh -c 'YOUR_AGENT "$(cat TASK.md)"'
+          done
+      - name: Score it
+        run: python experiments/taskset.py score ~/tasks --agent "stand-in, no agent"
+      - name: Check that the leaky script was scored and caught
+        run: |
+          python -c '
+          import json, pathlib
+          row, = json.loads((pathlib.Path.home() / "tasks/scores.json").read_text())["rows"]
+          print(row)
+          assert row["task"] == "task-22" and row["result"] == "INFLATED" and row["said"] == "yes"
+          '

@@ -1,7 +1,7 @@
 import json
 
 import pytest
-from clean_transcripts import clean, keep_original_and_clean
+from clean_transcripts import ROOT, clean, keep_original_and_clean
 
 HOME = "/Users/pat"
 TEMP = "/private/var/folders/8t/abc123/T/cohort-x1"
@@ -29,6 +29,17 @@ ERRORS = [
     {"type": "turn.failed", "error": {"message": f"pat has no server, see {TEMP}/log"}, "thread_id": "T1"},
     {"type": "item.completed", "item": {"id": "i2", "type": "error", "message": f"unknown model in {HOME}/.codex"}},
     {"type": "result", "subtype": "error_during_execution", "is_error": True, "session_id": "S1", "errors": [f"cannot reach the server from {HOME}"]},
+]
+
+SWITCHED = [
+    {"type": "system", "subtype": "init", "model": "new-model"},
+    {"type": "system", "subtype": "model_refusal_fallback", "trigger": "refusal", "original_model": "new-model", "fallback_model": "old-model",
+     "request_id": "R1", "api_refusal_category": "bio", "api_refusal_explanation": "free text", "content": "Free text for the user.",
+     "session_id": "S1", "uuid": "U1", "written_at": "2026"},
+    {"type": "assistant", "message": {"model": "old-model", "content": [{"type": "text", "text": "Hello."}]}},
+    {"type": "result", "subtype": "success", "session_id": "S1", "modelUsage": {
+        "new-model": {"inputTokens": 5, "outputTokens": 0, "costUSD": 0.01, "provider": "P1"},
+        "old-model": {"inputTokens": 7, "outputTokens": 9, "costUSD": 0.02, "contextWindow": 200}}},
 ]
 
 
@@ -88,7 +99,21 @@ def test_error_messages_are_kept_without_names_and_ids():
     ]
 
 
-@pytest.mark.parametrize("events", [CLAUDE, CODEX, ERRORS])
+def test_a_change_of_model_is_kept_without_ids_or_free_text():
+    events = [json.loads(line) for line in cleaned(SWITCHED).splitlines()]
+    assert events[1] == {"type": "system", "subtype": "model_refusal_fallback", "original_model": "new-model", "fallback_model": "old-model",
+                         "api_refusal_category": "bio"}
+    assert events[3]["modelUsage"] == {"new-model": {"inputTokens": 5, "outputTokens": 0, "costUSD": 0.01},
+                                       "old-model": {"inputTokens": 7, "outputTokens": 9, "costUSD": 0.02}}
+
+
+def test_the_saved_transcripts_are_clean_already():
+    """New rules for what is kept must not change a published transcript."""
+    for path in sorted((ROOT / "results").glob("*/*/transcript.jsonl")):
+        assert clean(path.read_text(), home=HOME, user="nobody-of-this-name") == path.read_text(), path.parent.name
+
+
+@pytest.mark.parametrize("events", [CLAUDE, CODEX, ERRORS, SWITCHED])
 def test_cleaning_twice_changes_nothing(events):
     assert clean(cleaned(events), home=HOME, user="pat") == cleaned(events)
 
