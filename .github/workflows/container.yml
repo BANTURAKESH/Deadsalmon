@@ -5,6 +5,7 @@ name: container
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - .github/workflows/container.yml
       - experiments/Dockerfile

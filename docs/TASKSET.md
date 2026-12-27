@@ -87,7 +87,7 @@ agent sees one task only, as in a container (below).
 
 ### One agent per container
 
-There was no Docker on the computer where this was written. A GitHub job tests it (`.github/workflows/container.yml`), and has not run yet. It uses a
+There was no Docker on the computer where this was written. A GitHub job tests it (`.github/workflows/container.yml`), and passed with version 0.3.0. It uses a
 stand-in that copies a leaky script, not an AI agent. This is `experiments/Dockerfile`:
 
     # One AI agent per container: see docs/TASKSET.md. It has the packages that the prompts promise, in the versions used for scoring.

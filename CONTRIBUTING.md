@@ -11,7 +11,7 @@ table, real or simulated, and the output you expected. Do not post data about re
     ruff check src tests experiments
     mypy                                    # checks the types in src/deadsalmon
 
-GitHub runs all of these on every push, with Python 3.10, 3.13 and 3.14 on Linux and macOS, 3.12 on Linux, and once with the oldest numpy, scipy and pandas allowed.
+GitHub runs all of these on every push to `main` and every pull request, with Python 3.10, 3.12 and 3.14 on Linux, 3.13 on macOS, and once with the oldest numpy, scipy and pandas allowed.
 
 ## Rules for the library
 

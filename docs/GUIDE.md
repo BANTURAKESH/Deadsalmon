@@ -582,7 +582,7 @@ meant for a container that has no network:
 
     docker run --rm --network none -v "$PWD":/work -w /work YOUR_IMAGE deadsalmon replay analysis.py data.csv --no-sandbox
 
-`.github/workflows/tests.yml` tests both on every push: `sandbox-exec` on macOS and bubblewrap on Ubuntu. The tests only try a few direct ways to write outside the folder or reach the network.
+`.github/workflows/tests.yml` tests both on every push to `main`: `sandbox-exec` on macOS and bubblewrap on Ubuntu. The tests only try a few direct ways to write outside the folder or reach the network.
 
 ## Folds, shuffles and min_inflation
 

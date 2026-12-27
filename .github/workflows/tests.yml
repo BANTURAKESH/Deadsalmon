@@ -1,10 +1,11 @@
 name: tests
 on:
   push:
+    branches: [main]  # a pull request has its own run, so a branch is not tested twice
   pull_request:
   workflow_dispatch:
   schedule:
-    - cron: "17 5 * * 1"  # every Monday, because a new numpy, scipy or scikit-learn can break something without any change here
+    - cron: "17 5 1 * *"  # on the first of each month, because a new numpy, scipy or scikit-learn can break something without any change here
 permissions:
   contents: read
 concurrency:  # a new push stops the run of the one before it on the same branch
@@ -14,13 +15,14 @@ jobs:
   tests:
     strategy:
       fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-        python: ["3.10", "3.13", "3.14"]
+      matrix:  # each version once and one Mac, because a private repository has few free minutes and a Mac uses them up faster
         include:
-          - os: ubuntu-latest
-            python: "3.12"
+          - {os: ubuntu-latest, python: "3.10"}
+          - {os: ubuntu-latest, python: "3.12"}
+          - {os: macos-latest, python: "3.13"}
+          - {os: ubuntu-latest, python: "3.14"}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -39,7 +41,7 @@ jobs:
           command -v bwrap  # stops here if it is missing, because the test would then be skipped, not fail
           python -m pytest -v tests/test_agents.py -k cannot_write_elsewhere
       - run: python -m pytest
-      - name: On Mondays, also stop at warnings that numpy, scipy, pandas or scikit-learn will change something
+      - name: Once a month, also stop at warnings that numpy, scipy, pandas or scikit-learn will change something
         if: github.event_name == 'schedule'
         run: python -m pytest -q -W error::DeprecationWarning -W error::FutureWarning $(sed -n 's/^include tests/tests/p' MANIFEST.in)
 
