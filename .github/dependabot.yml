@@ -4,4 +4,4 @@ updates:
     directory: /
     schedule:
       interval: monthly
-    open-pull-requests-limit: 0  # off while the repository is private, because each pull request starts all tests. Remove this line to turn it on
+    open-pull-requests-limit: 0  # off, because each pull request starts all tests. Remove this line to turn it on

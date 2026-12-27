@@ -29,9 +29,6 @@ It needs Python 3.10 or newer, numpy and scipy. The examples also use scikit-lea
 
     pip install "git+https://github.com/BANTURAKESH/deadsalmon" scikit-learn
 
-The repository is private for now. Until it is public, the demo in the browser does not work, and the command only works for people with access, with
-`git+ssh://git@github.com/` in place of `git+https://github.com/`.
-
 **Your data goes in as it is:** arrays, DataFrames, sparse tables, AnnData objects (`.h5ad`), PyTorch tensors, HuggingFace datasets or a list of molecules
 ([an example of each](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#data-as-you-have-it)).
 

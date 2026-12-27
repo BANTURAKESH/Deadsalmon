@@ -15,7 +15,7 @@ jobs:
   tests:
     strategy:
       fail-fast: false
-      matrix:  # each version once and one Mac, because a private repository has few free minutes and a Mac uses them up faster
+      matrix:  # each version once and one Mac, to keep the runs short
         include:
           - {os: ubuntu-latest, python: "3.10"}
           - {os: ubuntu-latest, python: "3.12"}

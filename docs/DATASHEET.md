@@ -83,8 +83,8 @@ cleaned, and what each column of `results/runs.csv` means. This is what it leave
   and `womb`, which state no licence.
 - **Licence.** The [MIT licence](../LICENSE) covers the scripts, answers, scores and transcripts, but not the rows of the datasets inside them. Those keep
   the terms of their source, in the table above.
-- **Not decided: whether to publish the transcripts with rows from those three datasets.** The rows are also in the git history, so taking them out of
-  the current files alone would not remove them.
+- **The owner of this project decided on 2026-12-27 to publish the transcripts with those rows.** They are short pieces of tables that anyone can download
+  from the source. Gene names and the IDs of people are replaced. If you made one of these datasets and want them taken out, please open an issue.
 - **Corrections.** A saved run is not edited. If something about it turns out to be wrong, the pages say so with the date, and a new result gets a new
   file. An example is at the top of the [benchmark](BENCHMARK.md): another model than the requested one answered 14 runs.
 

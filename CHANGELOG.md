@@ -24,7 +24,7 @@ before for the same seed, and benchmark scores are unchanged.
 - **AnnData objects and PyTorch tensors, also on a graphics card, are taken as they are, and the library's own checks now look inside them.** Before, one individual under two IDs went
   unnoticed in them, although a plain array with the same numbers got a warning. A part of an AnnData object, passed whole, also reached the pipeline with all its rows. The guide has [an example for each format](docs/GUIDE.md#data-as-you-have-it).
   Hidden values of a masked array count as missing. The checks no longer read datasets that load their rows when asked, such as image files.
-- The README opens with a picture of the first example, and with a [demo](docs/demo.ipynb) that runs in the browser once the repository is public.
+- The README opens with a picture of the first example, and with a [demo](docs/demo.ipynb) that runs in the browser.
 
 **Code that ran with 0.2.0 can behave differently**
 - **With `strata` and a number as `chance`, a clean result is now "cannot tell".** Shuffling within sites can push sound scores below chance, which hid large leaks. Pass a baseline as `chance`.
