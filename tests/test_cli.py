@@ -390,7 +390,7 @@ def test_the_defaults_are_the_documented_ones():
     assert given == {
         "command": "replay", "script": "a.py", "data": "b.csv", "outcome": "outcome", "groups": None, "infer_groups": False, "no_repeats": False,
         "strata": None, "order": None, "hide": [], "score": "auc", "lower_is_better": False, "chance": None, "baseline": None, "n_null": 20,
-        "min_inflation": None, "timeout": 180, "jobs": 4, "seed": 0, "json": False, "fail_if_inflated": False, "no_sandbox": False, "beside": []}
+        "min_inflation": None, "timeout": 180, "jobs": 4, "seed": 0, "checkpoint": None, "json": False, "fail_if_inflated": False, "strict": False, "no_sandbox": False, "beside": []}
 
 
 ERROR = """

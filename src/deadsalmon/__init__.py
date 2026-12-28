@@ -1,4 +1,4 @@
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 from .baseline import TrustedCV, trusted_cv
 from .core import AuditResult, audit, shuffle_labels

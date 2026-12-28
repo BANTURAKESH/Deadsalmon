@@ -1,6 +1,6 @@
 """Few individuals, or very uneven ones, when the chance level comes from `trusted_cv`.
 
-    python experiments/few_individuals_baseline.py       # a few minutes; saves results/few_individuals_baseline.txt
+    python experiments/few_individuals_baseline.py       # a few minutes; saves results/few_individuals_baseline_VERSION.txt
 
 Few: the tables of few_individuals.py, scored on AUC, with 10 rows per individual. `trusted_cv` picks its folds from the outcomes, so when there are few ways to
 hand the outcomes out, repeated outcomes repeat their score, and 20 shuffles say less than they seem to. Since 0.3.0, `audit` calls nothing
@@ -22,7 +22,7 @@ from sklearn.model_selection import GroupKFold, StratifiedGroupKFold, cross_val_
 
 from deadsalmon import __version__, audit, trusted_cv
 
-FEW, UNEVEN, SAVED = 400, 400, first.ROOT / "results/few_individuals_baseline.txt"
+FEW, UNEVEN, SAVED = 400, 400, first.ROOT / f"results/few_individuals_baseline_{__version__}.txt"
 WAYS = ("trusted_cv", "scikit-learn, same folds", "scikit-learn, new names")
 
 

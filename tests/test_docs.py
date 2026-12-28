@@ -17,6 +17,7 @@ import scipy.sparse
 
 import deadsalmon
 from deadsalmon.agents import replay_audit
+from deadsalmon.testing import assert_not_inflated
 
 ROOT = Path(__file__).parents[1]
 README, GUIDE, TUTORIAL, API = (ROOT / name for name in ("README.md", "docs/GUIDE.md", "docs/TUTORIAL.md", "docs/API.md"))
@@ -38,7 +39,8 @@ def guide(part, kind="python"):
 
 SCRIPT, BASELINE = guide("cross_validate("), guide('groups=table["patient_id"]')
 TABLE, CELLS, POOL, FORMATS = guide("data.csv"), guide("TruncatedSVD"), guide("ProcessPoolExecutor"), guide("SDMolSupplier")
-APART = SCRIPT, BASELINE, TABLE, CELLS, POOL, FORMATS  # these are files of their own, and have tests of their own
+OWN_TABLE, = (block for block in blocks(README) if "patients.csv" in block)
+APART = SCRIPT, BASELINE, TABLE, CELLS, POOL, FORMATS, OWN_TABLE  # these are files of their own, and have tests of their own
 
 
 def words(text):
@@ -108,7 +110,8 @@ def test_the_demo_keeps_no_trace_of_the_computer_that_ran_it():
 def test_the_picture_at_the_top_shows_the_two_audits_of_the_page():
     page = README.read_text()
     alt = re.search(r"!\[(Two pipelines.*?)\]", page)[1]
-    means = [f"{float(mean):.2f}" for mean in re.findall(r"^(?:inflated|no inflation found): (0\.\d+) on average", page, flags=re.M)]
+    means = re.findall(r"^(?:leaky|repaired): .*on shuffled outcomes (0\.\d\d) ->", page, flags=re.M)
+    assert len(means) == 2
     assert re.findall(r"mean AUC of (0\.\d\d)", alt) == means
     picture = (ROOT / "docs/quickstart.svg").read_text()
     groups = re.findall(r'<g id="(dots-[^"]+)">(.*?)</g>\s*</g>', picture, flags=re.S)
@@ -210,14 +213,39 @@ def test_the_guide_has_no_other_format():
     assert len(PARTS) == 6
 
 
-def test_the_three_lines_at_the_top_give_a_result(capsys):
-    short, = blocks(README, "py")
-    assert len(short.splitlines()) == 3
-    names = {"__name__": "page"}
-    exec(blocks(README)[0], names)
-    capsys.readouterr()
-    exec(short, names | {"my_pipeline": names["leaky"]})
-    assert capsys.readouterr().out.startswith("inflated: 0.893")
+SOUND = "return trusted_cv(model, scoring=\"roc_auc\", groups=person)(X, y)"
+LEAKY = "from sklearn.model_selection import cross_val_score; return cross_val_score(model, X, y, cv=5, scoring=\"roc_auc\").mean()"
+
+
+@pytest.mark.parametrize("rows, analysis, said", [(4, SOUND, "no inflation found"), (4, LEAKY, "inflated"), (1, SOUND, "no inflation found")])
+def test_the_example_with_your_own_table_takes_a_table_with_gaps_and_text(rows, analysis, said, tmp_path, capsys, monkeypatch):
+    person = np.repeat(np.arange(60), rows)
+    rng = np.random.default_rng(0)
+    table = pd.DataFrame(rng.normal(size=(60, 30))[person] + rng.normal(size=(60 * rows, 30)) / 10)
+    table = table.mask(rng.random(table.shape) < 0.01).assign(patient=[f"p{i}" for i in person], disease=np.where(person % 2, "yes", "no"), note="text")
+    table.sample(frac=1, random_state=0).to_csv(tmp_path / "patients.csv", index=False)
+    monkeypatch.chdir(tmp_path)
+    assert SOUND in OWN_TABLE
+    names = {}
+    exec(OWN_TABLE.replace(SOUND, analysis), names)
+    unused, verdict, *_ = capsys.readouterr().out.splitlines()
+    assert unused == "Not used, because they are not numbers: note" and verdict.startswith(said)
+    assert names["X"].shape == (60 * rows, 30)
+
+
+@pytest.mark.parametrize("leaks", [False, True])
+def test_the_example_for_automated_tests_fails_only_for_a_leak(leaks):
+    example, = blocks(README, "py")
+    X = np.random.default_rng(0).normal(size=(40, 5))
+    names = {"audit": deadsalmon.audit, "X": X, "y": np.repeat([0, 1], 20), "person": np.arange(40)}
+    random = np.random.default_rng(0)
+    names["my_pipeline"] = lambda X, y: random.uniform(0.4, 0.6) + 0.4 * leaks
+    exec(example, names)
+    if leaks:
+        with pytest.raises(AssertionError, match="inflated"):
+            names["test_the_analysis_does_not_leak"]()
+    else:
+        names["test_the_analysis_does_not_leak"]()
 
 
 def test_the_example_with_processes_runs_as_a_file(tmp_path):
@@ -292,7 +320,7 @@ def documented(name):
 
 
 @pytest.mark.parametrize("function", [
-    *(each for name in deadsalmon.__all__ if inspect.isfunction(each := getattr(deadsalmon, name))), replay_audit], ids=lambda each: each.__name__)
+    *(each for name in deadsalmon.__all__ if inspect.isfunction(each := getattr(deadsalmon, name))), replay_audit, assert_not_inflated], ids=lambda each: each.__name__)
 def test_every_parameter_is_on_the_page_of_all_functions_with_its_default(function):
     parameters = inspect.signature(function).parameters.values()
     names, defaults = documented(function.__name__)

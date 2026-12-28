@@ -7,7 +7,10 @@ on:
 permissions:
   contents: read
 jobs:
+  test:
+    uses: ./.github/workflows/tests.yml  # nothing is built or published if a test fails
   build:
+    needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

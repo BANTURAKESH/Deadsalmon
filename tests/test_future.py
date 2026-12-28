@@ -261,17 +261,17 @@ def test_holding_out_whole_series_with_balanced_folds_is_not_accused(rows):
     assert not check_future(held_out, X, outcome, order=np.tile(np.arange(rows), 40), groups=series).moved
 
 
-@pytest.mark.parametrize("call", [4, 6, 8, 10, 12])
+@pytest.mark.parametrize("call", [6, 8, 10, 12, 14])
 def test_one_different_answer_in_any_repeat_is_enough_to_drop_an_accusation(call):
-    """Calls 1 and 2 give the same labels, 3 and 4 other later ones, and then each kind comes back four times."""
+    """Calls 1 and 2 give the same labels, 3 to 6 other later ones, and then each kind comes back four times."""
     calls = []
 
     def leaks_but_slips_once(X, y):
         calls.append(1)
-        return np.full(n, y[190:].mean() + y[199]) + (len(calls) == call and call > 4)
+        return np.full(n, y[190:].mean() + y[199]) + (len(calls) == call and call > 6)
 
     found = check_future(leaks_but_slips_once, slow, np.arange(n) * 1.0, order=time)
-    assert found.moved is None if call > 4 else found.moved
+    assert found.moved is None if call > 6 else found.moved
 
 
 def test_a_series_of_three_rows_can_be_checked_if_its_first_row_is_predicted():

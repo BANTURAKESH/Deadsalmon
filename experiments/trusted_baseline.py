@@ -1,6 +1,6 @@
 """Is `trusted_cv` a fair comparison for scores other than AUC? It must clear sound analyses and still expose leaks.
 
-    python experiments/trusted_baseline.py       # a few minutes; saves results/trusted_baseline.txt
+    python experiments/trusted_baseline.py       # a few minutes; saves results/trusted_baseline_VERSION.txt
 
 Limits set before the first run: over all cases, at most 6.5% of sound analyses flagged, and at most 9% in any one case.
 A first version of `trusted_cv` gave each fold the same number of people, not of rows. It was stopped after flagging 20 of 200 sound analyses for
@@ -33,7 +33,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from deadsalmon import __version__, audit, trusted_cv  # noqa: E402
 
-SAVED, TABLES = ROOT / "results/trusted_baseline.txt", 200
+SAVED, TABLES = ROOT / f"results/trusted_baseline_{__version__}.txt", 200
 SCORES = ("accuracy", "f1", "average_precision", "r2", "neg_mean_absolute_error")
 
 

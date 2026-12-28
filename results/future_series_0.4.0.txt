@@ -1,0 +1,204 @@
+deadsalmon 0.4.0, 400 tables per row, 20 shuffles
+series x rows  outcome     forecast                model          accused  by a change  refused
+ 200 x 2       coin flips  past of all series      linear               0            0      400
+ 200 x 2       coin flips  past of all series      nearest rows         0            0      400
+ 200 x 2       coin flips  own average so far                           0            0      400
+ 200 x 2       coin flips  opposite of it                               0            0      400
+ 200 x 2       coin flips  other series            linear               2            0        0
+ 200 x 2       coin flips  other series            nearest rows        12            0        0
+ 200 x 2       coin flips  other series, balanced  linear              21            0        0
+ 200 x 2       coin flips  other series, balanced  nearest rows        27            0        0
+ 200 x 2       coin flips  single rows             linear             400            0        0
+ 200 x 2       coin flips  single rows             nearest rows       400            0        0
+ 200 x 2       coin flips  single rows, random     linear             400            0        0
+ 200 x 2       coin flips  single rows, random     nearest rows       400            0        0
+ 200 x 2       coin flips  average of its series                      400            0        0
+ 200 x 2       coin flips  next outcome                               400            0        0
+ 200 x 2       10% cases   past of all series      linear               0            0      400
+ 200 x 2       10% cases   past of all series      nearest rows         0            0      400
+ 200 x 2       10% cases   own average so far                           0            0      400
+ 200 x 2       10% cases   opposite of it                               0            0      400
+ 200 x 2       10% cases   other series            linear               5            0        0
+ 200 x 2       10% cases   other series            nearest rows         7            0        0
+ 200 x 2       10% cases   other series, balanced  linear              27            0        0
+ 200 x 2       10% cases   other series, balanced  nearest rows        21            0        0
+ 200 x 2       10% cases   single rows             linear             400            0        0
+ 200 x 2       10% cases   single rows             nearest rows       400            0        0
+ 200 x 2       10% cases   single rows, random     linear             400            0        0
+ 200 x 2       10% cases   single rows, random     nearest rows       400            0        0
+ 200 x 2       10% cases   average of its series                      400            0        0
+ 200 x 2       10% cases   next outcome                               400            0        0
+ 200 x 2       numbers     past of all series      linear               0            0      400
+ 200 x 2       numbers     past of all series      nearest rows         0            0      400
+ 200 x 2       numbers     own average so far                           0            0      400
+ 200 x 2       numbers     opposite of it                               0            0      400
+ 200 x 2       numbers     other series            linear               6            0        0
+ 200 x 2       numbers     other series            nearest rows        10            0        0
+ 200 x 2       numbers     single rows             linear             400            0        0
+ 200 x 2       numbers     single rows             nearest rows       400            0        0
+ 200 x 2       numbers     single rows, random     linear             400            0        0
+ 200 x 2       numbers     single rows, random     nearest rows       400            0        0
+ 200 x 2       numbers     average of its series                      400            0        0
+ 200 x 2       numbers     next outcome                               400            0        0
+ 100 x 3       coin flips  past of all series      linear              14            0        0
+ 100 x 3       coin flips  past of all series      nearest rows        19            0        0
+ 100 x 3       coin flips  own average so far                          20            0        0
+ 100 x 3       coin flips  opposite of it                              23            0        0
+ 100 x 3       coin flips  other series            linear               0            0        0
+ 100 x 3       coin flips  other series            nearest rows        11            0        0
+ 100 x 3       coin flips  other series, balanced  linear              20            0        0
+ 100 x 3       coin flips  other series, balanced  nearest rows        21            0        0
+ 100 x 3       coin flips  single rows             linear             400          400        0
+ 100 x 3       coin flips  single rows             nearest rows       400          281        0
+ 100 x 3       coin flips  single rows, random     linear             400            0        0
+ 100 x 3       coin flips  single rows, random     nearest rows       400            0        0
+ 100 x 3       coin flips  average of its series                      400            0        0
+ 100 x 3       coin flips  next outcome                               400          400        0
+ 100 x 3       10% cases   past of all series      linear              17            0        0
+ 100 x 3       10% cases   past of all series      nearest rows        21            0        0
+ 100 x 3       10% cases   own average so far                          18            0        0
+ 100 x 3       10% cases   opposite of it                              35            0        0
+ 100 x 3       10% cases   other series            linear               5            0        0
+ 100 x 3       10% cases   other series            nearest rows         8            0        0
+ 100 x 3       10% cases   other series, balanced  linear              14            0        0
+ 100 x 3       10% cases   other series, balanced  nearest rows        18            0        0
+ 100 x 3       10% cases   single rows             linear             400          400        0
+ 100 x 3       10% cases   single rows             nearest rows       400          257        0
+ 100 x 3       10% cases   single rows, random     linear             400            0        0
+ 100 x 3       10% cases   single rows, random     nearest rows       400            0        0
+ 100 x 3       10% cases   average of its series                      400            0        0
+ 100 x 3       10% cases   next outcome                               400          400        0
+ 100 x 3       numbers     past of all series      linear              25            0        0
+ 100 x 3       numbers     past of all series      nearest rows        22            0        0
+ 100 x 3       numbers     own average so far                          19            0        0
+ 100 x 3       numbers     opposite of it                              19            0        0
+ 100 x 3       numbers     other series            linear               3            0        0
+ 100 x 3       numbers     other series            nearest rows         3            0        0
+ 100 x 3       numbers     single rows             linear             400          400        0
+ 100 x 3       numbers     single rows             nearest rows       400          400        0
+ 100 x 3       numbers     single rows, random     linear             400            0        0
+ 100 x 3       numbers     single rows, random     nearest rows       400            0        0
+ 100 x 3       numbers     average of its series                      400            0        0
+ 100 x 3       numbers     next outcome                               400          400        0
+  60 x 5       coin flips  past of all series      linear              18            0        0
+  60 x 5       coin flips  past of all series      nearest rows        21            0        0
+  60 x 5       coin flips  own average so far                          23            0        0
+  60 x 5       coin flips  opposite of it                              28            0        0
+  60 x 5       coin flips  other series            linear               3            0        0
+  60 x 5       coin flips  other series            nearest rows        11            0        0
+  60 x 5       coin flips  other series, balanced  linear              14            0        0
+  60 x 5       coin flips  other series, balanced  nearest rows        23            0        0
+  60 x 5       coin flips  single rows             linear             400          400        0
+  60 x 5       coin flips  single rows             nearest rows       400          400        0
+  60 x 5       coin flips  single rows, random     linear             400            0        0
+  60 x 5       coin flips  single rows, random     nearest rows       400            0        0
+  60 x 5       coin flips  average of its series                      400            0        0
+  60 x 5       coin flips  next outcome                               400          400        0
+  60 x 5       10% cases   past of all series      linear              12            0        0
+  60 x 5       10% cases   past of all series      nearest rows        15            0        0
+  60 x 5       10% cases   own average so far                          12            0        0
+  60 x 5       10% cases   opposite of it                              25            0        0
+  60 x 5       10% cases   other series            linear               1            0        0
+  60 x 5       10% cases   other series            nearest rows         5            0        0
+  60 x 5       10% cases   other series, balanced  linear              10            0        0
+  60 x 5       10% cases   other series, balanced  nearest rows        14            0        0
+  60 x 5       10% cases   single rows             linear             400          400        0
+  60 x 5       10% cases   single rows             nearest rows       400          400        0
+  60 x 5       10% cases   single rows, random     linear             400            0        0
+  60 x 5       10% cases   single rows, random     nearest rows       400            0        0
+  60 x 5       10% cases   average of its series                      400            0        0
+  60 x 5       10% cases   next outcome                               400          400        0
+  60 x 5       numbers     past of all series      linear              20            0        0
+  60 x 5       numbers     past of all series      nearest rows        19            0        0
+  60 x 5       numbers     own average so far                          20            0        0
+  60 x 5       numbers     opposite of it                              20            0        0
+  60 x 5       numbers     other series            linear               7            0        0
+  60 x 5       numbers     other series            nearest rows         7            0        0
+  60 x 5       numbers     single rows             linear             400          400        0
+  60 x 5       numbers     single rows             nearest rows       400          400        0
+  60 x 5       numbers     single rows, random     linear             400            0        0
+  60 x 5       numbers     single rows, random     nearest rows       400            0        0
+  60 x 5       numbers     average of its series                      400            0        0
+  60 x 5       numbers     next outcome                               400          400        0
+  20 x 20      coin flips  past of all series      linear              17            0        0
+  20 x 20      coin flips  past of all series      nearest rows        17            0        0
+  20 x 20      coin flips  own average so far                          23            0        0
+  20 x 20      coin flips  opposite of it                              25            0        0
+  20 x 20      coin flips  other series            linear               2            0        0
+  20 x 20      coin flips  other series            nearest rows         9            0        0
+  20 x 20      coin flips  other series, balanced  linear               9            0        0
+  20 x 20      coin flips  other series, balanced  nearest rows        10            0        0
+  20 x 20      coin flips  single rows             linear             400          400        0
+  20 x 20      coin flips  single rows             nearest rows       400          400        0
+  20 x 20      coin flips  single rows, random     linear             400            0        0
+  20 x 20      coin flips  single rows, random     nearest rows       400            0        0
+  20 x 20      coin flips  average of its series                      400            0        0
+  20 x 20      coin flips  next outcome                               400          400        0
+  20 x 20      10% cases   past of all series      linear              17            0        0
+  20 x 20      10% cases   past of all series      nearest rows        14            0        0
+  20 x 20      10% cases   own average so far                          19            0        0
+  20 x 20      10% cases   opposite of it                              27            0        0
+  20 x 20      10% cases   other series            linear               1            0        0
+  20 x 20      10% cases   other series            nearest rows         5            0        0
+  20 x 20      10% cases   other series, balanced  linear               6            0        0
+  20 x 20      10% cases   other series, balanced  nearest rows         9            0        0
+  20 x 20      10% cases   single rows             linear             400          400        0
+  20 x 20      10% cases   single rows             nearest rows       400          400        0
+  20 x 20      10% cases   single rows, random     linear             400            0        0
+  20 x 20      10% cases   single rows, random     nearest rows       400            0        0
+  20 x 20      10% cases   average of its series                      400            0        0
+  20 x 20      10% cases   next outcome                               400          400        0
+  20 x 20      numbers     past of all series      linear              11            0        0
+  20 x 20      numbers     past of all series      nearest rows        17            0        0
+  20 x 20      numbers     own average so far                          16            0        0
+  20 x 20      numbers     opposite of it                              17            0        0
+  20 x 20      numbers     other series            linear               4            0        0
+  20 x 20      numbers     other series            nearest rows        12            0        0
+  20 x 20      numbers     single rows             linear             400          400        0
+  20 x 20      numbers     single rows             nearest rows       400          400        0
+  20 x 20      numbers     single rows, random     linear             400            0        0
+  20 x 20      numbers     single rows, random     nearest rows       400            0        0
+  20 x 20      numbers     average of its series                      400            0        0
+  20 x 20      numbers     next outcome                               400          400        0
+   5 x 100     coin flips  past of all series      linear              18            0        0
+   5 x 100     coin flips  past of all series      nearest rows        21            0        0
+   5 x 100     coin flips  own average so far                          20            0        0
+   5 x 100     coin flips  opposite of it                              26            0        0
+   5 x 100     coin flips  other series            linear              19            0        0
+   5 x 100     coin flips  other series            nearest rows         7            0        0
+   5 x 100     coin flips  other series, balanced  linear              19            0        0
+   5 x 100     coin flips  other series, balanced  nearest rows         7            0        0
+   5 x 100     coin flips  single rows             linear             400          400        0
+   5 x 100     coin flips  single rows             nearest rows       400          400        0
+   5 x 100     coin flips  single rows, random     linear             400            0        0
+   5 x 100     coin flips  single rows, random     nearest rows       332            0        0
+   5 x 100     coin flips  average of its series                      400            0        0
+   5 x 100     coin flips  next outcome                               400          400        0
+   5 x 100     10% cases   past of all series      linear              14            0        0
+   5 x 100     10% cases   past of all series      nearest rows        19            0        0
+   5 x 100     10% cases   own average so far                          19            0        0
+   5 x 100     10% cases   opposite of it                              26            0        0
+   5 x 100     10% cases   other series            linear              13            0        0
+   5 x 100     10% cases   other series            nearest rows         5            0        0
+   5 x 100     10% cases   other series, balanced  linear              13            0        0
+   5 x 100     10% cases   other series, balanced  nearest rows         5            0        0
+   5 x 100     10% cases   single rows             linear             400          400        0
+   5 x 100     10% cases   single rows             nearest rows       400          400        0
+   5 x 100     10% cases   single rows, random     linear             400            0        0
+   5 x 100     10% cases   single rows, random     nearest rows       329            0        0
+   5 x 100     10% cases   average of its series                      400            0        0
+   5 x 100     10% cases   next outcome                               400          400        0
+   5 x 100     numbers     past of all series      linear              12            0        0
+   5 x 100     numbers     past of all series      nearest rows        27            0        0
+   5 x 100     numbers     own average so far                          13            0        0
+   5 x 100     numbers     opposite of it                              38            0        0
+   5 x 100     numbers     other series            linear              20            0        0
+   5 x 100     numbers     other series            nearest rows        10            0        0
+   5 x 100     numbers     single rows             linear             400          400        0
+   5 x 100     numbers     single rows             nearest rows       400          400        0
+   5 x 100     numbers     single rows, random     linear             400            0        0
+   5 x 100     numbers     single rows, random     nearest rows       336            0        0
+   5 x 100     numbers     average of its series                      400            0        0
+   5 x 100     numbers     next outcome                               400          400        0
+1. Sound: 3.8% accused on average (limit 6%), at most 9.5% in a row (limit 10%): passed
+2. Leaky, random numbers fixed: at least 100.0% found (limit 95%): passed

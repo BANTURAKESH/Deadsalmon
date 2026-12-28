@@ -1,6 +1,6 @@
 """What does scikit-learn's cv=5 do on a table sorted by site? It never shuffles, so its folds are blocks of sites.
 
-    python experiments/sorted_tables.py       # a few minutes; saves results/sorted_tables.txt
+    python experiments/sorted_tables.py       # a few minutes; saves results/sorted_tables_VERSION.txt
 
 200 tables without signal per row of the result: 5 sites of 40 different people, 20 features, 20 shuffles. Each site has its own level in every
 feature. No limits were set: an AI review had found this, and this measures it. The same analysis is audited three times: with cv=5 on the sorted
@@ -28,7 +28,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from deadsalmon import __version__, audit, trusted_cv  # noqa: E402
 
-SAVED, TABLES = ROOT / "results/sorted_tables.txt", 200
+SAVED, TABLES = ROOT / f"results/sorted_tables_{__version__}.txt", 200
 CASES = [("roc_auc", "sound", 1.0), ("roc_auc", "sound", 2.0), ("f1", "sound", 1.0), ("r2", "sound", 1.0), ("r2", "small", 1.0), ("r2", "leaky", 1.0)]
 
 

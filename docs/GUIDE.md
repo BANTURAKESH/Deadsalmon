@@ -8,7 +8,7 @@ Contents: [data as you have it](#data-as-you-have-it) · [scores other than AUC]
 [tuning](#tuning-with-gridsearchcv) · [more than two classes](#more-than-two-classes) · [sites](#several-sites-or-batches) ·
 [outcome changes within a person](#an-outcome-that-changes-within-a-person) · [leaving one out](#leaving-out-one-person-or-site-at-a-time) · [one test set](#one-training-and-one-test-set) · [time series](#time-series) · [single cells](#single-cell-data) ·
 [no IDs](#if-you-have-no-ids) · [command line](#check-a-script-from-the-command-line) · [folds and shuffles](#folds-shuffles-and-min_inflation) ·
-[running faster](#running-faster) · [how it works](#how-it-works) · [common messages](#common-messages) · [can your check fail?](#can-your-check-fail) · [for your paper](#for-your-paper)
+[running faster](#running-faster) · [automated tests](#in-automated-tests) · [how it works](#how-it-works) · [common messages](#common-messages) · [can your check fail?](#can-your-check-fail) · [for your paper](#for-your-paper)
 
 ```python
 import numpy as np
@@ -54,7 +54,7 @@ file and column names, take the part you need, and then run `audit(my_pipeline, 
 import pandas as pd
 
 table = pd.read_csv("patients.csv")
-X, y, groups = table.drop(columns=["disease", "patient"]), table["disease"], table["patient"]
+X, y, groups = table.drop(columns=["disease", "patient"]).select_dtypes("number"), table["disease"], table["patient"]
 
 # An .h5ad file. Your function gets an AnnData object, with the counts in X.X
 import anndata
@@ -90,6 +90,9 @@ X = np.arange(len(y))
   there, such as choosing marker genes by `X.obs["disease"]`, the audit can miss a leak in that step. Start your function with `X.obs["disease"] = y`: it gets its own copy,
   so your data stays as it is.
 - **The same goes for steps done before.** If the file holds features that were chosen, or a model that was trained, with the outcomes, the audit cannot see that.
+- **`select_dtypes("number")` keeps the columns that hold numbers.** Most models also refuse gaps: put `SimpleImputer()` first in yours, as on [the front page](../README.md#now-your-own-table). Row numbers
+  and other IDs are numbers too, so drop them by name.
+- **`trusted_cv` needs one table.** If your data is an AnnData object or a dict, and the model does not take the table out itself, say how to get it: `trusted_cv(..., features=lambda cells: cells.X)`.
 - **Several rows with the same molecule belong together, as above, and need one outcome.** If two measurements disagree, settle on one or drop that molecule first, or `audit` stops
   with "labels vary within a group". Molecules that only resemble each other are not covered. If you split by scaffold, do that inside your function, and keep the molecule as `groups`.
 - **Some of the library's own checks need a table of numbers**, such as the warning when one individual seems to have two IDs. They look inside arrays, DataFrames, sparse
@@ -98,7 +101,7 @@ X = np.arange(len(y))
 
 ## Scores other than AUC
 
-Without signal, ROC AUC and balanced accuracy are 0.5 for two classes. For plain accuracy, F1, average precision, R² and errors, the score without signal depends
+Without signal, balanced accuracy and a ROC AUC that is averaged over the folds are 0.5 for two classes. **One AUC for the predictions of all folds together is lower**, see `pooled` below. For plain accuracy, F1, average precision, R² and errors, the score without signal depends
 on the data and the model. So pass a function as `chance`: a cross-validation that you trust. `audit` scores it on the same shuffled outcomes.
 `trusted_cv` makes one from a scikit-learn model.
 
@@ -121,24 +124,17 @@ print(result.verdict, round(result.inflation, 2))  # inflated 0.45
   5 folds unless you pass `folds`, and averages the score over the folds.
 - **Do not pass the pipeline you are checking.** A mistake that both share cancels out and stays unseen. For the same reason, put every step that uses the outcome
   inside `model`, and pass `groups` to `trusted_cv` too. `audit` refuses a `trusted_cv` without them when it has groups itself.
-- **If your analysis pools its predictions**, scoring all rows at once, the baseline has to do the same. `trusted_cv` averages over the folds, so write the baseline yourself:
-  `pooled` below.
+- **If your analysis pools its predictions**, scoring all rows at once, pass `pooled=True` to `trusted_cv`, with the `folds` of your analysis, and `balanced=False` for `KFold` and `GroupKFold`. **This holds for ROC AUC too.** Each fold's model leans away from the outcomes it is tested on, so
+  a pooled AUC is below 0.5 without signal. Against 0.5, a small leak [was cleared in many tables](VALIDATION.md#one-auc-for-all-folds-together).
 - **If some patients have many more rows than others**, scikit-learn's group folds hardly change between calls, and 11% to 16% of sound analyses were flagged ([how often](VALIDATION.md#few-or-uneven-individuals-with-the-ready-made-baseline)). Use `trusted_cv` as
   the analysis too, as in the [single-cell recipe](#single-cell-data). If it is also the `chance`, give one of the two another `seed`, or both get the same folds.
+  If the outcome also [changes within a person](#an-outcome-that-changes-within-a-person), it was 15% to 18%.
 - With these settings right, `trusted_cv` flagged 5.1% of 3,000 sound analyses in [our simulations](VALIDATION.md#the-ready-made-baseline).
 - **A dummy model that ignores the features is the wrong baseline.** It gets sound pipelines flagged for F1 and average precision, and hides leaks in R² and,
   with unequal classes, in accuracy ([how often](VALIDATION.md#scores-other-than-auc)).
 - Some scores, such as F1, need the outcome as 0 and 1. For text, pass `(y == "sick").astype(int)`.
 - With two classes you can check your own baseline first: let it score `roc_auc`, and audit that with `chance=0.5`.
 - **For accuracy with two classes, `scoring="balanced_accuracy"` with `chance=0.5` avoids all this.** scikit-learn scores plain accuracy unless you pass `scoring`.
-
-```python
-def pooled(X, y):  # a baseline for an analysis that scores all predictions at once
-    number = np.unique(patient, return_inverse=True)[1]  # any IDs, as 0, 1, 2, ...
-    folds = rng.permutation(number.max() + 1)[number]  # the patients under new numbers, so every call gets new folds
-    guess = cross_val_predict(model, X, y, groups=folds, cv=StratifiedGroupKFold(5), method="predict_proba")[:, 1]
-    return average_precision_score(y, guess)
-```
 
 **Several scores of one analysis:** each needs its own audit, but not its own training. Keep the scores of each call, and use the same `seed`, so that every audit meets the same shuffles:
 
@@ -153,8 +149,12 @@ def several(X, y):  # all scores of one training, as a dict
     return known[y.tobytes()]
 
 
-first = audit(lambda X, y: several(X, y)["auc"], genes, rare, groups=patient, chance=0.5)
-second = audit(lambda X, y: several(X, y)["precision"], genes, rare, groups=patient, chance=pooled)
+def pooled(score):  # both scores are for the predictions of all folds together
+    return trusted_cv(model, scoring=score, groups=patient, pooled=True)
+
+
+first = audit(lambda X, y: several(X, y)["auc"], genes, rare, groups=patient, chance=pooled("roc_auc"))
+second = audit(lambda X, y: several(X, y)["precision"], genes, rare, groups=patient, chance=pooled("average_precision"))
 print(len(known))  # 21
 ```
 
@@ -188,10 +188,10 @@ def whole_patients(X, y):  # the same model and score, but each patient stays in
 
 
 result = audit(split_rows, voice, age, groups=patient, chance=whole_patients)
-print(result.verdict, round(result.inflation, 1))  # inflated 6.3
+print(result.verdict, round(result.inflation, 1))  # inflated 5.8
 ```
 
-`inflation` is in the units of the score: on shuffled ages, the leaky split looks 6.3 years better than the trusted one. Without `shuffle`, scikit-learn's `KFold`
+`inflation` is in the units of the score: on shuffled ages, the leaky split looks 5.8 years better than the trusted one. Without `shuffle`, scikit-learn's `KFold`
 takes the rows as they stand, so a table sorted by person can hide this leak until someone reorders it.
 
 The same mistake with scikit-learn models, once for F1 and once for an error:
@@ -231,7 +231,7 @@ def best_of_nine(X, y):
 
 
 result = audit(best_of_nine, person_rows, half, check_groups=False, chance=0.5)
-print(result.verdict, round(result.inflation, 2))  # inflated 0.04
+print(result.verdict, round(result.inflation, 2))  # inflated 0.05
 ```
 
 The repair is to score the whole search on rows it has not seen: `cross_val_score(search, X, y, ...)`. That search is also what belongs in `trusted_cv`.
@@ -270,14 +270,17 @@ print(audit(diagnose, scan, case, check_groups=False, chance=0.5))
 ```
 
 ```text
-no inflation found: 0.480 on average over 20 shuffles, where chance is 0.500. Real labels: 0.679 (p = 0.048).
-With 20 shuffles, inflation up to +0.010 cannot be ruled out.
+no inflation found: 0.505 on average over 20 shuffles, where chance is 0.500. Real labels: 0.655 (p = 0.048).
+With 20 shuffles, the average inflation on this table is at most about +0.026 (one-sided 95% limit).
 This trusts that every row is a different individual. Several rows of one individual would hide a leak.
 This also trusts that the score is 0.500 without signal. Too high a number hides a leak.
-Neighbouring rows look alike, as in a table sorted by site. Folds that take the rows in blocks, such as cv=5, can hide a leak then. If yours
-do, shuffle them and run the audit again.
-The real labels do score better. A feature that gives the outcome away does that too, and this audit cannot see it. So does a step that used
-the outcome before the audit, such as choosing features or training the model beforehand.
+For an AUC that scores the predictions of all folds together, as leaving out one individual at a time needs, 0.5 is too high. Then pass
+trusted_cv(..., pooled=True, folds=N) as `chance`, with the folds of your analysis: N is the number of individuals if you leave out one at a time, and
+KFold and GroupKFold need balanced=False.
+Neighbouring rows look alike, as in a table sorted by site, or with several rows of one person. If one person has several rows, this result is
+worthless: pass `groups`. Folds that take the rows in blocks, such as cv=5, can hide a leak too. If yours do, shuffle them and run the audit again.
+The real labels do score better. A feature that gives the outcome away does that too, and this audit cannot see it. So does a step that used the
+outcome before the audit, such as choosing features or training the model beforehand.
 So does a batch or site. If rows come from several, pass them as `strata`.
 ```
 
@@ -287,7 +290,7 @@ so that the site helps both alike:
 ```python
 trusted = trusted_cv(LogisticRegression(), scoring="roc_auc")  # splits single rows, as `diagnose` does. With several rows per person, add groups=person
 result = audit(diagnose, scan, case, strata=site, check_groups=False, chance=trusted, seed=1)
-print(result.verdict, round(result.null_scores.mean(), 2), round(result.real_score, 2), result.p_value > 0.05)  # no inflation found 0.66 0.7 True
+print(result.verdict, round(result.null_scores.mean(), 2), round(result.real_score, 2), result.p_value > 0.05)  # no inflation found 0.63 0.6 True
 ```
 
 So nothing leaks here, but shuffled outcomes score far above 0.5, and the real ones not clearly better. The model recognises the site. With `seed=0`, this very table is called `inflated`: that is the 1 in 20 that
@@ -331,6 +334,8 @@ print(audit(whole, genes, treated, strata=patient, check_groups=False, chance=tr
 
 - **If your analysis splits the rows of one patient, change that first.** Its score can then fall below chance on shuffled outcomes, which can hide even a large leak from both kinds of `chance`.
 - Overlap of patients shows only if they differ in how often they have the outcome. With a fixed `chance`, an excess is then `cannot tell`.
+- **If some people have many more rows than others**, use `trusted_cv` as the analysis, as above. scikit-learn's `StratifiedGroupKFold` hardly changes its folds here, even with `shuffle=True`, and
+  15% to 18% of sound analyses were called inflated ([how often](VALIDATION.md#few-or-uneven-individuals-with-the-ready-made-baseline)).
 - Do not forget the `groups` of `trusted_cv` here. `strata` can also be sites, so `audit` cannot refuse a baseline without them.
 - **This ignores the order of the visits.** For at least 10 rows per person, `order` with `groups` keeps it.
 
@@ -357,7 +362,19 @@ print(audit(one_out_leaky, genes, rare, groups=patient, chance=trusted).verdict)
 ```
 
 Leaving out one site at a time works the same way, with `strata=site` and `groups=site` in `trusted_cv`. If the strata are people and each fold leaves out only one row or visit, equal
-scores still give `cannot tell`: analysis and baseline would then share the leak. An AUC needs both outcomes in every fold, so it is often impossible here.
+scores still give `cannot tell`: analysis and baseline would then share the leak.
+
+**An AUC needs both outcomes in every fold.** So when one person is left out at a time, people score the predictions of all folds together. Then add `pooled=True`, keep `folds` at the number of people, and do not pass 0.5:
+
+```python
+def one_out_auc(X, y):
+    guess = cross_val_predict(LogisticRegression(), X, y, groups=patient, cv=LeaveOneGroupOut(), method="predict_proba")[:, 1]
+    return roc_auc_score(y, guess)
+
+
+trusted = trusted_cv(LogisticRegression(), scoring="roc_auc", groups=patient, folds=40, pooled=True)
+print(audit(one_out_auc, genes, rare, groups=patient, chance=trusted).verdict)  # no inflation found
+```
 
 ## One training and one test set
 
@@ -412,12 +429,16 @@ print(audit(mixed_days, weather, busy, order=day, check_groups=False, chance=pas
 ```
 
 - **With a fixed chance level, an excess gives `cannot tell`.** Rotated outcomes keep daily cycles and each individual's own rate, so real signal can cause it too. To tell them
-  apart, pass a forecast you trust that trains on the past only and leaves a gap, as `past_only` above. `trusted_cv` without groups mixes past and future, so `audit` refuses it here.
+  apart, pass a forecast you trust that trains on the past only, as `past_only` above. `trusted_cv` without groups mixes past and future, so `audit` refuses it here.
+- **Leave the same gap before the test period in both.** A forecast of the next day scores better than one that skips 30 days, and against a baseline with that gap even a sound one is called `inflated`.
+  The gap in your analysis must be as long as it takes until an outcome is known: 10 days if the outcome is "ill within 10 days". If yours is shorter, that is a leak, and a baseline with the same
+  short gap hides it.
+- **Cut both at the same kind of points.** If your cut points are drawn at random, draw those of the baseline in the same way.
 - **If features and outcome both change slowly, sound forecasts are flagged even then too often**,
   [10.5% and 12.6% of the time in our simulations](VALIDATION.md#more-shuffles-and-fixed-splits) instead of about 5%.
 - **It treats all rows as one series that behaves the same way throughout.** With several machines or people, pass `groups` too. Each then needs at least 10 rows, and its outcome may change.
 - The end of a series is joined to its start, so each rotation can create one change of outcome that was never there. With one short series there are few different rotations, and
-  very small p-values mean nothing.
+  very small p-values mean nothing. If the outcome changes slowly, [p is somewhat too small](VALIDATION.md#p-values-along-time) in general.
 
 **Several series**, such as machines that each have their own level: train the baseline on each one's past if your analysis does, and draw new cut points on every call in both. A baseline that
 holds out whole series does not know a machine's level, so it calls sound forecasts `inflated`:
@@ -523,11 +544,11 @@ without ever being noticed. `groups="inferred"` audits with guessed groups, and 
 - **Two very different classes can be taken for two individuals.** The shuffled labels are then the real ones, and a flag becomes `cannot tell`.
 - **Repeats are hard to spot** when individuals barely resemble themselves, or when strong factors are shared by all rows.
 - **No flag proves nothing**, because the guess can be wrong. The verdict is then `cannot tell`.
-- **Do not check a pipeline with the same guess that it was built on.** The audit is then blind to everything the guess missed. In our tests, up to +0.26 of
+- **Do not check a pipeline with the same guess that it was built on.** The audit is then blind to everything the guess missed. In our tests, up to +0.25 of
   inflation was left while the check showed about 0.
 
 So the guess is a good way to find a leak and only a partial way to repair one. For that, get the real IDs. The guess needs at least 20 rows and 20 features, checks at most 5,000 rows,
-and is less reliable below 60. [How well it works](VALIDATION.md#guessing-the-groups) on real data varies a lot: it kept 96-97% of individuals whole on blood chemistry and
+and is less reliable below 60. [How well it works](VALIDATION.md#guessing-the-groups) on real data varies a lot: it kept 96-98% of individuals whole on blood chemistry and
 none on womb cells. If you made groups of your own and they mix outcomes, `audit` refuses them. Only `groups="inferred"` splits such groups.
 
 With IDs, you can also check directly whether one individual is in both training and test. The audit adds how much that inflates the score, and finds leaks that have nothing to
@@ -576,10 +597,11 @@ Its folds are random, so your numbers will differ a little:
 
 ```text
 INFLATED. AUC 0.952 on the outcomes as given, 0.974 on average when they are shuffled between `patient_id` (chance is 0.5).
+Look first for a step that used the outcomes before the split, such as choosing features on all rows, and for rows of one individual in both training and test.
 The real labels score about as well as shuffled ones. A leak does that when there is little signal, and so does a mix-up: Does the script
 read the input file it is given?
-Folds that never change, such as cv=5, can cause this without a leak, above all if the table is sorted by site, batch or person. Shuffle the
-folds of your analysis and run the audit again.
+If your folds follow from the outcomes in a fixed way, as those of cv=5 do for a classifier without shuffling, or with a fixed random_state, this can happen without a leak,
+above all if the table is sorted by site, batch or person. Shuffle them and run the audit again.
 ```
 
 **Another score** needs `--score KEY` and its level without signal: `--chance NUMBER`, or better `--baseline SCRIPT`, a second script that writes the same score from a
@@ -616,9 +638,11 @@ done
   where a script that could not be audited left an empty file, so delete those first.
 - A script is called INFLATED when its excess is clear **and** at least `--min-inflation`. That is 0.05 by default for the score `auc`, and 0 with any other `--score`, even an AUC under another name, because it can have any unit. If the folds of
   such a script never change, set a margin yourself, such as 5% of the error. In Python, `min_inflation` is 0 by default.
-- `--fail-if-inflated` gives exit code 1 for an inflated script. Without it, 0 means audited, whatever the verdict.
+- `--strict` gives exit code 1 for a script that is inflated, and also when the audit cannot tell. `--fail-if-inflated` does so only for an inflated one. Without either, 0 means audited, whatever the verdict.
+- `--checkpoint FILE` keeps the finished scores, so that the same command goes on after a stop. It refuses the file once the script or the data has changed.
 - **An error, where lower is better**, needs `--score rmse --lower-is-better`. The result shows its negative, so that higher is better.
-- The script runs in a new folder. If it imports or reads files that lie beside it, name each with `--with FILE`.
+- The script runs in a new folder. If it imports or reads files that lie beside it, name each with `--with FILE`. A table with the same outcomes is refused there, if the column has the same name: a script that opens it by name would read the real outcomes on every run,
+  and look inflated whatever it does. It has to open `sys.argv[1]`.
 - `--infer-groups` guesses the IDs. `--no-repeats` says that every row is a different individual. Without `--groups` or that, a script is never cleared.
   With `--groups`, `--no-repeats` says that every ID is a different individual, which turns off the warning about IDs that look alike.
 - `--hide patient_id` keeps a column from the script. It hides it from the baseline script too, so do not hide a column that the baseline needs.
@@ -630,7 +654,7 @@ done
 
 Scripts run without network access and can only write to their own folder, but **they can still read your files**, and [the security of this has not been reviewed](../SECURITY.md). It
 uses `sandbox-exec` on macOS and [bubblewrap](https://github.com/containers/bubblewrap) on Linux. Without either, nothing runs unless you pass `--no-sandbox`, which is
-meant for a container that has no network:
+meant for a container that has no network. If bubblewrap is installed but "the sandbox cannot start here", the system may forbid it to ordinary users, as Ubuntu 24.04 does. Then use a container too:
 
     docker run --rm --network none -v "$PWD":/work -w /work YOUR_IMAGE deadsalmon replay analysis.py data.csv --no-sandbox
 
@@ -641,13 +665,15 @@ meant for a container that has no network:
 - **Let the folds change between calls if you can.** One fixed split can sit slightly off 0.5, and more shuffles then flag it
   [more often, not less](VALIDATION.md#more-shuffles-and-fixed-splits). New numbers for the patients give new folds only when patients have similar numbers of rows. If the split has to stay fixed, use `min_inflation=0.02` with 100 shuffles or more.
 - **Before scikit-learn 1.8**, which needs Python 3.11, `StratifiedGroupKFold(shuffle=True)` did not keep the outcomes balanced, so a fold can end up with one class and no AUC. Renumber the
-  groups instead, as the first two lines of `pooled` do in [scores other than AUC](#scores-other-than-auc), or use `trusted_cv`.
+  groups instead, as `whole_patients` does in [regression](#regression-and-models-outside-scikit-learn), or use `trusted_cv`.
 - **Do not make folds from the same number as the `seed` of `audit`.** The first shuffle can then line up with them.
 - **Leave-one-out folds cannot change.** Pass a `trusted_cv` with as many folds as there are people or sites: see [above](#leaving-out-one-person-or-site-at-a-time).
 - **20 shuffles find large leaks.** More (`n_null`) narrow down what a clean result can still hide. `p_value` cannot be smaller than 1 / (1 + `n_null`), so 20 shuffles give
   0.048 at best.
 - **`alpha`** is how often a sound pipeline may be flagged, 0.05 by default. If you audit 20 sound pipelines, expect one flag.
-- **Pooling predictions across folds** can push an AUC below 0.5 and hide a leak of similar size. `audit` says `cannot tell` when that is clear. Average the score over the folds instead.
+- **Pooling the predictions of all folds** puts an AUC below 0.5 without signal, which can hide a leak. `audit` says `cannot tell` only when that is clear. Average the score over the folds, or pass
+  `trusted_cv(..., pooled=True, folds=N)` as `chance`: see [scores other than AUC](#scores-other-than-auc).
+- **A small excess that surprises you:** run the audit once more with `n_null=100` and another `seed`, let that run decide, and report both. Do not go on until you like the answer.
 
 ## Running faster
 
@@ -678,13 +704,16 @@ if __name__ == "__main__":
         print(audit(analysis, X, y, check_groups=False, chance=0.5, mapper=pool.map).null_scores.shape)  # (20,)
 ```
 
-Do not share one random generator between processes. Each gets a copy, and the copies make the same folds. An audit stops at the first score that is not a number. To keep the finished ones for the next try, store
-them as `several` does in [scores other than AUC](#scores-other-than-auc), and empty that store when you change the function. To see how far a slow audit is:
+Do not share one random generator between processes. Each gets a copy, and the copies make the same folds.
+
+**If an audit takes hours**, pass `checkpoint="my_audit.jsonl"`. Every finished score goes into that file at once, also from several processes. If the audit stops, the same call goes on where it ended. Use a new file after
+any change to your function or your baseline: a file from other data, groups or another seed is refused, but a change in the code goes unnoticed. If `X` holds something that cannot be compared, a warning says so. If `X` is row numbers, file names or a dataset that loads its files later, use a new file after any change in those files. The baseline is tried once before
+the long part, so a mistake in it shows early. A failure on shuffled outcomes says on which shuffle it happened. To see how far a slow audit is:
 
 ```python
 def with_progress(function, shuffles):
-    for done, labels in enumerate(shuffles, 1):
-        yield function(labels)
+    for done, task in enumerate(shuffles, 1):
+        yield function(task)
         print(f"{done} of {len(shuffles)} shuffles", flush=True)
 
 
@@ -698,8 +727,23 @@ result = audit(careful, genes, rare, groups=patient, chance=0.5, n_null=3, mappe
 3 of 3 shuffles
 ```
 
-With a function as `chance`, it counts twice, once for each. Three shuffles are only for this example. The repeat check at the start takes about 10 seconds and 3 GB of memory for 5,000
-rows and 2,000 columns. `groups` or `check_groups=False` skips it. Processes each get a copy of `X` for every shuffle. If it is large, a `ThreadPoolExecutor` avoids that.
+With a function as `chance`, the baseline is counted on its own. Three shuffles are only for this example. The repeat check at the start takes about 10 seconds and 3 GB of memory for 5,000
+rows and 2,000 columns. `check_groups=False` skips it. With `groups`, only the averages of the groups are compared and exact copies looked for, which is faster, above all with few groups. Processes each get a copy of `X` for every shuffle. If it is large, a `ThreadPoolExecutor` avoids that.
+
+## In automated tests
+
+```python
+from deadsalmon.testing import assert_not_inflated
+
+fixed = trusted_cv(model, scoring="roc_auc", groups=patient)  # put your own analysis here, with fixed random numbers
+assert_not_inflated(audit(fixed, genes, rare, groups=patient, chance=0.5))
+```
+
+- It fails when the verdict is `inflated`, and also for `cannot tell`, because then nothing was checked. `allow_cannot_tell=True` lets that pass. The error shows the whole result.
+- `slightly above chance` passes. You chose that margin as `min_inflation`.
+- **A sound analysis fails in about 1 of 10 cases.** About 5% are called inflated by chance. About 5% score below chance by luck, even at their upper bound, and get `cannot tell`. With the same data, `seed` and random
+  numbers on every run, the answer at least stays the same. If such bad luck hits a sound analysis, use `n_null=100` and a `min_inflation`, and not another seed until it passes.
+- `assert audit(...)` is an error, because a result is neither true nor false.
 
 ## How it works
 
@@ -716,9 +760,9 @@ rows and 2,000 columns. `groups` or `check_groups=False` skips it. Processes eac
 | Nobody gave `chance` | `cannot tell` |
 | A clear excess of at least `min_inflation` | `inflated` |
 | The same, but real signal, too few arrangements or a function that ignores `y` could cause it | `cannot tell` |
-| A clear excess below `min_inflation`, unless you passed `strata` and a number as `chance` | `slightly above chance` |
+| A clear excess below `min_inflation`, unless you passed `strata` and a number as `chance`, or repeats may be hidden: no `groups`, guessed or look-alike ones, or exact copies | `slightly above chance` |
 | `strata` with a number as `chance`, and no excess of at least `min_inflation` | `cannot tell` |
-| No clear excess, but something could hide a leak: no `groups`, guessed or look-alike ones, scores below chance even at their upper bound, the same scores as the baseline, a score that never changes, or one that is nearly always above chance although the average is unclear | `cannot tell` |
+| No clear excess, but something could hide a leak: no `groups`, guessed or look-alike ones, exact copies of a row in another group, scores below chance even at their upper bound, the same scores as the baseline, a score that never changes, or one that is nearly always above chance although the average is unclear | `cannot tell` |
 | No clear excess, and none of these | `no inflation found` |
 
 ## Common messages
@@ -727,14 +771,18 @@ rows and 2,000 columns. `groups` or `check_groups=False` skips it. Processes eac
 |---|---|
 | "Nothing says which rows come from the same individual" | You passed no `groups`. If every row is a different individual, pass `check_groups=False`. If not, pass the IDs. |
 | "of rows look like repeats of another row" | They may come from one person, batch, tissue or cell type. Find out which, then do the same. |
-| "of your `groups` look like another one" | One individual may have two IDs, which hides a leak. Compare the pair that the warning names. If all are different, pass `check_groups=False` as well as `groups`. [What it notices](VALIDATION.md#one-individual-with-two-ids). |
-| "If the folds of your analysis never change, this can happen without a leak" | You have fewer than 20 individuals. Let the folds change and audit again ([how often it happens](VALIDATION.md#few-individuals)). |
+| "of your `groups` look like another one" | One individual may have two IDs, which hides a leak. Compare the pair that the warning names. Squares and products of a few standardised columns can look like this too. If all are different, pass `check_groups=False` as well as `groups`. [What it notices](VALIDATION.md#one-individual-with-two-ids). |
+| "If your folds follow from the outcomes in a fixed way" | If you use scikit-learn's `cv=5` for a classifier, or a fixed `random_state`, a sound analysis can be flagged, above all with [fewer than 20 individuals](VALIDATION.md#few-individuals) or in a [sorted table](VALIDATION.md#sorted-tables). Let the folds change and audit again. If they already do, ignore this. |
+| "Look first for" | The usual leaks. Move every step that uses the outcome inside the folds, and keep each individual in one fold. |
+| "The groups are a guess" | You passed `groups="inferred"`. A batch, tissue or cell type can look like one individual, and then a sound analysis can be flagged. Pass the real IDs. |
+| "0.5 is too high" | Only for one AUC of the predictions of all folds together. Then pass `trusted_cv(..., pooled=True, folds=N)` as `chance`, with the folds of your analysis: `N` is the number of people if you leave out one at a time. If you average the AUC over the folds, ignore this. |
+| "rows are exact copies of" | A copy in training and its twin in test is a leak that the audit cannot see, unless both have the same ID. Drop the copies, or give each pair one value in `groups`. If they really are different individuals, pass `check_groups=False`. |
 | "so 0.5 was assumed" | You did not pass `chance`. For ROC AUC, or balanced accuracy with two classes, pass `chance=0.5`. For others, see [scores other than AUC](#scores-other-than-auc). |
 | "the baseline splits single rows" | You passed `groups` to `audit` but not to `trusted_cv`. Pass the same ones to both. |
 | "trusted_cv deals single rows into random folds" | It mixes past and future. Pass a forecast that trains on the past, as in [time series](#time-series). |
-| "A baseline with other folds or another way of averaging can cause this too" | Compare the number of folds, their balancing, and pooling or averaging. See [scores other than AUC](#scores-other-than-auc). |
-| "Folds that never change, such as cv=5" | Shuffle the folds and audit again, best with new ones on every call. This matters most in a [sorted table](VALIDATION.md#sorted-tables). |
-| "Neighbouring rows look alike" | Your table looks sorted, by site for example. Make sure that your folds are shuffled. If they are, ignore this. |
+| "A baseline with other folds or another way of averaging can cause this too" | Compare the number of folds, their balancing, and pooling or averaging. For a forecast, compare the gap, the cut points and the training series. See [scores other than AUC](#scores-other-than-auc). |
+| "If your folds never change, as with cv=5" | Shuffle the folds and audit again, best with new ones on every call. This matters most in a [sorted table](VALIDATION.md#sorted-tables). |
+| "Neighbouring rows look alike" | Either one person has several rows, or the table is sorted, by site for example. **First look for several rows per person.** If there are, pass `groups`: shuffled folds do not help then. If every row, or every group, is another person, make sure that your folds are shuffled. If they are, ignore this. |
 | "The commonest outcome makes up" | If your score is accuracy, 0.5 is the wrong level: always giving the commonest answer already scores more. Use balanced accuracy, or pass `trusted_cv`. |
 | "Is `chance` right?" | Before you look for a leak, check that number. 0.5 is wrong for accuracy with unequal classes, and the share of cases is not right for average precision. See [scores other than AUC](#scores-other-than-auc). |
 | "Shuffling within strata can push sound scores below chance" | You passed `strata` and a number as `chance`. Pass a baseline that splits as your analysis does: see [several sites](#several-sites-or-batches). |
@@ -750,17 +798,18 @@ rows and 2,000 columns. `groups` or `check_groups=False` skips it. Processes eac
 | "The score did not change when the labels were shuffled" | The function ignores its `y`, or its model always gives the same answer, such as the commoner class. Try a score that uses probabilities, such as AUC. |
 | "The shuffled labels can still carry some of the real ones" | With `order` or unequal strata, real signal can cause the excess too. Pass a trusted cross-validation as `chance`. |
 | "ways to hand out these outcomes", "only more individuals help" | Too few individuals, or strata that are too small. More shuffles do not help. More individuals do. |
-| "The null scores are clearly below chance" | Return errors as negative numbers. For an AUC, average over the folds and do not pool the predictions. For other scores, pass a function as `chance`. With `strata`, check that your analysis splits like the baseline: shuffle the folds if the table is sorted by site, and keep each person in one fold. |
-| "The pipeline gave exactly the same scores as the baseline" | They are the same code with the same folds. If you trust both, let the folds change. If both come from `trusted_cv`, give one of them another `seed`. If you leave out one person at a time, see [that recipe](#leaving-out-one-person-or-site-at-a-time). |
+| "The null scores are clearly below chance" | Return errors as negative numbers. For an AUC, average over the folds, or pass `trusted_cv(..., pooled=True, folds=N)` as `chance`. If you did, check that the number of folds and their balancing match. For other scores, pass a function as `chance`. With `strata`, check that your analysis splits like the baseline: shuffle the folds if the table is sorted by site, and keep each person in one fold. |
+| "The pipeline gave exactly the same scores as the baseline" | They are the same code with the same folds. If you trust both, let the folds change. If both come from `trusted_cv`, give one of them another `seed`. If you leave out one person at a time, see [that recipe](#leaving-out-one-person-or-site-at-a-time). If you leave out one site at a time with the sites as `strata`, pass the individuals as `groups`. |
 | "but the scores vary too much for a" | A few extreme scores blur the average, as R² can on small folds. Use fewer folds, an error instead of R², or more shuffles. |
+| `pos_label=1 is not a valid label`, from scikit-learn | F1, precision, recall and average precision need the outcome as 0 and 1. Pass `(y == "yes").astype(int)`, with your own word. |
 | "gave a non-finite score on" | On the real outcomes: often missing values in `X`, or text where the score needs 0 and 1. On shuffles: a fold had only one class. See [folds](#folds-shuffles-and-min_inflation), or use fewer folds. |
 | "labels vary within a group" | The outcome changes within a person. See [the recipe](#an-outcome-that-changes-within-a-person). If it should not, check the IDs. |
 | "a group belongs to more than one stratum" | One person has rows from two sites. Give each person one site, or drop those rows. |
 | "of rows are in" ... "where every label is the same" | Those rows cannot be shuffled within their site or series, so they still carry real signal. |
 | "pipeline must be a function of (X, y)" | You passed a model or a score. Wrap it: `lambda X, y: cross_val_score(model, X, y, scoring="roc_auc").mean()`. |
-| "the pipeline must return one number" | Often a missing `.mean()`, a missing `return`, or a dict of scores. |
+| "must return one number" | Often a missing `.mean()`, a missing `return`, or a dict of scores. |
 | "If the columns of X are the samples, transpose it first" | `X` and `y` have different numbers of rows. |
-| "cannot be ruled out" | Not an error. It is the largest inflation that this number of shuffles could have missed. |
+| "the average inflation on this table is at most about" | Not an error. The true average on this table lies below that number in about 95% of all audits. It says nothing about other tables. If the number is too large for you, use more shuffles. |
 | "gives the outcome away does that too" | Not an error. Ask of each feature whether you would have it before you know the outcome. |
 | "So does a batch or site" | Not an error. See [several sites](#several-sites-or-batches). |
 | `'numpy.ndarray' object has no attribute 'loc'` or `'iloc'` | Your function gets `y` as a numpy array, not a pandas column. Use `y[rows]`, or make it a column again: `pd.Series(y, index=X.index)`. |
@@ -800,14 +849,14 @@ print(audit(sound, voice, patient % 2, groups=patient, chance=0.5, n_null=100).m
 ```
 
 ```text
-To check for leakage, the whole analysis was rerun 100 times with outcomes shuffled between 40 groups of rows (deadsalmon 0.3.0, seed 0).
-The mean score on these outcomes was 0.500, where 0.500 was expected without signal, a fixed value (one-sided 95% confidence bounds 0.481
-and 0.518). The score on the real outcomes was 0.491 (permutation p = 0.53). Verdict: no inflation found. This check does not cover a
-feature that gives the outcome away, or a step that used the outcome before the audit.
+To check for leakage, the whole analysis was rerun 100 times with outcomes shuffled between 40 groups of rows (deadsalmon 0.4.0, seed 0). The mean
+score on these outcomes was 0.500, where 0.500 was expected without signal, a fixed value (one-sided 95% confidence bounds 0.481 and 0.518). The score
+on the real outcomes was 0.491 (permutation p = 0.53). Verdict: no inflation found. This check holds for this table. It does not cover a feature that
+gives the outcome away, or a step that used the outcome before the audit.
 ```
 
 - Report what was inside the function, what counts as one individual, the number of shuffles, the average score on shuffled outcomes with its bounds, the chance level and where it comes from, and the version.
-- Report the repaired score, not the first one minus the inflation. Say so if you audited, found a leak and repaired it.
+- **Report every audit you ran**, also the ones that did not say what you hoped, and why you ran each. If you audited, found a leak and repaired it, say so, and report the repaired score, not the first one minus the inflation.
 - "No inflation found" is not proof that a model works. It says nothing about new hospitals, about outcomes hidden in a feature, or about the meaning of the result.
 - `result.plot()` draws the shuffled scores beside the real one (needs matplotlib), and `result.to_dict()` gives everything for a supplementary file.
 

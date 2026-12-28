@@ -1,6 +1,6 @@
 """Is a sound regression flagged too often if its folds never change, as with scikit-learn's cv=5, and the features are very skewed?
 
-    python experiments/skewed_folds.py       # about a minute; saves results/skewed_folds.txt
+    python experiments/skewed_folds.py       # about a minute; saves results/skewed_folds_VERSION.txt
 
 200 tables without signal per row of the result: different people, 20 shuffles, chance from `trusted_cv` with the same model. The features are normal, or lognormal.
 In the first two rows the outcome is lognormal too, with a log SD of 1, like a cost. In the others it is normal. No limits were set: two AI reviews had found this, and this
@@ -24,7 +24,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from deadsalmon import __version__, audit, trusted_cv  # noqa: E402
 
-TABLES, SAVED = 200, ROOT / "results/skewed_folds.txt"
+TABLES, SAVED = 200, ROOT / f"results/skewed_folds_{__version__}.txt"
 CASES = [(100, 5, 0, LinearRegression, "neg_mean_absolute_error"), (100, 5, 1.5, LinearRegression, "neg_mean_absolute_error"),
          (60, 8, 2, LinearRegression, "r2"), (60, 8, 2, Ridge, "neg_mean_absolute_error")]
 

@@ -41,7 +41,7 @@ Nothing is on PyPI yet, and publishing there cannot be undone: a version number 
 2. Set the version in `src/deadsalmon/__init__.py`, `CITATION.cff` and `CHANGELOG.md`, with the date in place of `(not released yet)`. Before the first release, also change the two
    install commands in `README.md` to `pip install deadsalmon scikit-learn` and `pip install "deadsalmon[replay]"`, and remove what it says about PyPI:
    PyPI keeps showing the README of each version as it was uploaded. Then wait until all tests on GitHub pass.
-3. Publish a release on GitHub with the tag `v` and that version, such as `v0.3.0`. `.github/workflows/release.yml` builds the package, tries it and puts it on PyPI.
+3. Publish a release on GitHub with the tag `v` and that version, such as `v0.4.0`. `.github/workflows/release.yml` runs all tests, builds the package, tries it and puts it on PyPI.
 4. After the first release, a conda package can be proposed to [conda-forge](https://conda-forge.org/docs/maintainer/adding_pkgs/), which builds from PyPI.
 
 ## Add an experiment

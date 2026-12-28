@@ -41,7 +41,7 @@ def test_a_clean_audit_on_known_groups_says_how_much_it_could_have_missed():
     data, person = repeats()
     result = audit(steady, data, person % 2, groups=person, n_null=40)
     assert result.verdict == "no inflation found"
-    assert "cannot be ruled out" in str(result)
+    assert "the average inflation on this table is at most about +0.000 (one-sided 95% limit)" in str(result)
 
 
 def test_a_leak_is_a_leak_even_on_guessed_groups():
@@ -135,7 +135,7 @@ def test_likely_repeats_that_were_shuffled_one_by_one_are_not_called_clean(repla
 
 def test_known_groups_say_how_much_could_have_been_missed(replay):
     _, out, _ = replay(0.48, 0.50, "--groups", "person")
-    assert out.startswith("No inflation found.") and "up to +0.020 cannot be ruled out" in out
+    assert out.startswith("No inflation found.") and "at most about +0.020" in out
 
 
 def test_without_ids_the_command_names_its_own_options(replay):
@@ -181,7 +181,7 @@ def test_scores_in_small_units_are_shown_with_three_digits():
     from deadsalmon import audit
 
     around, X, y = np.linspace(-1e-6, 1e-6, 20), np.zeros((40, 1)), np.arange(40) % 2
-    for level, words in ((-1.2e-4, "inflated: -0.00012"), (-2.4e-4, "up to +")):
+    for level, words in ((-1.2e-4, "inflated: -0.00012"), (-2.4e-4, "at most about +")):
         left = iter([level, *(level + around)])
         result = audit(lambda X, y, left=left: next(left), X, y, chance=lambda X, y: -2.4e-4, check_groups=False)
         assert words in str(result) and "0.000 " not in str(result) + result.methods() and "+0.000" not in str(result)

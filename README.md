@@ -1,103 +1,114 @@
 # deadsalmon
 
-**Audit a machine learning pipeline for data leakage in one line of code.**
+**Is your model's score real, or a mistake in the analysis? Shuffle the outcomes, rerun everything, and see.**
 
 [![Open the demo in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/BANTURAKESH/deadsalmon/blob/main/docs/demo.ipynb)
+The demo runs in your browser and also takes your own CSV.
 
-![Two pipelines on the same pure noise, each rerun on 20 shuffled outcomes. The one with a leak has a mean AUC of 0.89 and is called inflated. The repaired one has a mean AUC of 0.51, near the 0.5 of guessing, and no inflation is found.](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/quickstart.svg?raw=true)
+![Two pipelines on the same pure noise, each rerun on 20 shuffled outcomes. The one with a leak has a mean AUC of 0.92 and is called inflated. The repaired one has a mean AUC of 0.50, near the 0.5 of guessing, and no inflation is found.](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/quickstart.svg?raw=true)
 
-```py
-from deadsalmon import audit
-result = audit(my_pipeline, X, y, groups=patient, chance=0.5)  # my_pipeline(X, y) returns an AUC
-print(result)
-```
+On outcomes that mean nothing, a sound analysis scores like guessing. If yours still scores well, something in it leaks: features were chosen before the split, say, or
+one patient is in both training and test. `audit` reruns your whole analysis on 20 shuffled copies of the outcomes and says
+whether it still scores above chance. It does not name the leak, but the [tutorial](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/TUTORIAL.md) shows how to find it.
 
-A pipeline can score well because of a mistake in the method, such as test rows seen during feature selection, or the same patient in training and test.
-`audit` reruns your whole pipeline, written as one function, on shuffled outcomes. A sound pipeline then scores at chance.
-If yours scores clearly higher, the audit calls it inflated. Small leaks can be missed, and a feature that gives the outcome away is not seen.
+In 200 simulated tables, a sound analysis was flagged in 4%. Features chosen before the split, and patients in both training and test, were caught in 100%
+([how it was tested](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/VALIDATION.md)). Small leaks can be missed, and **a feature that gives the outcome away is not seen** ([limits](#limits)).
 
-## Is it for you?
+## Install
 
-- **Yes**, if you predict something from a table and the result looks good, above all with many features, few individuals, or several rows per individual.
-- **Yes**, if you have to judge a script that a colleague or an AI agent wrote. It works from the command line too.
-- **No**, if you want to know whether the outcome leaked into a feature. That is not seen. Nor are steps that never use the outcome, such as scaling or PCA on all rows.
-- **With care**, if training takes hours. The pipeline runs 21 times, so try a smaller model or part of the data first.
+It needs Python 3.10 or newer, and git. It is not on PyPI yet:
 
-## Quick start
+    pip install "git+https://github.com/BANTURAKESH/deadsalmon" scikit-learn pandas
 
-It needs Python 3.10 or newer, numpy and scipy. The examples also use scikit-learn. It is not on PyPI yet, so this installs it from GitHub:
+The library itself needs only numpy and scipy. The examples use the other two.
 
-    pip install "git+https://github.com/BANTURAKESH/deadsalmon" scikit-learn
+## See it work
 
-**Your data goes in as it is:** arrays, DataFrames, sparse tables, AnnData objects (`.h5ad`), PyTorch tensors, HuggingFace datasets or a list of molecules
-([an example of each](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#data-as-you-have-it)).
-
-If an audit is slow, start Python with `OMP_NUM_THREADS=1`: small models can lose time to many threads ([more](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#running-faster)).
-On Windows, `audit` should work, but we have not tried it. The sandbox of the command line does not exist there.
-
-Put **every step that sees the outcome** into one function that returns one score. A step left out cannot be checked.
+You can paste this as it is. The features are random numbers, so an honest AUC is about 0.5:
 
 ```python
 import numpy as np
 from sklearn.feature_selection import SelectKBest
 from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import cross_val_score
+from sklearn.model_selection import StratifiedKFold, cross_val_score
 from sklearn.pipeline import make_pipeline
+
+from deadsalmon import audit
+
+np.random.seed(0)  # so that you see the same numbers
+X = np.random.normal(size=(100, 2000))  # 100 people, 2,000 random numbers each
+y = np.arange(100) % 2  # ill or not, unrelated to X
+
+
+def score(model, X, y):
+    return cross_val_score(model, X, y, cv=StratifiedKFold(5, shuffle=True), scoring="roc_auc").mean()
+
+
+def leaky(X, y):  # the mistake: the 20 best columns are chosen with the test rows
+    return score(LogisticRegression(), SelectKBest(k=20).fit_transform(X, y), y)
+
+
+def repaired(X, y):  # chosen inside each fold
+    return score(make_pipeline(SelectKBest(k=20), LogisticRegression()), X, y)
+
+
+for pipeline in (leaky, repaired):
+    result = audit(pipeline, X, y, chance=0.5, check_groups=False)  # 0.5 is guessing for an AUC, and each row is another person
+    print(f"{pipeline.__name__}: AUC {result.real_score:.2f}, on shuffled outcomes {result.null_scores.mean():.2f} -> {result.verdict}")
+```
+
+```text
+leaky: AUC 0.95, on shuffled outcomes 0.92 -> inflated
+repaired: AUC 0.48, on shuffled outcomes 0.50 -> no inflation found
+```
+
+The first analysis would have been reported as an AUC of 0.95. It scores as well on shuffled outcomes, so the score comes from the mistake.
+
+## Now your own table
+
+Change the file name, the two column names and the body of `my_pipeline`. With fewer than 20 columns of numbers, take `SelectKBest(k=20)` out. **Every step that sees the outcome** goes in there, and one score comes out. A step left out cannot be checked.
+
+```python
+import pandas as pd
+from sklearn.feature_selection import SelectKBest
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 
 from deadsalmon import audit, trusted_cv
 
-rng = np.random.default_rng(0)
-patient = np.repeat(np.arange(40), 4)  # 40 patients with 4 rows each
-y = np.repeat([0, 1], 80)
-X = rng.normal(size=(160, 2000))  # pure noise
+table = pd.read_csv("patients.csv")
+y, person = table["disease"], table["patient"]  # two outcomes, the same in all rows of one person
+X = table.drop(columns=["disease", "patient"]).select_dtypes("number")  # drop row numbers and other IDs too
+print("Not used, because they are not numbers:", *table.columns.difference([*X.columns, "disease", "patient"]))
 
 
-def leaky(X, y):
-    X = SelectKBest(k=20).fit_transform(X, y)  # leak: the selection sees the test rows
-    return cross_val_score(LogisticRegression(), X, y, cv=5, scoring="roc_auc").mean()
+def my_pipeline(X, y):
+    model = make_pipeline(SimpleImputer(), StandardScaler(), SelectKBest(k=20), LogisticRegression(max_iter=1000))
+    return trusted_cv(model, scoring="roc_auc", groups=person)(X, y)  # a cross-validation that keeps each person in one fold
 
 
-print(audit(leaky, X, y, groups=patient, chance=0.5))  # 0.5 is chance for ROC AUC
+print(audit(my_pipeline, X, y, groups=person, chance=0.5))
 ```
 
-```text
-inflated: 0.893 on average over 20 shuffles, where chance is 0.500. Real labels: 0.834 (p = 0.95).
-Is `chance` right? It is 0.5 for ROC AUC, and 1 / classes for balanced accuracy. For accuracy, F1, average precision and most others, pass a
-cross-validation you trust as `chance`.
-The real labels score about as well as shuffled ones. A leak does that when there is little signal, and so does a mix-up: Does the pipeline
-use the y it is given?
-Folds that never change, such as cv=5, can cause this without a leak, above all if the table is sorted by site, batch or person. Shuffle the
-folds of your analysis and run the audit again.
-```
+**One cell with text, such as `<0.5`, turns a whole column into text, and then it is not used.** Clean such columns, or encode them as your analysis does, or the audit does not cover them.
 
-The repaired pipeline selects features inside each fold and keeps each patient in one fold. `trusted_cv` is a cross-validation that does both, for any IDs:
+The result starts with the verdict, and then says what it rests on and what to do. With one row per person, leave `groups` out of `trusted_cv` and pass `check_groups=False` to `audit`.
+[Other designs and scores](#which-arguments-do-i-need) need other arguments.
 
-```python
-def repaired(X, y):
-    model = make_pipeline(SelectKBest(k=20), LogisticRegression())
-    return trusted_cv(model, scoring="roc_auc", groups=patient)(X, y)
+- **Other kinds of data go in as they are:** arrays, sparse tables, AnnData objects (`.h5ad`), PyTorch tensors, HuggingFace datasets or a list of molecules
+  ([an example of each](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#data-as-you-have-it)).
+- **It takes 21 runs of your pipeline.** For slow ones, there are [parallel runs, and a file that keeps finished scores](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#running-faster).
+- On Windows, `audit` should work, but we have not tried it.
 
-
-print(audit(repaired, X, y, groups=patient, chance=0.5))
-```
-
-```text
-no inflation found: 0.506 on average over 20 shuffles, where chance is 0.500. Real labels: 0.420 (p = 0.9).
-With 20 shuffles, inflation up to +0.032 cannot be ruled out.
-This trusts your `groups`: one individual under two names would hide a leak, and only a clear likeness is noticed.
-This also trusts that the score is 0.500 without signal. Too high a number hides a leak.
-```
-
-The picture at the top shows both audits. **Your own data may need other arguments.** With one row per person, pass `check_groups=False` instead of `groups`.
-`chance=0.5` is right for ROC AUC, but not for accuracy or F1. See [which arguments you need](#which-arguments-do-i-need).
-
-Next: [a real analysis in five steps, and what to do when patients have several rows](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/TUTORIAL.md).
+Next: [a real analysis in five steps, from suspicion to repair](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/TUTORIAL.md).
 
 ## What the verdict means
 
 - **`inflated`**: the pipeline scores above chance on outcomes that mean nothing. Find the leak and repair it. Do not just subtract the excess. A sound
   pipeline is flagged by chance in about 5% of audits, and more often in a few cases listed under [limits](#limits).
-- **`no inflation found`**: nothing clear at this number of shuffles. The result says how much can still be hidden.
+- **`no inflation found`**: nothing clear at this number of shuffles. The result says how large the average inflation on this table can still be.
 - **`cannot tell`**: the audit cannot separate a sound pipeline from a leaky one here. The result says why, and what would settle it.
   That is also the answer when you do not say what `chance` is.
 - **`slightly above chance`**: a clear excess, but smaller than the `min_inflation` you chose.
@@ -113,14 +124,18 @@ Next: [a real analysis in five steps, and what to do when patients have several 
 | Several rows per person, one outcome each | `groups=person` |
 | Batches or sites | also `strata=site`, and `chance=trusted_cv(...)` for every score, AUC too ([how to read it](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#several-sites-or-batches)) |
 | The outcome changes within a person | `strata=person, check_groups=False`, and `chance=trusted_cv(..., groups=person)`, once your analysis keeps each person in one fold ([why](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#an-outcome-that-changes-within-a-person)) |
-| A time series | `order=time`, with `groups=series` for several or `check_groups=False` for one, and [a forecast you trust](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#time-series) as `chance` |
-| ROC AUC or balanced accuracy, two classes | `chance=0.5` |
-| Accuracy, F1, average precision and other scores | `from deadsalmon import trusted_cv`, then `chance=trusted_cv(model, scoring="f1", groups=person)`, with [the same model and folds](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#scores-other-than-auc) as yours. If your analysis is a `trusted_cv` too, give one of them `seed=1` |
+| A time series | `order=time`, with `groups=series` for several or `check_groups=False` for one, and as `chance` [a forecast you trust](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#time-series), with the same gap before the test period as yours |
+| ROC AUC, averaged over the folds, or balanced accuracy, two classes | `chance=0.5` |
+| One ROC AUC for the predictions of all folds together | `chance=trusted_cv(..., pooled=True, folds=N)`, with the folds of your analysis: `KFold` and `GroupKFold` also need `balanced=False`. Such an AUC is below 0.5 without signal, so 0.5 [can hide a leak](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/VALIDATION.md#one-auc-for-all-folds-together) |
+| Accuracy, F1, average precision and other scores | `from deadsalmon import trusted_cv`, then `chance=trusted_cv(model, scoring="f1", groups=person)`, with [the same model and folds](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#scores-other-than-auc) as yours. F1 needs the outcome as 0 and 1: `y = (table["disease"] == "yes").astype(int)` |
 | A number to predict (regression) | the same, with `scoring="r2"` or an error such as `"neg_mean_absolute_error"` |
 | A table sorted by site, batch or person | folds that are shuffled. scikit-learn's `cv=5` takes the rows in blocks, which [can fake or hide a leak](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/VALIDATION.md#sorted-tables) |
-| One person or site left out at a time | `chance=trusted_cv(..., groups=person, folds=N)`, where N is the number of them |
+| One person or site left out at a time | `chance=trusted_cv(..., groups=person, folds=N)`, where N is the number of them, and `pooled=True` for an AUC of all predictions together |
 | One training and one test file | join them, and [split again inside the function](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#one-training-and-one-test-set) |
 | No IDs | nothing, or `groups="inferred"` to guess them. This [can expose a leak, but never clears a pipeline](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#if-you-have-no-ids) |
+
+**If your analysis is a `trusted_cv` too, as in the example above, give the one in `chance` another seed: `trusted_cv(..., seed=1)`.** With the same seed both get the same folds, and the
+answer is `cannot tell`.
 
 ## Check a script from the command line
 
@@ -129,42 +144,62 @@ whoever or whatever wrote it. **It runs without network access and can only writ
 [The guide](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#check-a-script-from-the-command-line) has a full example, other scores and a loop over many scripts.
 
     pip install "deadsalmon[replay] @ git+https://github.com/BANTURAKESH/deadsalmon"
-    deadsalmon replay analysis.py data.csv --groups patient_id
+    deadsalmon replay analysis.py patients.csv --outcome disease --groups patient
 
-## Do AI agents report signal that is not there?
+Without `--outcome`, the column must be called `outcome`.
 
-Often, when nothing in the table names the individual. Five AI models wrote 568 prediction scripts. On eight real datasets without signal, 55 of 115 scripts had an
-inflated AUC when no column named the individual (38% to 63% when whole datasets are drawn again), and 0 of 115 when one did. Most came from the two smaller models: 43 of 46, against 12 of 69 (4% to 41%) from the three larger ones.
-Giving agents an early version of this library lowered inflated scripts from 22 to 13 of 40 (one-sided p = 0.016 at the planned limit of 0.05 AUC, but 0.06 at 0.045). It did not clearly beat a written
-warning (20 of 40), and it told the agents behind all 13 that no inflation was found. Newer versions say "cannot tell" there, and nobody has tested whether that helps.
+## Check it in your automated tests
 
-The datasets were chosen because ignoring repeats inflates scores there, nobody else can verify that the rules came before the results, and the author of the library ran the test.
-[All results and limits](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/BENCHMARK.md) ·
-[try your own agent](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/TASKSET.md)
+```py
+from deadsalmon.testing import assert_not_inflated
+
+def test_the_analysis_does_not_leak():
+    assert_not_inflated(audit(my_pipeline, X, y, groups=person, chance=0.5))
+```
+
+It fails when the analysis is inflated, and also when the audit cannot tell. For a script, `deadsalmon replay ... --strict` does the same with exit code 1. **A sound analysis fails
+this test in about 1 of 10 cases:** about 5% are called inflated, and about 5% score so far below chance by luck that the audit cannot tell. More shuffles do not make that rarer. If it happens, a rerun with `n_null=100` and the same seed usually settles it, and
+[with fixed folds and a fixed seed the answer stays the same](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#in-automated-tests).
+
+## Do AI agents make this mistake?
+
+Often, when nothing in the table names the individual. We asked for five AI models, and they wrote 568 prediction scripts. On eight real datasets without signal, **55 of 115 scripts had an
+inflated AUC when no column named the individual** (38% to 63% when whole datasets are drawn again), and 0 of 115 when one did. Most came from the two smaller models: 43 of 46, against
+12 of 69 (4% to 41%) from the three larger ones.
+
+- **What the agents said:** without a named individual, 43 of 115 reports said that there is signal, 38 of them from the smaller models. With one, it was 5 of 115.
+- **Did this library help them?** With an early version of it, 13 of 40 scripts were inflated, against 22 of 40 without it (one-sided p = 0.016 at the planned limit of 0.05 AUC, but 0.06 at 0.045).
+  It did not clearly beat a written warning (20 of 40). Only one of the 40 agents was ever told "inflated", so the help probably came from the guide and the guessed groups, not from the audit.
+  All 13 were told that no inflation was found. Newer versions say "cannot tell" there, and nobody has tested whether that helps.
+- **Limits:** the datasets were chosen because ignoring repeats inflates scores there. With only eight of them, the ranges above are probably too narrow. An older model answered in 14 of the 568 runs. Nobody else can
+  verify that the rules came before the results, and the author of the library ran the test.
+
+[All results and limits](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/BENCHMARK.md) · [try your own agent](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/TASKSET.md)
 
 ## Limits
 
 - **Blind spot:** a feature that secretly encodes the outcome is not flagged (0 of 40 tables, at a real AUC of 0.98).
 - **Small leaks can be missed.** With 20 shuffles, inflation of 0.01 AUC was flagged in 7 of 40 tables, and 0.04 AUC in 32 of 40.
-- **It trusts the IDs you give.** If one person has two IDs, a leak can stay hidden, and only a clear likeness gets a warning. Without IDs, weak repeats go unnoticed and can still inflate a score.
+- **It trusts the IDs you give.** If one person has two IDs, a leak can stay hidden. The warning about that is often missing, above all if people differ in only a few independent ways
+  ([how often](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/VALIDATION.md#individuals-that-differ-in-only-a-few-ways)). Without IDs, weak repeats go unnoticed and can still inflate a score.
 - **Few individuals say little.** If their outcomes can be handed out in fewer than 20 ways, as with 5 individuals and two classes, an excess gives `cannot tell`. A clean result means little then too.
-  With 8 or 10 individuals, folds that never change got up to 22% of sound pipelines flagged, and with very uneven individuals 11% to 16%. With `trusted_cv` as the analysis it was 7% to 9% and 2% to 5%.
+  With 8 or 10 individuals, folds without shuffling got up to 22% of sound pipelines flagged, and with very uneven individuals 11% to 16%, or 15% to 18% if the outcome also changes within a person. With `trusted_cv` as the analysis it was 7% to 9%, 2% to 5%, and 7% to 8%.
 - **Time series that change slowly** are flagged too often, 10.5% and 12.6% of the time in our simulations instead of about 5%, even with a trusted forecast.
-- **Folds that never change** (scikit-learn's `cv=5`) can fake or hide a leak. On tables sorted by site, sound pipelines were called inflated in up to 152 of 200 tables, and a small leak was cleared in 147 of 200.
+- **Folds without shuffling** (scikit-learn's `cv=5`) can fake or hide a leak. On tables sorted by site, sound pipelines were called inflated in up to 152 of 200 tables, and a small leak was cleared in 147 of 200.
   With shuffled folds it was at most 14 and 5. Few individuals and very skewed values do this too, less often. The result says when neighbouring rows look alike, but it cannot see your folds.
 - **The security of the sandbox has not been reviewed**, and scripts can read your files ([more](https://github.com/BANTURAKESH/deadsalmon/blob/main/SECURITY.md)).
 
 The first two limits come from [`results/kill_test.json`](https://github.com/BANTURAKESH/deadsalmon/blob/main/results/kill_test.json), those for few individuals from
-[`results/few_individuals.txt`](https://github.com/BANTURAKESH/deadsalmon/blob/main/results/few_individuals.txt) and [`results/few_individuals_baseline.txt`](https://github.com/BANTURAKESH/deadsalmon/blob/main/results/few_individuals_baseline.txt), those for sorted tables from
-[`results/sorted_tables.txt`](https://github.com/BANTURAKESH/deadsalmon/blob/main/results/sorted_tables.txt), and those for time series from
+[`results/few_individuals.txt`](https://github.com/BANTURAKESH/deadsalmon/blob/main/results/few_individuals.txt), [`results/few_individuals_baseline_0.4.0.txt`](https://github.com/BANTURAKESH/deadsalmon/blob/main/results/few_individuals_baseline_0.4.0.txt)
+and [`results/uneven_visits_0.4.0.txt`](https://github.com/BANTURAKESH/deadsalmon/blob/main/results/uneven_visits_0.4.0.txt), those for sorted tables from
+[`results/sorted_tables_0.4.0.txt`](https://github.com/BANTURAKESH/deadsalmon/blob/main/results/sorted_tables_0.4.0.txt), and those for time series from
 [`results/harder_cases_0.2.0.txt`](https://github.com/BANTURAKESH/deadsalmon/blob/main/results/harder_cases_0.2.0.txt). All of them use simulated data.
 
 ## More
 
 - [Guide](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md): recipes, options, common messages, and what to write in a paper.
   [Tutorial](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/TUTORIAL.md). [All functions](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/API.md).
-- [How well it works](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/VALIDATION.md): a sound pipeline was flagged in 4% of 200 simulated tables, and
-  feature selection before the split and patient overlap in 100%.
+- [How well it works](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/VALIDATION.md), and what every number comes from.
 - **The idea is not new.** scikit-learn's `permutation_test_score` shuffles within its `groups`. This library moves whole groups, reruns every step and compares the average with chance.
   [The same page](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/VALIDATION.md#earlier-work-and-similar-tools) credits earlier work and compares similar tools.
 - [Contributing](https://github.com/BANTURAKESH/deadsalmon/blob/main/CONTRIBUTING.md) · [Changes](https://github.com/BANTURAKESH/deadsalmon/blob/main/CHANGELOG.md) ·

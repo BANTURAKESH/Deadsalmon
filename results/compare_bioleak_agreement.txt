@@ -1,0 +1,4 @@
+Single datasets in which bioLeak and deadsalmon give the same answer. The folds and shuffles differ.
+clean            p <= 0.05: 17 of 24, shuffled scores above chance: 23 of 24
+patient_overlap  p <= 0.05: 17 of 24, shuffled scores above chance: 24 of 24
+genuine_signal   p <= 0.05: 40 of 40, shuffled scores above chance: 37 of 40

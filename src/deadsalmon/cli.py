@@ -19,7 +19,7 @@ import numpy as np
 
 from . import __version__
 from .agents import ReplayError, replay_audit
-from .core import AuditResult, _sorts_by_time
+from .core import POOLED, AuditResult, _sorts_by_time
 
 if TYPE_CHECKING:  # pandas is loaded when the command runs, so that a missing one gives a clear message
     import pandas as pd
@@ -104,9 +104,10 @@ def _replay(options: argparse.Namespace) -> int:
                 seed=options.seed, sandbox=not options.no_sandbox, check_groups=not options.no_repeats,
                 min_inflation=options.min_inflation, score=options.score, baseline=options.baseline,
                 chance=0.5 if options.chance is None else options.chance, lower_is_better=options.lower_is_better, beside=options.beside,
+                checkpoint=options.checkpoint,
             )
     except (ReplayError, OSError, ValueError) as error:
-        return _fail(_as_options(str(error)))
+        return _fail(_as_options("\n".join([str(error), *(note.removeprefix("deadsalmon: ").capitalize() for note in getattr(error, "__notes__", []))])))
     for note in dict.fromkeys(str(note.message) for note in notes if note.category is UserWarning):
         if options.lower_is_better:  # that advice was followed
             note = note.replace("when lower scores are better (return errors as negative numbers) or ", "")
@@ -125,7 +126,7 @@ def _replay(options: argparse.Namespace) -> int:
         }, indent=1))
     else:
         print(_in_words(result, options))
-    return int(inflated and options.fail_if_inflated)
+    return int((inflated and options.fail_if_inflated) or (options.strict and result.verdict in ("inflated", "cannot tell")))
 
 
 def _as_options(message: str) -> str:
@@ -137,7 +138,9 @@ def _as_options(message: str) -> str:
                              ("n_null must", "--n-null must"), ("return errors as negative numbers", "for errors, add --lower-is-better"),
                              ("pass a baseline function as `chance`", "pass a script with a cross-validation you trust as --baseline"),
                              ("pass trusted_cv(...) with your groups as `chance`", "pass a script that keeps the groups together as --baseline"),
-                             ("pass a cross-validation you trust as `chance`", "pass a script with a cross-validation you trust as --baseline")):
+                             ("or a cross-validation you trust as `chance`", "or a script with a cross-validation you trust as --baseline"),
+                             ("pass a cross-validation you trust as `chance`", "pass a script with a cross-validation you trust as --baseline"),
+                             (POOLED[5:], "pass a script that does the same with a cross-validation you trust as --baseline")):
         message = message.replace(argument, option)
     return message
 
@@ -212,7 +215,7 @@ def _parser() -> argparse.ArgumentParser:
     replay = parser.add_subparsers(dest="command", required=True).add_parser(
         "replay", help="rerun a script on shuffled outcomes",
         description='Runs `python SCRIPT INPUT.csv OUTPUT.json`, which must write {"auc": NUMBER} (or another --score), on the data as given and '
-                    "then with shuffled outcomes. The script runs in a new folder: name the files that it imports with --with. Exit code 0: audited. 1: inflated, with --fail-if-inflated. 2: could not be audited.")
+                    "then with shuffled outcomes. The script runs in a new folder: name the files that it imports with --with. Exit code 0: audited. 1: inflated, with --fail-if-inflated or --strict, or cannot tell, with --strict. 2: could not be audited.")
     replay.add_argument("script")
     replay.add_argument("data", help="CSV file the script was written for")
     replay.add_argument("--outcome", default="outcome", help="column to shuffle (default: outcome)")
@@ -235,7 +238,9 @@ def _parser() -> argparse.ArgumentParser:
     replay.add_argument("--timeout", type=float, default=180, help="seconds allowed per run (default: 180)")
     replay.add_argument("--jobs", type=int, default=4, help="runs at the same time (default: 4)")
     replay.add_argument("--seed", type=int, default=0)
+    replay.add_argument("--checkpoint", metavar="FILE", help="keep the finished scores in this file, so that the same command goes on after a stop")
     replay.add_argument("--json", action="store_true", help="print the result as JSON")
     replay.add_argument("--fail-if-inflated", action="store_true", help="exit with code 1 when the script is inflated")
+    replay.add_argument("--strict", action="store_true", help="exit with code 1 when the script is inflated, and also when the audit cannot tell")
     replay.add_argument("--no-sandbox", action="store_true", help="run without isolation; only for scripts you trust")
     return parser

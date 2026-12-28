@@ -144,8 +144,8 @@ def _moved_by_later_labels(predict: Callable[[np.ndarray], np.ndarray], labels: 
                            rng: np.random.Generator) -> float | None:
     """The largest share of predictions up to a cut that change when the labels after it are shuffled among themselves.
 
-    None if the same labels do not give the same predictions, or if no cut leaves different labels to shuffle. Two cuts are made in each of
-    five series, those with the most predictions first, one series at a time, because the labels of another series are not later ones. Labels only trade
+    None if the same labels do not give the same predictions, or if no cut leaves different labels to shuffle. Up to four cuts are made in each of
+    five series, the last one as late as possible, those with the most predictions first, one series at a time, because the labels of another series are not later ones. Labels only trade
     places: a new one would change how many cases a series has, and folds that balance the outcomes would then change without any leak. A single
     series has no such folds, so its later labels are drawn anew. That also shows a leak through the average or spread of all its labels.
     A forecast with random numbers can give the same answer twice by luck, as a decision tree without `random_state` does. So the largest
@@ -156,7 +156,7 @@ def _moved_by_later_labels(predict: Callable[[np.ndarray], np.ndarray], labels: 
         return None
     most, after, moving = 0.0, before, labels
     tried: set[int] = set()
-    fresh = np.random.default_rng(0)  # its own, so that the shuffles after this stay the same
+    fresh, late = np.random.default_rng(0), np.random.default_rng(1)  # their own, so that the shuffles after this stay the same
     for name in np.argsort(-np.bincount(series[np.isfinite(before)], minlength=1), kind="stable"):
         if len(tried) == 5:
             break
@@ -164,14 +164,21 @@ def _moved_by_later_labels(predict: Callable[[np.ndarray], np.ndarray], labels: 
         predicted = rows[np.isfinite(before[rows])]
         times = np.unique(when[predicted])
         last = (int(np.searchsorted(times, np.sort(when[rows])[-2])) if len(rows) > 1 else 0) - 1  # the last one with two later rows
-        for cut in np.unique(times[np.minimum([len(times) // 3, 2 * len(times) // 3], last)]) if last >= 0 else []:
+        if last < 0:
+            continue
+        cuts = np.unique(times[np.minimum([len(times) // 3, 2 * len(times) // 3], last)])
+        while last > 0 and len(np.unique(labels[rows[when[rows] > times[last]]])) == 1:
+            last -= 1  # the latest cut with something to shuffle after it
+        extra = np.setdiff1d(times[[(2 * len(times) // 3 + last) // 2, last]], cuts)
+        for cut in [*cuts, *extra[extra > cuts[-1]]]:
             later, changed = rows[when[rows] > cut], labels.copy()
             if len(np.unique(labels[later])) == 1:
                 continue
+            shuffler, drawer = (rng, fresh) if cut in cuts else (late, late)
             while (changed == labels).all():
-                changed[later] = labels[rng.permutation(later)]
+                changed[later] = labels[shuffler.permutation(later)]
                 if series.max() == 0:
-                    changed[later] = labels[fresh.integers(len(labels), size=len(later))]
+                    changed[later] = labels[drawer.integers(len(labels), size=len(later))]
             tried.add(int(name))
             found = predict(changed)
             share = float(_differ(before, found)[predicted[when[predicted] <= cut]].mean())

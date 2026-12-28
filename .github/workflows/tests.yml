@@ -4,6 +4,7 @@ on:
     branches: [main]  # a pull request has its own run, so a branch is not tested twice
   pull_request:
   workflow_dispatch:
+  workflow_call:  # release.yml runs all of this before it builds anything
   schedule:
     - cron: "17 5 1 * *"  # on the first of each month, because a new numpy, scipy or scikit-learn can break something without any change here
 permissions:

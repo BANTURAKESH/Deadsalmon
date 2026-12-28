@@ -1,6 +1,50 @@
 # Changelog
 
-## 0.3.0 (not released yet)
+## 0.4.0 (not released yet)
+
+Six AI reviewers visited the public repository as strangers, and three others tried to disprove what they found. Eight more reviewed the repairs
+and planted bugs in a copy, to see which ones the tests miss. This version repairs the wrong verdicts among their findings. Labels move exactly as before for the same seed, and benchmark scores are unchanged.
+
+**Wrong verdicts, repaired**
+- **A leak could hide behind an AUC of all predictions together**, as when one patient at a time is left out. Without signal, such an AUC lies below 0.5, so `chance=0.5` cleared leaky
+  analyses ([how often](docs/VALIDATION.md#one-auc-for-all-folds-together)). `trusted_cv(..., pooled=True, folds=N)` is the baseline for it, and every clean result against 0.5 says so.
+- **The advice on forecasts got sound ones accused.** The baseline needs the same gap before the test period as your forecast, not just any gap.
+- **`deadsalmon replay --with` takes no table with the real outcomes.** A script that read the data by its fixed name got them on every shuffle, and was called inflated. It is recognised per row and per individual, however the outcomes are written, if the column has the same name. Other copies are not.
+- **`find_groups` made some of the likeness that it found.** Taking out what all rows share makes unrelated rows a little alike if some are noisier than others. An estimate of that part is now subtracted
+  ([what changed](docs/VALIDATION.md#rows-that-differ-in-noise)). Guessed groups can differ from those of 0.3.0. The check for one individual under two IDs gives fewer false warnings and
+  notices more of them, except in sparse counts with few rows per person. Its second look at uneven groups is gone ([how often](docs/VALIDATION.md#one-individual-with-two-ids)).
+- **`trusted_cv` spreads the outcomes evenly also when they change within a person.** It looked at the first row of each person only, and could end with a fold of one class.
+- **`check_future` misses fewer leaks that start late**, because one of its cuts is now as late as possible.
+- **Exact copies of a row under another ID** give a warning and "cannot tell". Before, a record entered twice was not mentioned if you passed `groups`, and `find_groups` missed copies in rounded values.
+- **An excess below `min_inflation` clears nothing if repeats may be hidden**: without `groups`, with guessed or look-alike ones, or with exact copies. It gave "slightly above chance", which passes automated tests.
+- **Leaving one person out can be cleared with sites as `strata`**, if you pass the people as `groups`.
+
+**New**
+- `deadsalmon.testing.assert_not_inflated(result)` for automated tests, and `deadsalmon replay --strict`. Both also fail on "cannot tell".
+- `audit(..., checkpoint=FILE)` and `--checkpoint FILE` keep every finished score, so that a long run goes on after a stop. A file from other data, groups, scripts or another seed is refused.
+- `trusted_cv(..., balanced=False)` makes folds that do not balance the classes, for analyses with `KFold` or `GroupKFold`.
+- `trusted_cv(..., features=...)` takes the table out of an AnnData object or a dict, for models that do not do it themselves.
+- `find_groups(X).copies` counts rows that are exact copies of another one, and `audit` warns about them. `AuditResult.shared_copies` counts those in different groups.
+
+**Code that ran with 0.3.0 can behave differently**
+- `if audit(...)` and `assert audit(...)` raise an error. They were always true, also for a leak.
+- `inflation_at_most` is `None` when repeats may have been missed or the verdict is "cannot tell". The limit does not cover what those can hide.
+- The baseline runs once before the first shuffle of the pipeline, so that a mistake in it shows at once. A `map` with a fixed number of tasks gets 1, then the rest. Its items are now pairs of a number and labels: pass them on as they are.
+
+**Better answers**
+- An inflated result starts with the two commonest leaks. If the groups were guessed, it says that a batch can look like an individual.
+- Folds that never change are named as a cause only for those that follow from the outcomes, or for a baseline.
+- A clean result gives the limit for the average inflation on this table, no longer as what "cannot be ruled out".
+- One individual under two IDs is often missed. The result says so now, and in which tables.
+- **With uneven numbers of rows per person, a flag names the folds as a possible cause.** scikit-learn's group folds then hardly change, even with `shuffle=True`, and called 25 to 35 of 200 sound analyses inflated
+  ([how often](docs/VALIDATION.md#few-or-uneven-individuals-with-the-ready-made-baseline)).
+- If neighbouring rows look alike, a clean result asks about several rows of one person, not only about sites.
+- An error names the shuffle and whether the pipeline or the baseline failed.
+- With `order`, a result that uses p to argue for signal says that p is somewhat too small if the outcome changes slowly ([how much](docs/VALIDATION.md#p-values-along-time)).
+
+The README has a new opening, an example with your own CSV file, and a fairer answer to how much the library helped the AI agents. A release now runs all tests first.
+
+## 0.3.0 (never released)
 
 AI reviewers scored every part of the project against published standards, and this version closes many of the gaps they found. Labels still move exactly as
 before for the same seed, and benchmark scores are unchanged.

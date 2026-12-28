@@ -1,6 +1,6 @@
 """Does the stronger part of `check_future`, changing only later labels, find what the first version missed?
 
-    python experiments/future_changes.py       # about ten minutes; saves results/future_changes.txt. Needs statsmodels for the real series
+    python experiments/future_changes.py       # about ten minutes; saves results/future_changes_VERSION.txt. Needs statsmodels for the real series
 
 The first version (results/future_labels.txt) failed its second limit: on two real series it often missed folds that were shuffled in time. This run uses
 the same series and models on new tables. The forecasts have fixed random numbers, which the new part needs. The last column shows the same forecasts
@@ -31,7 +31,7 @@ from joblib import Parallel, delayed
 
 from deadsalmon import __version__, check_future
 
-TABLES, SAVED, NEW = 400, first.ROOT / "results/future_changes.txt", 300_000
+TABLES, SAVED, NEW = 400, first.ROOT / f"results/future_changes_{__version__}.txt", 300_000
 MODELS = {**first.MODELS, "tree": lambda: first.DecisionTreeClassifier(max_depth=4, random_state=0)}
 
 

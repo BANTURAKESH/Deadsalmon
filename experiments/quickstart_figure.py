@@ -1,4 +1,4 @@
-"""Draw the two audits of the quick start side by side, for the top of the front page.
+"""Draw the two audits of the first example side by side, for the top of the front page.
 
     python experiments/quickstart_figure.py          # a few seconds; saves docs/quickstart.svg
 
@@ -14,6 +14,8 @@ from matplotlib.figure import Figure
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "experiments")]
+import deadsalmon  # noqa: E402
+from deadsalmon import audit  # noqa: E402
 from figure import INFLATED, INK, SOFT, SOUND, STYLE, swarm  # noqa: E402
 
 SAVED = ROOT / "docs" / "quickstart.svg"
@@ -24,11 +26,19 @@ LOW, HIGH, DOT = 0.3, 1.0, 9
 
 
 def results():
-    """The leaky and the repaired audit, as the page runs them."""
-    kept, names = [], {}
-    names["print"] = kept.append
-    for code in re.findall(r"```python\n(.*?)```", (ROOT / "README.md").read_text(), flags=re.S)[:2]:
-        exec(code, names)
+    """The leaky and the repaired audit, as the first example of the page runs them."""
+    kept = []
+    example = re.search(r"```python\n(.*?)```", (ROOT / "README.md").read_text(), flags=re.S)[1]
+
+    def keep(*args, **kwargs):
+        kept.append(audit(*args, **kwargs))
+        return kept[-1]
+
+    deadsalmon.audit = keep
+    try:
+        exec(example, {})
+    finally:
+        deadsalmon.audit = audit
     return kept
 
 
@@ -37,7 +47,7 @@ def draw_panel(ax, result):
     ax.axhline(result.chance, color=INK, linestyle="--", linewidth=1.2)
     scale = PANEL_HEIGHT / (HIGH - LOW)
     sides = swarm([score * scale for score in result.null_scores], [DOT] * len(result.null_scores))
-    ax.scatter(sides, result.null_scores, s=(DOT - 1) ** 2, color=color, linewidths=0, zorder=2, gid=f"dots-{result.verdict.replace(' ', '-')}")
+    ax.scatter(sides, result.null_scores, s=(DOT - 1) ** 2, color=color, linewidths=0, zorder=2, clip_on=False, gid=f"dots-{result.verdict.replace(' ', '-')}")
     ax.set(xlim=(-PANEL_WIDTH / 2, PANEL_WIDTH / 2), ylim=(LOW, HIGH), xticks=[], yticks=[0.4, 0.6, 0.8, 1.0])
     ax.grid(axis="y", color="0.9", linewidth=0.8)
     ax.set_axisbelow(True)

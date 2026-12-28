@@ -1,0 +1,29 @@
+deadsalmon 0.4.0. Repeats noticed in 200 tables. True inflation and flags in the first 50, with the IDs.
+  50 features, share 0.05: noticed   0 of 200, inflation +0.035 (standard error 0.002), flagged with IDs 36 of 50
+  50 features, share 0.10: noticed   0 of 200, inflation +0.069 (standard error 0.002), flagged with IDs 50 of 50
+  50 features, share 0.15: noticed   0 of 200, inflation +0.097 (standard error 0.002), flagged with IDs 50 of 50
+  50 features, share 0.20: noticed   0 of 200, inflation +0.124 (standard error 0.003), flagged with IDs 50 of 50
+  50 features, share 0.30: noticed   0 of 200, inflation +0.171 (standard error 0.002), flagged with IDs 50 of 50
+  50 features, share 0.40: noticed   0 of 200, inflation +0.215 (standard error 0.002), flagged with IDs 50 of 50
+  50 features, share 0.60: noticed 200 of 200, inflation +0.294 (standard error 0.002), flagged with IDs 50 of 50
+ 200 features, share 0.05: noticed   0 of 200, inflation +0.052 (standard error 0.002), flagged with IDs 49 of 50
+ 200 features, share 0.10: noticed   0 of 200, inflation +0.092 (standard error 0.002), flagged with IDs 50 of 50
+ 200 features, share 0.15: noticed   0 of 200, inflation +0.137 (standard error 0.002), flagged with IDs 50 of 50
+ 200 features, share 0.20: noticed   0 of 200, inflation +0.170 (standard error 0.002), flagged with IDs 50 of 50
+ 200 features, share 0.30: noticed 190 of 200, inflation +0.233 (standard error 0.002), flagged with IDs 50 of 50
+ 200 features, share 0.40: noticed 200 of 200, inflation +0.291 (standard error 0.002), flagged with IDs 50 of 50
+ 200 features, share 0.60: noticed 200 of 200, inflation +0.377 (standard error 0.001), flagged with IDs 50 of 50
+ 500 features, share 0.05: noticed   0 of 200, inflation +0.059 (standard error 0.002), flagged with IDs 50 of 50
+ 500 features, share 0.10: noticed   0 of 200, inflation +0.108 (standard error 0.002), flagged with IDs 50 of 50
+ 500 features, share 0.15: noticed   1 of 200, inflation +0.154 (standard error 0.002), flagged with IDs 50 of 50
+ 500 features, share 0.20: noticed 200 of 200, inflation +0.193 (standard error 0.002), flagged with IDs 50 of 50
+ 500 features, share 0.30: noticed 200 of 200, inflation +0.266 (standard error 0.002), flagged with IDs 50 of 50
+ 500 features, share 0.40: noticed 200 of 200, inflation +0.324 (standard error 0.002), flagged with IDs 50 of 50
+ 500 features, share 0.60: noticed 200 of 200, inflation +0.413 (standard error 0.001), flagged with IDs 50 of 50
+2000 features, share 0.05: noticed   0 of 200, inflation +0.066 (standard error 0.002), flagged with IDs 50 of 50
+2000 features, share 0.10: noticed 198 of 200, inflation +0.124 (standard error 0.002), flagged with IDs 50 of 50
+2000 features, share 0.15: noticed 200 of 200, inflation +0.182 (standard error 0.002), flagged with IDs 50 of 50
+2000 features, share 0.20: noticed 200 of 200, inflation +0.226 (standard error 0.002), flagged with IDs 50 of 50
+2000 features, share 0.30: noticed 200 of 200, inflation +0.305 (standard error 0.002), flagged with IDs 50 of 50
+2000 features, share 0.40: noticed 200 of 200, inflation +0.366 (standard error 0.002), flagged with IDs 50 of 50
+2000 features, share 0.60: noticed 200 of 200, inflation +0.447 (standard error 0.001), flagged with IDs 50 of 50

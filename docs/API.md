@@ -2,15 +2,15 @@
 
 [Back to the library](../README.md) · [Guide](GUIDE.md) · [Tutorial](TUTORIAL.md)
 
-Everything here comes from `from deadsalmon import ...`, except `replay_audit`. `help(audit)` says more about each argument. An argument without a default must be given.
+Everything here comes from `from deadsalmon import ...`, except `replay_audit` and `assert_not_inflated`. `help(audit)` says more about each argument. An argument without a default must be given.
 
 [audit](#audit) · [AuditResult](#auditresult) · [trusted_cv](#trusted_cv) · [TrustedCV](#trustedcv) · [check_future](#check_future) · [FutureCheck](#futurecheck) ·
-[find_groups](#find_groups) · [GroupCheck](#groupcheck) · [shuffle_labels](#shuffle_labels) · [replay_audit](#replay_audit)
+[find_groups](#find_groups) · [GroupCheck](#groupcheck) · [shuffle_labels](#shuffle_labels) · [replay_audit](#replay_audit) · [assert_not_inflated](#assert_not_inflated)
 
 ## audit
 
 `audit(pipeline, X, y, *, ...)` scores a pipeline on the real outcomes and then on shuffled ones. Returns an [`AuditResult`](#auditresult).
-Recipes: [the first example](../README.md#quick-start), [regression](GUIDE.md#regression-and-models-outside-scikit-learn), [sites](GUIDE.md#several-sites-or-batches), [time series](GUIDE.md#time-series).
+Recipes: [the first example](../README.md#see-it-work), [regression](GUIDE.md#regression-and-models-outside-scikit-learn), [sites](GUIDE.md#several-sites-or-batches), [time series](GUIDE.md#time-series).
 
 - `pipeline`: a function of (X, y) that returns one number, where higher means better. It must do everything that used the outcome.
 - `X`: the features, in [any form that your pipeline takes](GUIDE.md#data-as-you-have-it). Each call gets its own copy.
@@ -19,17 +19,18 @@ Recipes: [the first example](../README.md#quick-start), [regression](GUIDE.md#re
 - `strata=None`: a batch or site. Outcomes only move within it. Also the individual, when its outcome changes. With a number as `chance`, it can expose a leak but never clears a pipeline.
 - `order=None`: time or position. Outcomes are rotated along it and not shuffled.
 - `n_null=20`: the number of shuffles.
-- `chance=None`: the score without signal, as a number or as a function of (X, y) such as [`trusted_cv`](#trusted_cv) makes. Pass 0.5 for ROC AUC, and for balanced accuracy with two classes. Without it, 0.5 is assumed for two classes and the verdict stays `"cannot tell"`.
+- `chance=None`: the score without signal, as a number or as a function of (X, y) such as [`trusted_cv`](#trusted_cv) makes. Pass 0.5 for a ROC AUC that is averaged over folds, and for balanced accuracy with two classes. An AUC of all predictions together needs `trusted_cv(..., pooled=True, folds=N)`, with the folds of your analysis. Without it, 0.5 is assumed for two classes and the verdict stays `"cannot tell"`.
 - `alpha=0.05`: how often a sound pipeline may be flagged by chance.
 - `seed=0`: picks the shuffles.
 - `mapper=map`: runs the shuffles. Pass an executor's `map` to run them in parallel.
 - `check_groups=True`: looks for repeats that you did not declare. Without `groups`, it compares the rows. With `groups`, it compares the averages of the groups, because one individual can
   have two IDs. `False` turns this off. It says that every row, or every group that you passed, is a different individual, that all rows are one series, or that `strata` names the individuals.
 - `min_inflation=0.0`: the smallest average excess over chance that counts, in the units of the score.
+- `checkpoint=None`: a file that keeps every finished score, so that the same call goes on after a stop. Use a new one after any change to the pipeline or the baseline, because that goes unnoticed. A file from other data, groups or another seed is refused. Only what `X` itself holds is compared. If `X` is row numbers, file names or a dataset that loads its files later, use a new file after any change in those files.
 
 ## AuditResult
 
-What `audit` found. `print(result)` says it in words.
+What `audit` found. `print(result)` says it in words. It is neither true nor false: look at `verdict`, or use [`assert_not_inflated`](#assert_not_inflated) in a test.
 
 - `verdict`: `"inflated"`, `"no inflation found"`, `"cannot tell"` or `"slightly above chance"`.
 - `reasons()`: what the verdict rests on and what would settle it, as a list of sentences.
@@ -42,7 +43,7 @@ What `audit` found. `print(result)` says it in words.
 - `upper_bound`: the same, at most this. It only counts shuffles, not repeats that you did not declare.
 - `above_chance`: the excess is clear, however small.
 - `flagged`: the excess is clear and at least `min_inflation`. The verdict can still be `"cannot tell"`.
-- `to_dict()`: what a report needs, in plain Python types, for JSON.
+- `to_dict()`: what a report needs, in plain Python types, for JSON. `inflation_at_most` is `None` if the verdict is `"cannot tell"` or repeats may have been missed, because then far more can be hidden.
 - `methods()`: a few sentences for a paper.
 - `plot(ax=None)`: draws the shuffled scores, chance and the real score. Needs matplotlib. Returns the axes.
 - `design`: how the audit was made: rows, units, groups, groups_compared, strata, order, chance, n_null, alpha, seed, commonest and sorted. `groups_compared` says whether the look-alike check could run, and is `None` if it was not asked for.
@@ -52,6 +53,7 @@ What `audit` found. `print(result)` says it in words.
 - `inferred_groups`: the groups were guessed.
 - `may_miss_repeats`: nobody said for certain which rows belong together.
 - `alike_groups`: the share of your `groups` that look like another one, as if one individual had two IDs. 0 if too few do to suspect that, or if they could not be compared.
+- `shared_copies`: how many rows are exact copies of a row in another group. The audit cannot see a leak between those, so it does not clear the pipeline.
 - `may_show_signal`: shuffled outcomes can still carry some of the real ones, so real signal can cause an excess.
 - `below_chance`: the scores are clearly below chance, which can hide a leak.
 - `same_as_baseline`: the function passed as `chance` gave exactly the same scores.
@@ -68,13 +70,16 @@ Recipe: [scores other than AUC](GUIDE.md#scores-other-than-auc).
 - `groups=None`: which rows belong to one individual. The same as you pass to `audit`, or the individuals that you pass there as `strata`.
 - `folds=5`: the number of folds. Use as many as your analysis does.
 - `seed=0`: picks the folds.
+- `pooled=False`: `True` scores the predictions of all folds together, once. Use it if your analysis does, with the same `folds`: the number of individuals if you leave out one at a time.
+- `features=None`: a function that takes the model's table out of `X`, for an AnnData object or a dict, such as `lambda cells: cells.X`.
+- `balanced=True`: `False` if your folds do not balance the classes, as those of `KFold` and `GroupKFold` do not. With folds that do, it [gets sound analyses accused](VALIDATION.md#one-auc-for-all-folds-together).
 
 ## TrustedCV
 
 What `trusted_cv` returns. Call it with (X, y) to get the average score over the folds. The same outcomes always give the same folds, and other outcomes give new ones. The folds are random,
 so do not use it for one series in time.
 
-- `model`, `scoring`, `groups`, `folds`, `seed`: the values you passed.
+- `model`, `scoring`, `groups`, `folds`, `seed`, `pooled`, `features`, `balanced`: the values you passed.
 
 ## check_future
 
@@ -120,6 +125,7 @@ What `find_groups` guessed.
 - `linked`: the share of rows that are far more similar to another row than unrelated rows would be.
 - `suspicious`: enough rows are linked to suspect repeats.
 - `checked`: `False` when the table is too small, too large or too uniform to judge.
+- `copies`: how many rows are exact copies of another one. Tables of more than 5,000 rows are not searched, and rows are not counted if different ones could agree by chance, as with a few categories. `audit` looks unless you pass `check_groups=False` or `order`.
 
 ## shuffle_labels
 
@@ -168,4 +174,13 @@ This uses the `data.csv` and `analysis.py` of [the guide](GUIDE.md#check-a-scrip
 - `score="auc"`: the key of the score that the script writes.
 - `baseline=None`: the path of a second script that writes the same score from a cross-validation you trust. It replaces `chance`.
 - `lower_is_better=False`: `True` for an error. Every score, `chance` too, then counts as its negative, so that higher is better in the result.
-- `beside=()`: files that the script or the baseline imports or reads. They are put beside it.
+- `beside=()`: files that the script or the baseline imports or reads. They are put beside it. A text file with the real outcomes, one per row or one per individual, is refused if the column has the name in `outcome`. Under another name, or in another format, it is not recognised.
+- `checkpoint=None`: as in `audit`. It is refused once a script has changed.
+
+## assert_not_inflated
+
+`from deadsalmon.testing import assert_not_inflated`. Raises an `AssertionError` with the whole result, unless the verdict is `"no inflation found"` or `"slightly above chance"`.
+Recipe: [automated tests](GUIDE.md#in-automated-tests).
+
+- `result`: what `audit` or `replay_audit` returned.
+- `allow_cannot_tell=False`: `True` lets `"cannot tell"` pass.

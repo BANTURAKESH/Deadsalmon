@@ -1,0 +1,20 @@
+version 0.3.0 against version 0.4.0
+simulated  whole tables            same groups in  1 of  6, repeats seen in  6 before and  6 now
+simulated  one row per individual  same groups in  6 of  6, repeats seen in  0 before and  0 now
+voice      whole tables            same groups in  0 of  4, repeats seen in  4 before and  4 now
+voice      one row per individual  same groups in  4 of  4, repeats seen in  0 before and  0 now
+mouse      whole tables            same groups in  6 of  8, repeats seen in  8 before and  8 now
+mouse      one row per individual  same groups in  8 of  8, repeats seen in  0 before and  0 now
+blood      whole tables            same groups in  0 of  8, repeats seen in  8 before and  8 now
+blood      one row per individual  same groups in  8 of  8, repeats seen in  0 before and  0 now
+brain      whole tables            same groups in  0 of  8, repeats seen in  8 before and  8 now
+brain      one row per individual  same groups in  8 of  8, repeats seen in  0 before and  0 now
+heart      whole tables            same groups in  0 of  8, repeats seen in  8 before and  8 now
+heart      one row per individual  same groups in  8 of  8, repeats seen in  0 before and  0 now
+drugs      whole tables            same groups in  0 of  8, repeats seen in  8 before and  8 now
+drugs      one row per individual  same groups in  8 of  8, repeats seen in  0 before and  0 now
+chemistry  whole tables            same groups in  1 of  8, repeats seen in  8 before and  8 now
+chemistry  one row per individual  same groups in  8 of  8, repeats seen in  0 before and  0 now
+womb       whole tables            same groups in  0 of  8, repeats seen in  8 before and  8 now
+womb       one row per individual  same groups in  8 of  8, repeats seen in  0 before and  0 now
+40 audits of simulated data: scores differ by at most 0 between the versions, and by at most 0 from the saved results

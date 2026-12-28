@@ -1,6 +1,6 @@
 """Does `check_future` judge several series as well as one?
 
-    python experiments/future_series.py       # about half an hour; saves results/future_series.txt
+    python experiments/future_series.py       # about half an hour; saves results/future_series_VERSION.txt
 
 `future_changes.py` has one series per table. Here a table holds 2 to 100 rows of each of 5 to 200 series, such as visits of patients. The features
 differ between series and hardly within them, so a model can recognise a series. The outcomes are coin flips, 10% cases, or numbers, and nothing
@@ -35,7 +35,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from deadsalmon import __version__, check_future  # noqa: E402
 
-TABLES, SAVED, NEW = 400, ROOT / "results/future_series.txt", 1000
+TABLES, SAVED, NEW = 400, ROOT / f"results/future_series_{__version__}.txt", 1000
 SHAPES = ((200, 2), (100, 3), (60, 5), (20, 20), (5, 100))
 OUTCOMES = ("coin flips", "10% cases", "numbers")
 MODELS = {"linear": lambda: Ridge(), "nearest rows": lambda: KNeighborsRegressor(3)}

@@ -108,7 +108,7 @@ def test_a_score_that_fails_says_which_runs_it_failed_on():
     with pytest.raises(ValueError, match="non-finite score on the real labels"):
         audit(lambda X, y: float("nan"), rows(), Y, n_null=5)
     scores = iter([0.5, 0.5, float("nan")])
-    with pytest.raises(ValueError, match="non-finite score on shuffled labels"):
+    with pytest.raises(ValueError, match="pipeline gave a non-finite score on shuffle 2 of 5"):
         audit(lambda X, y: next(scores), rows(), Y, n_null=5)
 
 

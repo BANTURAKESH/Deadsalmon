@@ -1,0 +1,66 @@
+deadsalmon 0.4.0
+1. Simulated, 200 tables per row, 20 shuffles
+ share   two IDs  cleared before  cleared  flagged with the true IDs  true inflation
+   50%   0 of 50             189      182                         11          -0.000
+   50%   5 of 50             191      183                        137          +0.041
+   50%  10 of 50             190        0                        199          +0.081
+   50%  20 of 50             195        0                        200          +0.158
+   20%  10 of 50             189       16                        136          +0.034
+   20%  20 of 50             191        0                        198          +0.064
+2. Real, 50 tables per row (voice 1, because its tables all have the same rows): share of tables with a warning
+dataset          complete IDs   10% with two IDs   20% with two IDs   40% with two IDs
+voice                      0%                 0%                 0%               100%
+mouse                      0%                90%               100%               100%
+blood                      0%                42%                94%               100%
+brain                      0%                12%                76%               100%
+heart                      0%                 0%                 2%                64%
+drugs                      0%                16%                54%                96%
+chemistry                  0%                 0%                 2%                90%
+womb                       4%                 0%                 0%                 2%
+3. Simulated, 40 people with uneven numbers of rows, 200 tables per number: tables with a warning
+values       rows each features   complete IDs   10 of 40 with two IDs
+normal             4-4      100              0                       1
+normal             4-4      300              0                     199
+normal             4-4     1000              0                     200
+normal             1-7      100              0                       7
+normal             1-7      300              0                     175
+normal             1-7     1000              0                     200
+normal            1-20      100              0                     187
+normal            1-20      300              0                     200
+normal            1-20     1000              0                     200
+normal           1-100      100              0                     200
+normal           1-100      300              0                     200
+normal           1-100     1000              0                     200
+normal          20-200      100              0                     200
+normal          20-200      300              0                     200
+normal          20-200     1000              0                     200
+sparse             4-4      100              0                       0
+sparse             4-4      300              0                       1
+sparse             4-4     1000              0                     136
+sparse             1-7      100              0                       0
+sparse             1-7      300              0                       0
+sparse             1-7     1000              0                     111
+sparse            1-20      100              0                       1
+sparse            1-20      300              0                     136
+sparse            1-20     1000              0                     200
+sparse           1-100      100              0                     197
+sparse           1-100      300              0                     200
+sparse           1-100     1000              0                     200
+sparse          20-200      100              0                     200
+sparse          20-200      300              0                     200
+sparse          20-200     1000              0                     200
+very sparse        4-4      100              0                       0
+very sparse        4-4      300              0                       0
+very sparse        4-4     1000              0                       0
+very sparse        1-7      100              0                       0
+very sparse        1-7      300              0                       0
+very sparse        1-7     1000              0                       0
+very sparse       1-20      100              0                       0
+very sparse       1-20      300              0                       0
+very sparse       1-20     1000              0                      11
+very sparse      1-100      100              0                       0
+very sparse      1-100      300              0                     129
+very sparse      1-100     1000              0                     200
+very sparse     20-200      100              0                      41
+very sparse     20-200      300              0                     200
+very sparse     20-200     1000              0                     200

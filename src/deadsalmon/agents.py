@@ -14,6 +14,7 @@ import tempfile
 from collections.abc import Callable, Iterable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager, suppress
+from hashlib import sha256
 from pathlib import Path
 from threading import Thread, current_thread, main_thread
 from threading import enumerate as all_threads
@@ -146,6 +147,45 @@ def _check_beside(files: Iterable[str | Path]) -> list[Path]:
     return paths
 
 
+def _check_outcomes_hidden(files: Iterable[Path], outcomes: Any, outcome: str, groups: Any) -> None:
+    """Refuse a table with the real outcomes, per row or per individual, beside the script. A script that reads it by name never meets the shuffled ones, and
+    then looks inflated. Other column names are not recognised."""
+    known = [_in_order(outcomes)]
+    if groups is not None and not isinstance(groups, str):
+        known.append(_in_order(outcome for _, outcome in dict.fromkeys(zip(np.asarray(groups).tolist(), np.asarray(outcomes).tolist()))))
+    for path in files:
+        if any(_in_order(column) in known for column in _readings(path, outcome)):
+            raise ReplayError(f"{path} holds the real outcomes, so the script could read those and not the shuffled ones. Let the script read the table named by "
+                              "sys.argv[1], and leave this file out of `beside`")
+
+
+def _in_order(outcomes: Any) -> list[Any]:
+    """The outcomes that are not missing, sorted, as numbers if they all are: a column with gaps turns 1 into 1.0."""
+    from pandas import isna
+
+    known = [each for each in outcomes if not isna(each) and str(each).strip()]
+    try:
+        return sorted(map(float, known))
+    except (TypeError, ValueError):
+        return sorted(map(str, known))
+
+
+def _readings(path: Path, outcome: str) -> Iterator[Any]:
+    """The outcome column of a file in each way that pandas may have read it: as text or as it likes (TRUE, 1.00), with a guessed separator or a comma.
+
+    A file with one column has no separator to guess. Yields nothing if the file is not a table with that column.
+    """
+    from pandas import read_csv
+
+    for separator in (None, ","):
+        for text in ({"dtype": str, "keep_default_na": False}, {}):
+            try:
+                column = read_csv(path, sep=separator, engine="python", usecols=[outcome], **text)[outcome]
+            except Exception:
+                continue
+            yield column
+
+
 def run_script(script: str | Path, data: pd.DataFrame, timeout: float, sandbox: bool = True, score: str = "auc",
                beside: Iterable[str | Path] = ()) -> float:
     """Run `script INPUT.csv OUTPUT.json` in a new folder and return the score it writes, an AUC unless `score` names another.
@@ -180,7 +220,7 @@ def run_script(script: str | Path, data: pd.DataFrame, timeout: float, sandbox: 
         if process.returncode:
             message = _error_message(errors)
             hint = ("\nThe script runs in an empty folder. It must read the table named by sys.argv[1] and write to sys.argv[2]. "
-                    "If it reads another file, name that file in `beside`"
+                    "If it reads another file as well, not the table itself, name that file in `beside`"
                     if message.startswith("FileNotFoundError") else
                     ". The script runs in an empty folder. If it imports a file that lies beside it, name that file in `beside`"
                     if message.startswith("ModuleNotFoundError") else "")
@@ -204,7 +244,8 @@ def replay_audit(script: str | Path, data: pd.DataFrame, groups: ArrayLike | Lit
                  strata: ArrayLike | None = None, order: ArrayLike | None = None, outcome: str = "outcome", n_null: int = 20,
                  timeout: float = 180, jobs: int = 4, seed: int = 0, sandbox: bool = True, check_groups: bool = True,
                  min_inflation: float = 0.0, chance: float | Callable[[Any, np.ndarray], float] | None = None, score: str = "auc",
-                 baseline: str | Path | None = None, lower_is_better: bool = False, beside: Iterable[str | Path] = ()) -> AuditResult:
+                 baseline: str | Path | None = None, lower_is_better: bool = False, beside: Iterable[str | Path] = (),
+                 checkpoint: str | Path | None = None) -> AuditResult:
     """Audit a script by shuffling the outcome column of its input file between whole individuals.
 
     `groups`, `strata`, `order`, `check_groups`, `min_inflation` and `chance` mean the same as in `audit`, including
@@ -214,6 +255,7 @@ def replay_audit(script: str | Path, data: pd.DataFrame, groups: ArrayLike | Lit
 
     `score` is the key that the script writes, "auc" by default, where chance is 0.5. For any other score, give `chance` or a `baseline`: a second script
     that writes the same score from a cross-validation you trust. It runs on the same shuffled outcomes.
+    `checkpoint` names a file that keeps the finished scores, so that the same call goes on after a stop. It is refused once a script or the data has changed.
     For an error, say `lower_is_better=True`. Every score, `chance` too, then counts as its negative, so that higher is better in the result.
 
     To audit several scripts at once, use processes. On macOS, threads can hang if one looks for groups while
@@ -224,24 +266,24 @@ def replay_audit(script: str | Path, data: pd.DataFrame, groups: ArrayLike | Lit
     chance = 0.5 if chance is None else chance
     features = data.drop(columns=outcome)
     sign, beside = -1 if lower_is_better else 1, _check_beside(beside)
-    ran: list[float] = []
+    _check_outcomes_hidden(beside, data[outcome], outcome, groups)
 
     def run(path: str | Path, labels: np.ndarray) -> float:
         return sign * run_script(path, data.assign(**{outcome: labels}), timeout, sandbox, score, beside)
 
     def pipeline(_: Any, labels: np.ndarray) -> float:
         try:
-            found = run(script, labels)
+            return run(script, labels)
         except ReplayError as error:
-            if ran and not isinstance(error, TimedOut):
+            if not np.array_equal(labels, data[outcome].to_numpy()) and not isinstance(error, TimedOut):
                 raise ReplayError(
                     f"{error}. The script ran on the outcomes as given, but not on shuffled ones. That can be chance: when "
                     "individuals have different numbers of rows, a shuffle can leave a fold with one class. Folds from "
                     "StratifiedGroupKFold (without shuffle=True before scikit-learn 1.8), or fewer of them, avoid it") from None
             raise
-        ran.append(found)
-        return found
 
+    scripts = [Path(path).read_bytes() for path in (script, baseline, *beside) if path is not None]
+    pipeline._deadsalmon_version = sha256(b"".join(scripts) + f"{score}{sign}".encode()).hexdigest()  # type: ignore[attr-defined]
     level: Any = sign * chance if not callable(chance) else lambda X, labels: sign * chance(X, labels)
     if baseline is not None:
         def level(_: Any, labels: np.ndarray) -> float:
@@ -254,7 +296,7 @@ def replay_audit(script: str | Path, data: pd.DataFrame, groups: ArrayLike | Lit
             return audit(
                 pipeline, features, data[outcome].to_numpy(), groups=groups, strata=strata, order=order,
                 chance=level,
-                n_null=n_null, seed=seed, check_groups=check_groups, min_inflation=min_inflation, mapper=pool.map,
+                n_null=n_null, seed=seed, check_groups=check_groups, min_inflation=min_inflation, mapper=pool.map, checkpoint=checkpoint,
             )
         except KeyboardInterrupt:  # the pool would otherwise wait for the scripts that still run, or that a worker is about to start
             with _deaf():

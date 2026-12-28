@@ -1,6 +1,6 @@
 """What if one individual has two IDs? `audit` believes the groups it is given, and says when some of them look alike.
 
-    python experiments/split_ids.py       # about 10 minutes; saves results/split_ids.txt. The second table needs the datasets
+    python experiments/split_ids.py       # about 10 minutes; saves results/split_ids_VERSION.txt. The second table needs the datasets
 
 Some people get a second ID for half of their rows, as after a second visit.
 
@@ -11,12 +11,11 @@ Some people get a second ID for half of their rows, as after a second visit.
 2. Real: how often `audit` warns about look-alike groups on the benchmark's datasets, in new tables. With complete IDs every warning is false.
 
 3. Simulated, uneven: 40 people with very different numbers of rows, with complete IDs and with 10 of them under two. An average of few rows is noisier, and that alone
-   can make people look alike. Since a reviewer found this, `audit` looks a second time, at the ranks of the averages, when some have more than twice as many rows as others, and
-   warns only if both looks agree. "First look" is what it would say without that. The values are normal, with a person SD of 0.5 against noise of 1, or counts with an average
+   made people look alike in earlier versions. The values are normal, with a person SD of 0.5 against noise of 1, or counts with an average
    of about 0.4 (sparse) or 0.1 (very sparse) and a person effect of the same SD on the log scale. Rows per person are drawn evenly from the range.
 
 Limits set before the first run, for the first two tables: with complete IDs, warnings in at most 10% of the tables of each dataset, and with 10 of 50 people under two IDs and a
-share of 50%, warnings in at least 80%. The third table was added later, without a limit. The second look was chosen on other tables of the same kinds, except the very sparse ones.
+share of 50%, warnings in at least 80%. The third table was added later, without a limit.
 """
 
 import os
@@ -36,11 +35,9 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT / "experiments")]
 
 from agent_tasks import make_real_task  # noqa: E402
 
-from deadsalmon import __version__, audit, find_groups, trusted_cv  # noqa: E402
-from deadsalmon.core import _averages  # noqa: E402
-from deadsalmon.groups import _numbers  # noqa: E402
+from deadsalmon import __version__, audit, trusted_cv  # noqa: E402
 
-TABLES, SAVED = 200, ROOT / "results/split_ids.txt"
+TABLES, SAVED = 200, ROOT / f"results/split_ids_{__version__}.txt"
 FIRST_SEED = {"voice": 900, "mouse": 1000, "blood": 1100, "brain": 1400, "heart": 1500, "drugs": 1600, "chemistry": 1700, "womb": 1800}
 PARTS = (0, 0.1, 0.2, 0.4)
 ROWS = ((4, 4), (1, 7), (1, 20), (1, 100), (20, 200))
@@ -89,7 +86,7 @@ def warns(X, given):
 
 
 def uneven(kind, rows, features, table):
-    """With complete IDs and with 10 people under two IDs: does `audit` warn, and would its first look alone?"""
+    """With complete IDs and with 10 people under two IDs: does `audit` warn?"""
     rng = np.random.default_rng([2030, list(LEVEL).index(kind) if kind in LEVEL else 9, *rows, features, table])
     size = rng.integers(rows[0], rows[1] + 1, 40)
     size[:10] = np.maximum(size[:10], 2)  # one row cannot have two IDs
@@ -99,7 +96,7 @@ def uneven(kind, rows, features, table):
     found = []
     for twice in (0, 10):
         given = np.unique(second_ids(person, range(twice)), return_inverse=True)[1]
-        found += [warns(X, given), find_groups(_averages(_numbers(X), given)).suspicious]
+        found.append(warns(X, given))
     return found
 
 
@@ -117,13 +114,13 @@ def report():
         shares = np.mean(Parallel(4)(delayed(real)(dataset, seed) for seed in seeds), axis=0)
         lines.append(f"{dataset:10} " + " ".join(f"{share:18.0%}" for share in shares))
         print(lines[-1], flush=True)
-    lines += [f"3. Simulated, 40 people with uneven numbers of rows, {TABLES} tables per number: tables with a warning (with the first look alone)",
+    lines += [f"3. Simulated, 40 people with uneven numbers of rows, {TABLES} tables per number: tables with a warning",
               f"{'values':12} {'rows each':>9} {'features':>8} {'complete IDs':>14} {'10 of 40 with two IDs':>23}"]
     for kind in ("normal", *LEVEL):
         for rows in ROWS:
             for features in (100, 300, 1000):
-                false, false_first, true, true_first = np.sum(Parallel(4)(delayed(uneven)(kind, rows, features, table) for table in range(TABLES)), axis=0)
-                lines.append(f"{kind:12} {f'{rows[0]}-{rows[1]}':>9} {features:8} {f'{false} ({false_first})':>14} {f'{true} ({true_first})':>23}")
+                false, true = np.sum(Parallel(4)(delayed(uneven)(kind, rows, features, table) for table in range(TABLES)), axis=0)
+                lines.append(f"{kind:12} {f'{rows[0]}-{rows[1]}':>9} {features:8} {false:14} {true:23}")
                 print(lines[-1], flush=True)
     return "\n".join(lines) + "\n"
 

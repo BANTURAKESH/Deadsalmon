@@ -2,6 +2,7 @@
 
 Usage: python experiments/compare_bioleak.py <dir> [--jobs 6]     then run compare_bioleak.R <dir> ...
        python experiments/compare_bioleak.py summary              both measures for both tools, from the saved results
+       python experiments/compare_bioleak.py agreement            in how many single datasets the tools agree; saves results/compare_bioleak_agreement.txt
 
 clean / patient_overlap : first 200 features
 selection_leak          : 20 features picked from all 2,000 using every row, before any split
@@ -63,9 +64,25 @@ def summary():
                   f" shuffled scores above chance in {rows.null_above_chance.sum():2}")
 
 
+def agreement():
+    """In how many datasets both tools give the same answer. Equal totals do not show that."""
+    ours, bioleak = pd.read_csv(RESULTS / "compare_nullaudit.csv"), pd.read_csv(RESULTS / "compare_bioleak.csv")
+    both = ours.rename(columns={"flagged": "null_above_chance"}).merge(bioleak, on=["seed", "pipeline"], suffixes=("", "_bioleak"))
+    lines = ["Single datasets in which bioLeak and deadsalmon give the same answer. The folds and shuffles differ."]
+    for case, n in DATASETS.items():
+        if case != "selection_leak":  # there, bioLeak got the chosen features
+            rows = both[both.pipeline == case]
+            assert len(rows) == n
+            same_p = ((rows.p <= 0.05) == (rows.p_bioleak <= 0.05)).sum()
+            same_flag = (rows.null_above_chance.astype(bool) == rows.null_above_chance_bioleak.astype(bool)).sum()
+            lines.append(f"{case:16} p <= 0.05: {same_p} of {n}, shuffled scores above chance: {same_flag} of {n}")
+    (RESULTS / "compare_bioleak_agreement.txt").write_text("\n".join(lines) + "\n")
+    print("\n".join(lines))
+
+
 if __name__ == "__main__":
-    if sys.argv[1:] == ["summary"]:
-        sys.exit(summary())
+    if sys.argv[1:] in (["summary"], ["agreement"]):
+        sys.exit(summary() if sys.argv[1] == "summary" else agreement())
     parser = argparse.ArgumentParser()
     parser.add_argument("out", type=Path)
     parser.add_argument("--jobs", type=int, default=6)

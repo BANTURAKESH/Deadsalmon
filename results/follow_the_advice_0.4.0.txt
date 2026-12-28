@@ -1,0 +1,29 @@
+deadsalmon 0.4.0, 200 tables without signal per number, 20 shuffles. Each cell: inflated / cannot tell / no inflation found, and the average excess. * = the advice
+design           chance                                         sound analysis           leaky analysis
+uneven sites     0.5                                        0 / 200 / 0 +0.177       0 / 200 / 0 +0.246
+uneven sites     splits sites as the analysis does *        8 / 9 / 183 +0.000       200 / 0 / 0 +0.069
+uneven sites     whole sites held out                       200 / 0 / 0 +0.177       200 / 0 / 0 +0.246
+4 per site       0.5                                        0 / 200 / 0 -0.118      104 / 96 / 0 +0.035
+4 per site       splits sites as the analysis does *       15 / 6 / 179 +0.002       200 / 0 / 0 +0.155
+4 per site       whole sites held out                       0 / 200 / 0 -0.117      136 / 1 / 63 +0.036
+2 per site       0.5                                        0 / 200 / 0 -0.140      62 / 138 / 0 +0.017
+2 per site       splits sites as the analysis does *      11 / 10 / 179 -0.000       200 / 0 / 0 +0.157
+2 per site       whole sites held out                       0 / 200 / 0 -0.140      73 / 5 / 122 +0.017
+within, persons  0.5                                        7 / 193 / 0 -0.000       200 / 0 / 0 +0.123
+within, persons  whole persons held out *                   9 / 8 / 183 -0.000       200 / 0 / 0 +0.123
+within, persons  splits single rows                         200 / 0 / 0 +0.349       200 / 0 / 0 +0.472
+within, rows     0.5                                        0 / 200 / 0 -0.350      136 / 64 / 0 +0.020
+within, rows     whole persons held out *                   0 / 200 / 0 -0.350      133 / 0 / 67 +0.020
+within, rows     splits single rows                       15 / 12 / 173 -0.001       200 / 0 / 0 +0.370
+within, shares   0.5                                        0 / 200 / 0 -0.002       0 / 200 / 0 +0.149
+within, shares   whole persons held out *                  17 / 8 / 175 +0.000       200 / 0 / 0 +0.152
+within, shares   splits single rows                         0 / 200 / 0 -0.152      5 / 11 / 184 +0.000
+series, SD 0     past to future, own cut points *         14 / 10 / 176 -0.001       200 / 0 / 0 +0.207
+series, SD 0     whole series held out                     5 / 174 / 21 -0.090       200 / 0 / 0 +0.116
+series, SD 1     past to future, own cut points *         15 / 10 / 175 -0.000       200 / 0 / 0 +0.209
+series, SD 1     whole series held out                      192 / 3 / 5 +0.254       200 / 0 / 0 +0.464
+series, SD 2     past to future, own cut points *           9 / 9 / 182 -0.001       200 / 0 / 0 +0.214
+series, SD 2     whole series held out                      199 / 0 / 1 +0.998       200 / 0 / 0 +1.215
+1. Sound, called inflated against the advised baseline: 98 of 1800 (5.4%, limit 6.5%), at most 17 of 200 in one design (8.5%, limit 9%): passed
+2. Leaky, called inflated against the advised baseline in at least 95% of every design: FAILED for within, rows (133)
+3. Leaky, cleared with chance=0.5: 0 of 1200 (limit 0): passed

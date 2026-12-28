@@ -7,11 +7,11 @@ from check_groups import pair_scores
 
 from deadsalmon import find_groups
 
-# Dataset, table, share of true pairs that are joined, share of joined pairs that are true. Measured with version 0.2.0.
+# Dataset, table, share of true pairs that are joined, share of joined pairs that are true. Measured with version 0.4.0.
 # The first three are also in results/check_groups.txt.
 MEASURED = [
     ("voice", 900, 0.56, 0.60), ("mouse", 1000, 0.81, 0.96), ("blood", 1100, 0.94, 0.87), ("brain", 1400, 0.83, 0.88),
-    ("heart", 1500, 0.56, 0.57), ("drugs", 1600, 0.27, 0.75), ("chemistry", 1700, 0.94, 0.70), ("womb", 1800, 0.17, 0.81),
+    ("heart", 1500, 0.56, 0.57), ("drugs", 1600, 0.27, 0.75), ("chemistry", 1700, 0.94, 0.88), ("womb", 1800, 0.17, 0.81),
 ]
 MARGIN = 0.03
 

@@ -1,6 +1,6 @@
 """How often does `check_future` accuse a sound forecast that holds out whole series, when there are few?
 
-    python experiments/future_few_series.py       # about ten minutes; saves results/future_few_series.txt
+    python experiments/future_few_series.py       # about ten minutes; saves results/future_few_series_VERSION.txt
 
 A shuffle deals out a fixed set of labels, so the labels of a series that is held out run against those of the others. A usual model then follows
 them backwards, which accuses nobody. With balanced class weights it does not learn how common the cases are, and few series that drift leave room for
@@ -25,7 +25,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from deadsalmon import __version__, check_future  # noqa: E402
 
-TABLES, SAVED, ROWS = 400, ROOT / "results/future_few_series.txt", 60
+TABLES, SAVED, ROWS = 400, ROOT / f"results/future_few_series_{__version__}.txt", 60
 
 
 def one(count, weights, n_null, table):

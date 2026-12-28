@@ -98,9 +98,9 @@ def test_an_error_returned_as_a_positive_number_is_refused_and_not_called_inflat
     baseline = trusted_cv(LinearRegression(), scoring="neg_mean_absolute_error")
     with pytest.raises(ValueError, match=r"neg_mean_absolute_error.*negative.*returned 0\.8"):
         said([0.8] * 20, real=0.8, table=table, y=y, chance=baseline)
-    assert said(-0.8 + 0.1 * SPREAD, real=-0.8, table=table, y=y, chance=baseline)
+    assert said(-0.8 + 0.1 * SPREAD, real=-0.8, table=table, y=y, chance=baseline).verdict != "inflated"
     ratio = trusted_cv(DummyRegressor(), scoring=lambda model, X, y: 1.0)  # a scorer of your own has no name to go by
-    assert said([0.8] * 20, real=0.8, table=table, y=y, chance=ratio)
+    assert said([0.8] * 20, real=0.8, table=table, y=y, chance=ratio).verdict != "inflated"
 
 
 def test_opposite_signs_are_the_first_thing_said():
@@ -190,7 +190,7 @@ def test_missing_values_are_named_when_the_first_score_is_not_a_number():
 
 def test_a_list_of_two_tables_is_not_taken_for_two_rows():
     halves = [[[0.0]] * 50, [[1.0]] * 50]
-    assert said([0.5] * 20, table=halves, y=np.arange(100) % 2)
+    assert said([0.5] * 20, table=halves, y=np.arange(100) % 2).design["rows"] == 100
 
 
 def test_a_method_cannot_be_its_own_baseline():

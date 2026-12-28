@@ -1,6 +1,6 @@
 """Does a user who follows the printed advice on `chance` get the right verdict? With sites, small sites, outcomes that change within a person, and several series.
 
-    python experiments/follow_the_advice.py       # about 15 minutes; saves results/follow_the_advice.txt
+    python experiments/follow_the_advice.py       # about 15 minutes; saves results/follow_the_advice_VERSION.txt
 
 Before 0.3.0 was finished, the advice for `strata` and for several series was a baseline that holds out whole sites or whole series, whatever the analysis does. AI reviews
 found that this accuses sound analyses. The advice is now a baseline of the same design as the analysis, or whole persons held out if the strata are persons.
@@ -45,7 +45,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from deadsalmon import __version__, audit, trusted_cv  # noqa: E402
 
-TABLES, SAVED = 200, ROOT / "results/follow_the_advice.txt"
+TABLES, SAVED = 200, ROOT / f"results/follow_the_advice_{__version__}.txt"
 DESIGNS = ("uneven sites", "4 per site", "2 per site", "within, persons", "within, rows", "within, shares", "series, SD 0", "series, SD 1", "series, SD 2")
 VERDICTS = ("inflated", "cannot tell", "no inflation found")
 WHOLE = make_pipeline(SelectKBest(k=10), LogisticRegression())

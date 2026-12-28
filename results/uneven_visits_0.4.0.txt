@@ -1,0 +1,6 @@
+deadsalmon 0.4.0. Sound analyses called inflated, of 200 tables without signal
+outcome                  score      StratifiedGroupKFold   trusted_cv, seed=1
+changes within a person  accuracy                     35                   14
+changes within a person  f1_macro                     30                   15
+one per person           accuracy                     25                   10
+one per person           f1_macro                     26                    6

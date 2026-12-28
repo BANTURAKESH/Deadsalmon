@@ -145,12 +145,12 @@ def test_a_clean_result_says_when_the_individuals_could_not_be_compared(columns,
     labels = np.arange(120) % 2 if order is not None else who % 2
     result = audit(scores(0.5, *(0.5 + AROUND)), rng.normal(size=(120, columns)), labels, groups=who, order=order, chance=0.5)
     assert result.verdict == "no inflation found" and not result.design["groups_compared"]
-    assert "could not be compared" in said(result) and "clear likeness" not in said(result)
+    assert "could not be compared" in said(result) and "often missed" not in said(result)
 
 
 def test_a_clean_result_says_when_the_individuals_were_compared():
     result = audit(scores(0.5, *(0.5 + AROUND)), rng.normal(size=(120, 30)), person % 2, groups=person, chance=0.5)
-    assert result.design["groups_compared"] and "clear likeness" in said(result) and "could not be compared" not in said(result)
+    assert result.design["groups_compared"] and "often missed" in said(result) and "could not be compared" not in said(result)
 
 
 def test_a_comparison_that_was_turned_off_is_not_called_impossible():
@@ -383,7 +383,7 @@ def test_three_shuffles_that_all_score_lower_are_not_as_good():
 def test_the_second_outcome_can_move_when_the_first_cannot():
     series = np.arange(120) // 12
     two = np.column_stack([series % 2, np.arange(120) % 2])
-    assert audit(lambda X, y: 0.5, X, two, order=np.arange(120), groups=series, chance=0.5, n_null=2)
+    assert audit(lambda X, y: 0.5, X, two, order=np.arange(120), groups=series, chance=0.5, n_null=2).design["units"] == 10
 
 
 def test_groups_of_the_baseline_need_one_value_per_row():

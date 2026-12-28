@@ -5,7 +5,7 @@
 The data are the first 100 of 442 diabetes patients in a table that comes with scikit-learn. It has ten measurements for each patient, and how far the disease had
 progressed one year later. Can the measurements predict who gets worse than most?
 
-You need `pip install -e . scikit-learn` in a copy of the repository. Nothing is downloaded, and all steps together take a few seconds.
+You need `deadsalmon` and `scikit-learn` ([how to install them](../README.md#install)). No data is downloaded, and all steps together take a few seconds.
 
 ## 1. A good result
 
@@ -55,10 +55,12 @@ print(audit(analysis, X, y, check_groups=False, chance=0.5))
 
 ```text
 inflated: 0.645 on average over 20 shuffles, where chance is 0.500. Real labels: 0.786 (p = 0.048).
+Look first for a step that used the outcomes before the split, such as choosing features on all rows, and for rows of one individual in both training
+and test.
 Is `chance` right? It is 0.5 for ROC AUC, and 1 / classes for balanced accuracy. For accuracy, F1, average precision and most others, pass a
 cross-validation you trust as `chance`.
-Folds that never change, such as cv=5, can cause this without a leak, above all if the table is sorted by site, batch or person. Shuffle the
-folds of your analysis and run the audit again.
+If your folds follow from the outcomes in a fixed way, as those of cv=5 do for a classifier without shuffling, or with a fixed random_state, this can
+happen without a leak, above all if the table is sorted by site, batch or person. Shuffle them and run the audit again.
 ```
 
 With outcomes that mean nothing, the same analysis still gets 0.65. It finds signal where there is none.
@@ -105,11 +107,14 @@ print(result)
 
 ```text
 no inflation found: 0.494 on average over 100 shuffles, where chance is 0.500. Real labels: 0.722 (p = 0.0099).
-With 100 shuffles, inflation up to +0.006 cannot be ruled out.
+With 100 shuffles, the average inflation on this table is at most about +0.006 (one-sided 95% limit).
 This trusts that every row is a different individual. Several rows of one individual would hide a leak.
 This also trusts that the score is 0.500 without signal. Too high a number hides a leak.
-The real labels do score better. A feature that gives the outcome away does that too, and this audit cannot see it. So does a step that used
-the outcome before the audit, such as choosing features or training the model beforehand.
+For an AUC that scores the predictions of all folds together, as leaving out one individual at a time needs, 0.5 is too high. Then pass
+trusted_cv(..., pooled=True, folds=N) as `chance`, with the folds of your analysis: N is the number of individuals if you leave out one at a time, and
+KFold and GroupKFold need balanced=False.
+The real labels do score better. A feature that gives the outcome away does that too, and this audit cannot see it. So does a step that used the
+outcome before the audit, such as choosing features or training the model beforehand.
 So does a batch or site. If rows come from several, pass them as `strata`.
 ```
 
@@ -125,10 +130,10 @@ print(result.methods())
 ```
 
 ```text
-To check for leakage, the whole analysis was rerun 100 times with outcomes shuffled between rows (deadsalmon 0.3.0, seed 0). The mean score
-on these outcomes was 0.494, where 0.500 was expected without signal, a fixed value (one-sided 95% confidence bounds 0.482 and 0.506). The
-score on the real outcomes was 0.722 (permutation p = 0.0099). Verdict: no inflation found. This check does not cover a feature that gives
-the outcome away, or a step that used the outcome before the audit.
+To check for leakage, the whole analysis was rerun 100 times with outcomes shuffled between rows (deadsalmon 0.4.0, seed 0). The mean score on these
+outcomes was 0.494, where 0.500 was expected without signal, a fixed value (one-sided 95% confidence bounds 0.482 and 0.506). The score on the real
+outcomes was 0.722 (permutation p = 0.0099). Verdict: no inflation found. This check holds for this table. It does not cover a feature that gives the
+outcome away, or a step that used the outcome before the audit.
 ```
 
 Name your score and your individuals, and say that you repaired a leak. The [guide](GUIDE.md#for-your-paper) lists what else to report.

@@ -1,0 +1,6 @@
+deadsalmon 0.4.0, 200 tables without signal per row, 20 shuffles: sound analyses called inflated
+rows features log SD model             score                     cv=5  new folds
+ 100        5 normal LinearRegression  neg_mean_absolute_error      8         14
+ 100        5    1.5 LinearRegression  neg_mean_absolute_error     17         10
+  60        8      2 LinearRegression  r2                          21          7
+  60        8      2 Ridge             neg_mean_absolute_error     33          9

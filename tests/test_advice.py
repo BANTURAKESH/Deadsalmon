@@ -61,7 +61,7 @@ def machines(rng, leak):
 
 
 def test_several_series_need_a_baseline_that_also_trains_on_each_ones_past():
-    assert verdicts(lambda rng: machines(rng, leak=False)).count("inflated") <= 1
+    assert verdicts(lambda rng: machines(rng, leak=False)).count("inflated") <= 2  # 7 of 200 other tables
     assert verdicts(lambda rng: machines(rng, leak=True), 3) == ["inflated"] * 3
 
 
@@ -103,7 +103,7 @@ def test_a_clean_result_says_that_it_trusts_the_claim_of_different_individuals()
 
 def test_folds_that_never_change_are_named_beside_a_baseline():
     level = iter(0.5 + AROUND)
-    assert "olds that never change" in " ".join(said(0.8, *(0.8 + AROUND), chance=lambda X, y: next(level)).reasons())
+    assert "your folds never change" in " ".join(said(0.8, *(0.8 + AROUND), chance=lambda X, y: next(level)).reasons())
 
 
 @pytest.mark.parametrize("baseline", [False, True])
@@ -130,7 +130,7 @@ def test_a_list_of_the_wrong_length_is_refused():
                   lambda X: check_future(lambda X, y: y, X, np.arange(100) % 2, order=np.arange(100))):
         with pytest.raises(ValueError, match="X has 50 rows, but y has 100"):
             check([[1.0, 2.0]] * 50)
-    assert audit(lambda X, y: 0.5, [np.zeros((100, 2)), np.zeros((100, 9))], np.arange(100) % 2, chance=0.5, n_null=2)  # two tables
+    assert audit(lambda X, y: 0.5, [np.zeros((100, 2)), np.zeros((100, 9))], np.arange(100) % 2, chance=0.5, n_null=2).null_scores.tolist() == [0.5, 0.5]  # two tables
 
 
 @pytest.mark.parametrize("design", [dict(groups=np.arange(120) // 6), dict(strata=np.arange(120) // 6)])

@@ -135,7 +135,7 @@ def test_the_mapper_runs_the_baseline_too():
         return found
 
     audit(lambda X, y: float(y[0]), X, Y, chance=lambda X, y: float(y[1]), n_null=7, mapper=counting, check_groups=False)
-    assert sizes == [7, 7]
+    assert sizes == [1, 7, 6]  # the baseline is tried once before the long part
 
 
 @pytest.mark.parametrize("excess, verdict", [(0.1, "inflated"), (0.03, "slightly above chance"), (0.0, "no inflation found"), (-0.1, "cannot tell")])
