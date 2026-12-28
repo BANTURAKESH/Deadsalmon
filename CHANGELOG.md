@@ -25,6 +25,8 @@ and planted bugs in a copy, to see which ones the tests miss. This version repai
 - `trusted_cv(..., balanced=False)` makes folds that do not balance the classes, for analyses with `KFold` or `GroupKFold`.
 - `trusted_cv(..., features=...)` takes the table out of an AnnData object or a dict, for models that do not do it themselves.
 - `find_groups(X).copies` counts rows that are exact copies of another one, and `audit` warns about them. `AuditResult.shared_copies` counts those in different groups.
+- The front page has two moving pictures: what an audit does, and how often AI agents' scripts were inflated. `experiments/readme_figures.py` draws both from the example and the saved runs.
+  They stand still for readers whose computer asks for less motion.
 
 **Code that ran with 0.3.0 can behave differently**
 - `if audit(...)` and `assert audit(...)` raise an error. They were always true, also for a leak.

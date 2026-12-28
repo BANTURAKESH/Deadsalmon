@@ -167,6 +167,8 @@ Often, when nothing in the table names the individual. We asked for five AI mode
 inflated AUC when no column named the individual** (38% to 63% when whole datasets are drawn again), and 0 of 115 when one did. Most came from the two smaller models: 43 of 46, against
 12 of 69 (4% to 41%) from the three larger ones.
 
+![Bar chart of the share of inflated scripts, with one dot per dataset. Panel a, eight real datasets: 0 of 46 scripts of two smaller AI models with an ID column and 43 of 46 without one, 0 of 69 and 12 of 69 for three larger models. Panel b, only the five of these eight that were a fresh test: 0 of 50 and 30 of 50. Panel c, a separate experiment without an ID column: 22 of 40 with no help, 20 of 40 with a written warning, 13 of 40 with an early version of deadsalmon, which did not clearly beat the warning.](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/agents.svg?raw=true)
+
 - **What the agents said:** without a named individual, 43 of 115 reports said that there is signal, 38 of them from the smaller models. With one, it was 5 of 115.
 - **Did this library help them?** With an early version of it, 13 of 40 scripts were inflated, against 22 of 40 without it (one-sided p = 0.016 at the planned limit of 0.05 AUC, but 0.06 at 0.045).
   It did not clearly beat a written warning (20 of 40). Only one of the 40 agents was ever told "inflated", so the help probably came from the guide and the guessed groups, not from the audit.

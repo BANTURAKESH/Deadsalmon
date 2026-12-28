@@ -114,8 +114,9 @@ def test_the_picture_at_the_top_shows_the_two_audits_of_the_page():
     assert len(means) == 2
     assert re.findall(r"mean AUC of (0\.\d\d)", alt) == means
     picture = (ROOT / "docs/quickstart.svg").read_text()
-    groups = re.findall(r'<g id="(dots-[^"]+)">(.*?)</g>\s*</g>', picture, flags=re.S)
-    assert [(name, body.count("<use ")) for name, body in groups] == [("dots-inflated", 20), ("dots-no-inflation-found", 20)]
+    assert re.findall(r">(?:inflated|no inflation found), mean (0\.\d\d)<", picture) == means
+    groups = re.findall(r'<g id="(dots-[^"]+)"[^>]*>(.*?)</g>', picture, flags=re.S)
+    assert [(name, body.count("<circle ")) for name, body in groups] == [("dots-inflated", 20), ("dots-no-inflation-found", 20)]
 
 
 RECIPES = re.split(r"^## ", GUIDE.read_text(), flags=re.M)
