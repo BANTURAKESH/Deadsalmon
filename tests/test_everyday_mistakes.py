@@ -69,7 +69,7 @@ def test_the_result_can_be_saved_and_says_how_it_was_made():
     result = audit(constant(0.5), X, y, groups=np.arange(60) // 2, n_null=7, seed=3, alpha=0.1)
     saved = json.loads(json.dumps(result.to_dict()))
     assert saved["verdict"] == result.verdict and len(saved["null_scores"]) == 7
-    assert saved["design"] == {"rows": 60, "units": 30, "groups": "given", "groups_compared": False, "strata": False,
+    assert saved["design"] == {"rows": 60, "units": 30, "groups": "given", "groups_compared": False, "copies_compared": True, "strata": False,
                                "order": False, "chance": "number", "n_null": 7, "alpha": 0.1, "seed": 3, "commonest": 0.5, "sorted": False}
     assert saved["deadsalmon"] and saved["above_chance"] is False
 

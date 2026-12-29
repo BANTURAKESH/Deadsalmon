@@ -1,6 +1,26 @@
 # Changelog
 
-## 0.4.0 (not released yet)
+## 0.5.0 (not released yet)
+
+A deep review by AI looked for wrong verdicts, and this version repairs those that it found. Labels move exactly as before for the same seed, and scores are unchanged.
+
+**Wrong verdicts, repaired**
+- **People entered twice were cleared if every row was said to be another person.** `check_groups=False`, which the front page tells you to pass for one row per person, also turned off the search for exact copies. They now give a
+  warning and "cannot tell" ([how often, and in which tables they go unnoticed](docs/VALIDATION.md#one-individual-with-two-ids)). If equal rows really are different people, pass `groups=np.arange(len(y))` as well.
+- **A score that never changes passed automated tests if its distance from chance was below `min_inflation`**. A script that never reads its table gives such a score. The command line has a margin of 0.05 for `auc`, so `--strict` let it pass. It is "cannot tell" now.
+- **Sound analyses were called inflated if people have very different numbers of rows and one outcome is rare.** An AUC over rows can then be above 0.5 without a leak, if a feature follows the number of rows. An excess against `chance=0.5` that is not
+  clearly larger than this explains is now "cannot tell", and the answer asks for `trusted_cv` as `chance`. The price is that leaks up to that size get this answer too, about 0.18 AUC with 1 to 100 rows per person and 10% cases, and 0.05 with 2 to 8 rows ([how often](docs/VALIDATION.md#people-with-very-different-numbers-of-rows)). `AuditResult.uneven_rows` has the size, worked out for five folds that balance the classes. With more folds, or with `GroupKFold`, an AUC can rise further and still be called inflated. The answer then names this as a possible cause.
+- **A total leak whose score is 1 only up to rounding was "cannot tell"** if that score never changes. It is "inflated", as with exactly 1.
+- **The example with your own table audited this library's own cross-validation**, so whoever changed only the names got a clean answer that said nothing about their analysis. It is an ordinary analysis now, on the front page and in the demo, with a comment that yours goes there.
+
+**Better answers**
+- **Exact copies are equal in every column, IDs aside.** Text and rarely filled columns count too, so rows that differ only there are no longer called copies. Your `groups` or `strata`, row numbers, and text that no two individuals share are left out, unless that text is mostly numbers, because a person who was entered twice has two of them. Failed samples stored as zeros are no copies, also with sex or site beside them. Two columns for one yes/no question count once. Copies are looked for in tables of up to 10 million cells and not only 5,000 rows, and a clean result says when they could not be looked for (`design["copies_compared"]`).
+- An answer that is "cannot tell" names no limit for an excess below `min_inflation`, as `to_dict()` already did not.
+- The texts on `chance` say that balanced accuracy is 0.5 only if every fold has both classes.
+- The guide warns that threads which fit one shared model can make a leak look smaller, and shows how to avoid it.
+- The page on validation says why p is somewhat too small along time. p itself has not changed.
+
+## 0.4.0 (never released)
 
 Six AI reviewers visited the public repository as strangers, and three others tried to disprove what they found. Eight more reviewed the repairs
 and planted bugs in a copy, to see which ones the tests miss. This version repairs the wrong verdicts among their findings. Labels move exactly as before for the same seed, and benchmark scores are unchanged.

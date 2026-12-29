@@ -1,0 +1,27 @@
+deadsalmon 0.5.0, tables without signal, check_groups=False
+values          tables people entered twice  real AUC  cleared by 0.4.0  cleared now  cannot tell now  copies noticed
+measured           100    120             0     0.487                87           90                7               0
+measured           100    120             6     0.521                92            0               94             100
+measured           100    120            30     0.594                92            0               94             100
+rounded to 0.1     100    120             0     0.491                87           90                6               0
+rounded to 0.1     100    120             6     0.520                89            0               95             100
+rounded to 0.1     100    120            30     0.594                92            0               96             100
+0 to 3             100    120             0     0.494                89           86                5               0
+0 to 3             100    120             6     0.522                92            0               96             100
+0 to 3             100    120            30     0.583                88            0               96             100
+large               20   6000             0     0.502                18           18                0               0
+large               20   6000           300     0.521                19            0               19              20
+answers as text    100    120             0     0.505                93           90                5               0
+answers as text    100    120            30     0.592                88            0               96             100
+text ID            100    120             0     0.487                87           90                7               0
+text ID            100    120            30     0.594                92            0               94             100
+row number         100    120             0     0.487                87           90                7               0
+row number         100    120            30     0.594                92            0               94             100
+failed samples     100    120             0     0.503                93           89                5               0
+failed samples     100    120            30     0.607                92            0               93             100
+yes and no         100    200             0     0.501                91           86                7               0
+yes and no         100    200            50     0.587                92           86                5               0
+clinical           100    200             0     0.494                89           85                9               0
+clinical           100    200            50     0.587                87            2               93              97
+rare diagnoses     100    200             0     0.502                91           92                5               0
+rare diagnoses     100    200            50     0.594                93           24               68              74

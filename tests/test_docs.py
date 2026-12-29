@@ -63,6 +63,11 @@ DEMO = json.loads((ROOT / "docs/demo.ipynb").read_text())
 CELLS_OF_DEMO = [cell for cell in DEMO["cells"] if cell["cell_type"] == "code"]
 
 
+def test_no_number_was_left_to_be_filled_in():
+    for page in PAGES:
+        assert not re.findall(r"@[A-Z_]{2,}@", page.read_text()), page.name
+
+
 def test_the_demo_prints_what_it_shows(capsys):
     pytest.importorskip("matplotlib").use("Agg")
     install, *cells = CELLS_OF_DEMO
@@ -74,13 +79,13 @@ def test_the_demo_prints_what_it_shows(capsys):
         assert words(capsys.readouterr().out) == words(shown)
 
 
-SPLITS_PEOPLE = 'cross_val_score(model, X, y, cv=5, scoring="roc_auc").mean()'
+SPLITS_PEOPLE = 'cross_val_score(model, X, y, cv=StratifiedKFold(5, shuffle=True), scoring="roc_auc").mean()'
 KEEPS_PEOPLE = 'trusted_cv(model, scoring="roc_auc", groups=people)(X, y)'
 
 
 @pytest.mark.parametrize("rows, named, analysis, said", [
-    (4, True, KEEPS_PEOPLE, "no inflation found"), (1, True, KEEPS_PEOPLE, "no inflation found"), (1, False, KEEPS_PEOPLE, "no inflation found"),
-    (4, True, SPLITS_PEOPLE, "inflated")])
+    (4, True, SPLITS_PEOPLE, "inflated"), (1, True, SPLITS_PEOPLE, "no inflation found"), (1, False, SPLITS_PEOPLE, "no inflation found"),
+    (4, True, KEEPS_PEOPLE, "no inflation found")])
 def test_the_demo_takes_a_table_of_your_own(rows, named, analysis, said, tmp_path, capsys, monkeypatch):
     pytest.importorskip("matplotlib").use("Agg")
     person = np.repeat(np.arange(60), rows)
@@ -93,8 +98,9 @@ def test_the_demo_takes_a_table_of_your_own(rows, named, analysis, said, tmp_pat
     names = {"__name__": "demo"}
     exec("".join(CELLS_OF_DEMO[1]["source"]), names)
     own = "".join(CELLS_OF_DEMO[-1]["source"])
-    assert own.count('file = ""') == own.count('individual = "patient_id"') == own.count(KEEPS_PEOPLE) == 1
-    own = own.replace(KEEPS_PEOPLE, analysis).replace('individual = "patient_id"', f'individual = "{"patient_id" if named else ""}"')
+    assert own.count('file = ""') == own.count('individual = "patient_id"') == own.count(SPLITS_PEOPLE) == 1
+    assert f"`return {KEEPS_PEOPLE}`" in "".join("".join(cell["source"]) for cell in DEMO["cells"])  # the repair that the page names
+    own = own.replace(SPLITS_PEOPLE, analysis).replace('individual = "patient_id"', f'individual = "{"patient_id" if named else ""}"')
     capsys.readouterr()
     exec(own.replace('file = ""', 'file = "my_table.csv"'), names)
     shown = capsys.readouterr().out
@@ -214,11 +220,11 @@ def test_the_guide_has_no_other_format():
     assert len(PARTS) == 6
 
 
-SOUND = "return trusted_cv(model, scoring=\"roc_auc\", groups=person)(X, y)"
-LEAKY = "from sklearn.model_selection import cross_val_score; return cross_val_score(model, X, y, cv=5, scoring=\"roc_auc\").mean()"
+REPAIR = 'return trusted_cv(model, scoring="roc_auc", groups=person)(X, y)'
+SHOWN = 'return cross_val_score(model, X, y, cv=StratifiedKFold(5, shuffle=True), scoring="roc_auc").mean()'
 
 
-@pytest.mark.parametrize("rows, analysis, said", [(4, SOUND, "no inflation found"), (4, LEAKY, "inflated"), (1, SOUND, "no inflation found")])
+@pytest.mark.parametrize("rows, analysis, said", [(4, SHOWN, "inflated"), (4, REPAIR, "no inflation found"), (1, SHOWN, "no inflation found")])
 def test_the_example_with_your_own_table_takes_a_table_with_gaps_and_text(rows, analysis, said, tmp_path, capsys, monkeypatch):
     person = np.repeat(np.arange(60), rows)
     rng = np.random.default_rng(0)
@@ -226,9 +232,9 @@ def test_the_example_with_your_own_table_takes_a_table_with_gaps_and_text(rows, 
     table = table.mask(rng.random(table.shape) < 0.01).assign(patient=[f"p{i}" for i in person], disease=np.where(person % 2, "yes", "no"), note="text")
     table.sample(frac=1, random_state=0).to_csv(tmp_path / "patients.csv", index=False)
     monkeypatch.chdir(tmp_path)
-    assert SOUND in OWN_TABLE
-    names = {}
-    exec(OWN_TABLE.replace(SOUND, analysis), names)
+    assert OWN_TABLE.count(SHOWN) == 1 and f"`{REPAIR}`" in README.read_text()
+    names = {"trusted_cv": deadsalmon.trusted_cv}
+    exec(OWN_TABLE.replace(SHOWN, analysis), names)
     unused, verdict, *_ = capsys.readouterr().out.splitlines()
     assert unused == "Not used, because they are not numbers: note" and verdict.startswith(said)
     assert names["X"].shape == (60 * rows, 30)

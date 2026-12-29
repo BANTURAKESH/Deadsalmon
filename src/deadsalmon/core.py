@@ -176,13 +176,19 @@ class AuditResult:
     """Share of the given groups that look like another one, as if one individual had two names. 0 when there are too few of them to suspect
     that, or when they could not be compared: see `design["groups_compared"]`."""
     shared_copies: int = 0
-    """How many rows are exact copies of a row in another group. The audit cannot see a leak between those, so it does not clear the pipeline."""
+    """How many rows are exact copies of a row in another group, or of any other row without `groups`. The audit cannot see a leak between those, so it does not
+    clear the pipeline."""
     design: dict[str, Any] = field(default_factory=dict)
-    """How the audit was made: rows, units, groups, groups_compared, strata, order, chance, n_null, alpha, seed, commonest and sorted.
+    """How the audit was made: rows, units, groups, groups_compared, copies_compared, strata, order, chance, n_null, alpha, seed, commonest and sorted.
 
     `chance` is "number", "function", "trusted_cv of single rows", or "assumed" when nobody gave it.
     `commonest` is the share of rows with the commonest outcome, or None if there are more than ten outcomes.
     `sorted` says whether neighbouring rows look alike, as in a table sorted by site, or is None if that was not judged."""
+    uneven_rows: float = 0.0
+    """About how far above a `chance` of 0.5 an AUC over rows gets if it only ranks the individuals by their number of rows. An excess that is not clearly larger needs no leak.
+
+    It is an average for five folds that balance the classes, and over the outcomes or columns if there are several. More folds, folds that do not balance the classes, such as GroupKFold,
+    and the AUC of one rare outcome of several can get further. trusted_cv(..., folds=N) with your number of folds as `chance` settles it, with balanced=False for GroupKFold."""
 
     def __bool__(self) -> bool:
         raise TypeError("a result is neither true nor false. Look at result.verdict, or in a test use assert_not_inflated(result) from deadsalmon.testing")
@@ -219,8 +225,9 @@ class AuditResult:
         if self._chance_assumed:
             return "cannot tell"
         if self.flagged:
-            return "cannot tell" if self.may_show_signal or self.few_arrangements or self._ignores_labels else "inflated"
-        if self.above_chance and not self._strata_may_hide and not self._repeats_may_hide:
+            unclear = self.may_show_signal or self.few_arrangements or self._ignores_labels or self._uneven_rows_explain_it
+            return "cannot tell" if unclear else "inflated"
+        if self.above_chance and not self._strata_may_hide and not self._repeats_may_hide and not self._unchanged:
             return "slightly above chance"
         doubt = (self._repeats_may_hide or self._falls_short or self.same_as_baseline or self._often_ahead or self._unchanged
                  or self._strata_may_hide)
@@ -230,6 +237,11 @@ class AuditResult:
     def _repeats_may_hide(self) -> bool:
         """Rows of one individual may carry different shuffled outcomes. Then far more than the measured excess can be hidden."""
         return self.may_miss_repeats or self.alike_groups > 0 or self.shared_copies > 0
+
+    @property
+    def _uneven_rows_explain_it(self) -> bool:
+        """The excess is not clearly larger than what people with very different numbers of rows can cause without a leak (experiments/uneven_rows.py)."""
+        return self.lower_bound - self.chance <= self.uneven_rows
 
     @property
     def _sorted(self) -> str:
@@ -283,7 +295,7 @@ class AuditResult:
     @property
     def _ignores_labels(self) -> bool:
         """Every score is the same. A total leak also does that, but then the score is perfect: 1, or an error of 0."""
-        return self._unchanged and self.real_score not in (0.0, 1.0)
+        return self._unchanged and self.real_score != 0 and abs(self.real_score - 1) > 1e-9
 
     @property
     def p_value(self) -> float:
@@ -317,9 +329,19 @@ class AuditResult:
             if self._against_function and self.null_scores.min() > 0 > self.chance:
                 why.insert(0, "The scores are above 0 and the baseline is below 0. If they are errors, return them as negative numbers in both.")
             if self.verdict == "inflated" and self.design.get("chance") == "number":
-                asked = (f"Is `chance` right? {self._too_low_for_accuracy}It is 0.5 for ROC AUC, and 1 / classes for balanced accuracy. For accuracy, F1, "
+                asked = (f"Is `chance` right? {self._too_low_for_accuracy}It is 0.5 for ROC AUC, and 1 / classes for balanced accuracy if every fold has all classes. For accuracy, F1, "
                          "average precision and most others, pass a cross-validation you trust as `chance`.")
                 why.insert(0 if self._too_low_for_accuracy else len(why), asked)
+            if self._uneven_rows_explain_it and not self._unchanged and not self.few_arrangements:
+                why.append("The individuals have very different numbers of rows. If your score counts rows, as an AUC over all rows does, one that only follows how many "
+                           f"rows each one has can reach about {self._shown(self.chance + self.uneven_rows)} on shuffled outcomes with five folds, without a leak. If it counts each individual once, that cannot be the cause."
+                           + ("" if self.inferred_groups else " To tell, pass trusted_cv(...) with your groups as `chance`, and also pass balanced=False if your folds do "
+                              "not balance the classes, as those of GroupKFold."))
+            elif self.verdict == "inflated" and self.uneven_rows > 0.01 and self.inflation <= self.uneven_rows + 0.15:
+                why.append("The individuals have very different numbers of rows. With more than five folds, with folds that do not balance the classes, such as GroupKFold, or in the AUC of "
+                           "one rare outcome of several, that alone can lift an AUC over rows this far."
+                           + ("" if self.inferred_groups else " To rule it out, pass trusted_cv(...) with your groups as `chance`, with as many folds as your analysis, and also pass balanced=False "
+                              "if your folds do not balance the classes."))
             if not self._unchanged and self.null_scores.min() <= self.real_score <= self.null_scores.max() and self.p_value > 0.2:
                 why.append("The real labels score about as well as shuffled ones. A leak does that when there is little signal, and so does a "
                            "mix-up: Does the pipeline use the y it is given?")
@@ -346,9 +368,9 @@ class AuditResult:
                            f"leak. To tell them apart, pass a cross-validation you trust as `chance`{self._trusted_example}. "
                            f"Whether there is signal beyond the excess: p = {self.p_value:.2g}." + (f" {SLOW}" if self.design.get("order") else ""))
             return why
-        if self.above_chance:
+        if self.above_chance and not self._unchanged:
             why.append(f"The excess of {self._shown(self.inflation, '+')} is clear, but below min_inflation = {self.min_inflation:g}, so it is ignored."
-                       + ("" if self._repeats_may_hide else f" It is at most about {self._shown(self.upper_bound - self.chance, '+')}.") + (" Real signal can cause it too." if self.may_show_signal else ""))
+                       + ("" if self.verdict == "cannot tell" else f" It is at most about {self._shown(self.upper_bound - self.chance, '+')}.") + (" Real signal can cause it too." if self.may_show_signal else ""))
         if self.below_chance:
             why.append(f"The null scores are clearly below chance, which can hide a leak of about {self._shown(-self.inflation)}. "
                        f"Folds that never change, such as cv=5, can do this{self._sorted}.")
@@ -377,8 +399,7 @@ class AuditResult:
             why.append(f"{self.alike_groups:.0%} of your `groups` look like another one, as if one individual had two names, and that would hide a leak. "
                        "Compare those individuals. Squares and products of a few standardised columns can look like this too. If they really are different, pass check_groups=False.")
         if self.shared_copies:
-            why.append(f"{self.shared_copies} rows are exact copies of a row in another group. If a copy is in training and its twin in test, that is a leak that this "
-                       "audit cannot see. Drop the copies, or give them one value in `groups`. If they really are different individuals, pass check_groups=False.")
+            why.append(f"{_copies_found(self.shared_copies, self.design.get('groups') == 'given', bool(self.design.get('strata')))}.")
         if self.verdict == "no inflation found":
             most = self.upper_bound - self.chance
             why.append(f"With {len(self.null_scores)} shuffles, the average inflation on this table is at most about {self._shown(max(most, 0), '+')} "
@@ -390,6 +411,9 @@ class AuditResult:
                 }[self.design.get("groups_compared")])
             elif self.design.get("groups") == "none" and not self.design.get("strata") and not self.design.get("order"):
                 why.append("This trusts that every row is a different individual. Several rows of one individual would hide a leak.")
+            if self.design.get("copies_compared") is False:
+                why.append("Exact copies could not be looked for: that needs a table of numbers or a DataFrame in memory, of up to 5,000 rows or 10 million cells. A copy in training and its twin in "
+                           "test would hide a leak, so drop duplicate rows first.")
             if self._against_function:
                 why.append("This also trusts your baseline: a leak that both share stays hidden.")
             else:
@@ -510,7 +534,7 @@ def audit(pipeline: Scorer, X: Any, y: ArrayLike, *, groups: ArrayLike | Literal
     chance
         The score expected without signal: a number, or a function of (X, y) that scores a cross-validation you trust on the
         same shuffled labels, such as `trusted_cv(model, scoring="f1", groups=groups)`. Pass 0.5 for a ROC AUC that is averaged over folds, and for
-        balanced accuracy with two classes. An AUC that scores the predictions of all folds together needs `trusted_cv(..., pooled=True, folds=N)`, with as many folds as your analysis. Without it, 0.5 is assumed for two classes, and the verdict stays "cannot tell". The function needs the same model, score, number of folds and way of averaging as the
+        balanced accuracy with two classes if every fold has both, unless individuals have very different numbers of rows and one outcome is rare. An AUC that scores the predictions of all folds together needs `trusted_cv(..., pooled=True, folds=N)`, with as many folds as your analysis. Without it, 0.5 is assumed for two classes, and the verdict stays "cannot tell". The function needs the same model, score, number of folds and way of averaging as the
         pipeline, and its own leaks go unseen, because they cancel out. A model that ignores the features is a wrong baseline.
     alpha
         How often a sound pipeline may be flagged by chance.
@@ -519,11 +543,12 @@ def audit(pipeline: Scorer, X: Any, y: ArrayLike, *, groups: ArrayLike | Literal
         then line up with them.
     mapper
         Runs the shuffles. Pass an executor's `map` to run them in parallel. With processes, the pipeline must be defined
-        at the top level of a file.
+        at the top level of a file. With threads, make or clone the model inside the pipeline: threads that fit one shared object can make a leak look smaller.
     check_groups
         False says that you are sure: every row is a different individual, or with `groups` every group is, or all rows are one series (with
         `order`), or `strata` names the individuals. Otherwise a warning says when many rows, or groups, look like repeats of each other. Weaker
-        likeness goes unnoticed.
+        likeness goes unnoticed. Exact copies of a row are looked for even with False, unless you also pass `groups` or `order`. That needs a table in memory of up to 5,000
+        rows or 10 million cells, in which different rows would hardly agree by chance.
     min_inflation
         The smallest average excess over chance that counts. A pipeline whose folds never change can sit a little above chance on
         one table without any leak, and enough shuffles will flag that. Use about 0.02 with 100 shuffles or more, or let the folds change.
@@ -562,7 +587,8 @@ def audit(pipeline: Scorer, X: Any, y: ArrayLike, *, groups: ArrayLike | Literal
     _check_labels_can_move(y, groups, strata, order)
     compare = check_groups and groups is not None and not inferred
     alike_groups = _alike_groups(X, groups, strata) if compare and order is None else None
-    shared_copies = _shared_copies(X, groups) if compare and order is None else 0
+    individuals = None if order is not None else groups if compare else _said_to_differ(chance, strata, len(y)) if groups is None and not check_groups else None
+    shared_copies = None if individuals is None else _shared_copies(X, individuals, groups is not None, strata)
     few_arrangements = order is None and _few_arrangements(y, groups, strata, against_function=callable(chance))
     # A baseline function meets the same shuffled labels, so any signal they carry cancels out.
     may_show_signal = not callable(chance) and (
@@ -602,12 +628,14 @@ def audit(pipeline: Scorer, X: Any, y: ArrayLike, *, groups: ArrayLike | Literal
     null_scores = np.array([kept["pipeline", i] for i in range(1, n_null + 1)])
     baseline = np.array([kept["baseline", i] for i in range(1, n_null + 1)]) if callable(chance) else np.full(n_null, float(chance))
     units = len(y) if groups is None else len(np.unique(groups))
+    uneven_rows = 0.0 if groups is None or order is not None or callable(chance) or float(chance) != 0.5 else _uneven_rows(y, groups)
     design = {"rows": len(y), "units": units, "groups": "guessed" if inferred else "none" if groups is None else "given",
-              "groups_compared": alike_groups is not None if compare else None, "strata": strata is not None, "order": order is not None,
+              "groups_compared": alike_groups is not None if compare else None,
+              "copies_compared": None if individuals is None else shared_copies is not None, "strata": strata is not None, "order": order is not None,
               "chance": kind, "n_null": n_null, "alpha": alpha, "seed": int(seed) if isinstance(seed, (int, np.integer)) else str(seed),
               "commonest": _commonest(y), "sorted": in_blocks}
     return _judge(real_score, null_scores, baseline, alpha, against_function=callable(chance), one_out=_leaves_one_out(chance, len(y), None if compare else strata),
-                  inferred_groups=inferred, min_inflation=min_inflation, may_miss_repeats=may_miss_repeats, may_show_signal=may_show_signal, few_arrangements=few_arrangements, alike_groups=alike_groups or 0.0, shared_copies=shared_copies, design=design)
+                  inferred_groups=inferred, min_inflation=min_inflation, may_miss_repeats=may_miss_repeats, may_show_signal=may_show_signal, few_arrangements=few_arrangements, alike_groups=alike_groups or 0.0, shared_copies=shared_copies or 0, uneven_rows=uneven_rows, design=design)
 
 
 def _checked_labels(y: Any) -> np.ndarray:
@@ -967,21 +995,68 @@ def _warn_if_repeated(X: Any) -> None:
             'Pass `groups`, or try groups="inferred" for a rough check.', stacklevel=3)
     elif found.copies:
         warnings.warn(
-            f"{found.copies} rows are exact copies of another row. If a copy is in training and its twin in test, that is a leak that this audit "
+            f"{found.copies} rows are exact copies of another row, IDs aside. If a copy is in training and its twin in test, that is a leak that this audit "
             "cannot see. Drop the copies, or give them one value in `groups`", stacklevel=3)
 
 
-def _shared_copies(X: Any, groups: Any) -> int:
-    """How many rows are exact copies of a row in another group. One individual under two names has such rows if a record was entered twice."""
+def _said_to_differ(chance: Any, strata: Any, rows: int) -> np.ndarray:
+    """Who is who if check_groups=False says that every row, or every value of `strata`, is another individual. With `strata`, the baseline can know which of the two."""
+    from .baseline import TrustedCV
+
+    return np.arange(rows) if strata is None or not isinstance(chance, TrustedCV) or chance.groups is None else np.asarray(chance.groups)
+
+
+def _shared_copies(X: Any, groups: Any, given: bool, strata: Any) -> int | None:
+    """How many rows are exact copies of a row in another group, or None if they could not be compared. One individual under two names has such rows if a record was entered twice."""
     try:
-        copies = copies_between(X, np.unique(np.asarray(groups), return_inverse=True)[1].ravel())
-    except (IndexError, TypeError, ValueError):  # not a table of numbers
-        return 0
+        copies = copies_between(X, groups, None if given else strata)
+    except Exception:  # not a table, or one that cannot be read. This must not stop the audit
+        return None
     if copies:
-        warnings.warn(
-            f"{copies} rows are exact copies of a row in another group. If a copy is in training and its twin in test, that is a leak that this audit cannot see. "
-            "Drop the copies, or give them one value in `groups`. If they really are different individuals, pass check_groups=False", stacklevel=3)
+        warnings.warn(_copies_found(copies, given, strata is not None), stacklevel=3)
     return copies
+
+
+def _copies_found(copies: int, given: bool, strata: bool) -> str:
+    """What copies mean, and the way out if they are different individuals. `given` and `strata` say whether the user passed `groups` and `strata`."""
+    return (f"{copies} rows are exact copies of {'a row in another group' if given else 'another row'}, IDs aside. If a copy is in training and its twin in test, that is a leak that this "
+            "audit cannot see. Drop the copies, or give them one value in `groups`. "
+            + ("If the strata are the individuals, pass trusted_cv(..., groups=strata) as `chance`, and give copies one value in `strata`. " if strata and not given else "") + "If they really are different individuals, "
+            + ("pass check_groups=False" if given else "pass groups=np.arange(len(y)) together with check_groups=False"))
+
+
+def _uneven_rows(y: np.ndarray, groups: Any) -> float:
+    """How far an AUC over rows gets above 0.5 on shuffled outcomes if it only ranks the individuals by their number of rows.
+
+    Outcomes move between individuals, but the AUC counts rows. If few individuals have the rarer outcome, how much each of them counts depends on how many rows
+    the others among them have, and then ranking by the number of rows is not neutral any more. A feature that follows this number does that without a leak.
+    Takes the average over five folds that balance the individuals, as far as there are enough of them. With several outcomes or columns, it is their average, as in the usual
+    AUC over all of them (experiments/uneven_rows.py).
+    """
+    _, first, rows = np.unique(np.asarray(groups), return_index=True, return_counts=True)
+    if rows.min() == rows.max():
+        return 0.0
+    people = (np.bincount(_combinations([column])) for column in y[first].reshape(len(first), -1).T)  # with each value of a column
+    each = [np.mean([_ranked_by_rows(rows, int(cases)) for cases in (count if len(count) > 2 else count[:1])]) for count in people if 1 < len(count) <= 10]
+    return float(np.mean(each)) if each else 0.0
+
+
+def _ranked_by_rows(rows: np.ndarray, cases: int) -> float:
+    """The distance from 0.5 of that average AUC, if `cases` of the individuals are drawn at random."""
+    rows, people, folds = np.sort(rows)[::-1], len(rows), min(5, cases, len(rows) - cases)
+    draws = min(1000, max(2, 1_000_000 // people))
+    size = np.unique(rows, return_inverse=True)[1].ravel()
+    drawn = np.random.default_rng(0).permuted(np.tile(np.arange(people), (draws, 1)), axis=1)
+    place = np.arange(people)  # the first ones are the cases
+    for part in (drawn[:, :cases], drawn[:, cases:]):  # folds of whole people spread the rows evenly: deal out the largest first, cases from one end and others from the other
+        part.sort(axis=1)
+    fold = np.where(place < cases, place, folds - 1 - (place - cases)) % folds
+    cell = (np.arange(draws)[:, None] * folds + fold) * (size.max() + 1) + size[drawn]
+    shape = (draws * folds, size.max() + 1)
+    case, other = (np.bincount(cell[:, part].ravel(), rows[drawn[:, part]].ravel(), shape[0] * shape[1]).reshape(shape) for part in (place < cases, place >= cases))
+    larger = other.sum(axis=1, keepdims=True) - other.cumsum(axis=1)
+    auc = (case * (larger + other / 2)).sum(axis=1) / (case.sum(axis=1) * other.sum(axis=1))
+    return float(abs(auc.mean() - 0.5))
 
 
 def _alike_groups(X: Any, groups: Any, strata: Any) -> float | None:

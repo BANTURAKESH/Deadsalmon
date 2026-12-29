@@ -131,13 +131,17 @@ def _replay(options: argparse.Namespace) -> int:
 
 def _as_options(message: str) -> str:
     """The library's messages name Python arguments. Name the command line's options instead."""
-    for argument, option in (("`groups`", "--groups"), ('groups="inferred"', "--infer-groups"), ("check_groups=False", "--no-repeats"),
+    for argument, option in (("If the strata are the individuals, pass trusted_cv(..., groups=strata) as `chance`, and give copies one value in `strata`. If they really are different individuals, pass",
+                              "If they really are different individuals, or the strata are the individuals, pass"),
+                             ("pass groups=np.arange(len(y)) together with", "name a column with another value in every row as --groups, and hide it with --hide, together with"),
+                             ("`groups`", "--groups"), ('groups="inferred"', "--infer-groups"), ("check_groups=False", "--no-repeats"),
                              ("`order`", "--order"), ("`strata`", "--strata"), ("min_inflation =", "--min-inflation"), ("`beside`", "--with"), ("Is `chance` right?", "Is --chance right?"),
                              ("Does the pipeline use the y it is given?", "Does the script read the input file it is given?"),
                              ("(n_null)", "(--n-null)"),
                              ("n_null must", "--n-null must"), ("return errors as negative numbers", "for errors, add --lower-is-better"),
                              ("pass a baseline function as `chance`", "pass a script with a cross-validation you trust as --baseline"),
                              ("pass trusted_cv(...) with your groups as `chance`", "pass a script that keeps the groups together as --baseline"),
+                             ("also pass balanced=False if your folds", "split in the same way if your folds"),
                              ("or a cross-validation you trust as `chance`", "or a script with a cross-validation you trust as --baseline"),
                              ("pass a cross-validation you trust as `chance`", "pass a script with a cross-validation you trust as --baseline"),
                              (POOLED[5:], "pass a script that does the same with a cross-validation you trust as --baseline")):

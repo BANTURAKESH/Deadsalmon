@@ -57,7 +57,7 @@ print(audit(analysis, X, y, check_groups=False, chance=0.5))
 inflated: 0.645 on average over 20 shuffles, where chance is 0.500. Real labels: 0.786 (p = 0.048).
 Look first for a step that used the outcomes before the split, such as choosing features on all rows, and for rows of one individual in both training
 and test.
-Is `chance` right? It is 0.5 for ROC AUC, and 1 / classes for balanced accuracy. For accuracy, F1, average precision and most others, pass a
+Is `chance` right? It is 0.5 for ROC AUC, and 1 / classes for balanced accuracy if every fold has all classes. For accuracy, F1, average precision and most others, pass a
 cross-validation you trust as `chance`.
 If your folds follow from the outcomes in a fixed way, as those of cv=5 do for a classifier without shuffling, or with a fixed random_state, this can
 happen without a leak, above all if the table is sorted by site, batch or person. Shuffle them and run the audit again.
@@ -130,7 +130,7 @@ print(result.methods())
 ```
 
 ```text
-To check for leakage, the whole analysis was rerun 100 times with outcomes shuffled between rows (deadsalmon 0.4.0, seed 0). The mean score on these
+To check for leakage, the whole analysis was rerun 100 times with outcomes shuffled between rows (deadsalmon 0.5.0, seed 0). The mean score on these
 outcomes was 0.494, where 0.500 was expected without signal, a fixed value (one-sided 95% confidence bounds 0.482 and 0.506). The score on the real
 outcomes was 0.722 (permutation p = 0.0099). Verdict: no inflation found. This check holds for this table. It does not cover a feature that gives the
 outcome away, or a step that used the outcome before the audit.
@@ -203,5 +203,5 @@ For accuracy, F1 or a number to predict, 0.5 is not the right `chance`. The guid
 ## What this did not show
 
 - The audit does not know whether these 100 patients are like yours, or whether a column secretly holds the outcome.
-- The audit believes your IDs. If one patient has two, or if you say `check_groups=False` although patients have several rows, it can clear a leaky analysis.
+- The audit believes your IDs. If one patient has two, or if you say `check_groups=False` although patients have several rows, it can clear a leaky analysis. With `check_groups=False` and no IDs, it only notices rows that are exact copies.
 - We took the first 100 patients to make the leak easy to see. The size of the inflation depends on the table, so audit your own analysis and do not reuse these numbers.

@@ -13,6 +13,7 @@ from scipy.spatial.distance import squareform
 
 SUSPICIOUS, SUSPICIOUS_IF_SMALL, SMALL = 0.1, 0.2, 60
 MIN_ROWS, MAX_ROWS, MIN_FEATURES = 20, 5000, 20
+MAX_CELLS, MOST_ASKED = 10_000_000, 2500  # for exact copies, which are quicker to find than rows that are only alike: about 15 seconds at most
 SHARED_FACTORS = (5, 10, 20, 40)
 MOST = 0.5
 CLEARLY = 1.75  # without it, tables of few 0/1 columns got many false warnings. 1.5 to 2 did about as well
@@ -29,7 +30,7 @@ class GroupCheck:
     checked: bool = True
     """False when the table is too small, too large or too uniform to judge."""
     copies: int = 0
-    """How many rows are exact copies of another one. Counted only in tables of up to 5,000 rows, and only if different rows would hardly agree by chance."""
+    """How many rows are exact copies of another one, apart from row numbers and text that is different in every row. Counted only in tables of up to 5,000 rows, and only if different rows would hardly agree by chance."""
 
     @property
     def suspicious(self) -> bool:
@@ -61,10 +62,9 @@ def find_groups(X: Any) -> GroupCheck:
     unchecked = GroupCheck(alone, 0.0, checked=False)
     if not 1 < n <= MAX_ROWS:
         return unchecked
-    gappy = _gappy_numbers(X)
-    copies = _copies(gappy)
+    values = _numbers(X)
+    copies = copies_between(X, alone) or 0
     unchecked = GroupCheck(alone, 0.0, checked=False, copies=copies)
-    values = _filled_numbers(gappy)
     if n < MIN_ROWS or values.shape[1] < MIN_FEATURES:
         return unchecked
 
@@ -97,26 +97,37 @@ def find_groups(X: Any) -> GroupCheck:
     return GroupCheck(fcluster(tree, 2.5 * cut, "distance"), linked, copies=copies)
 
 
-def _copies(values: np.ndarray, unit: np.ndarray | None = None) -> int:
-    """How many rows equal another row, or with `unit` a row of another unit, if different rows would hardly agree by chance.
+def copies_between(X: Any, names: Any, strata: Any = None) -> int | None:
+    """How many rows are exact copies of a row with another name, if different rows would hardly agree by chance. None if X is not a table in memory, or too large to look.
 
-    Rows with fewer than three measured values, or with the same value throughout, such as a failed sample stored as zeros, are not counted.
+    IDs in the table do not count, because one individual under two names has two of them. Rows with fewer than three measured values, or with the
+    same value nearly throughout, such as a failed sample stored as zeros, are not counted.
     """
+    X, unit = _table(X), np.unique(np.asarray(names), return_inverse=True)[1].ravel()
+    columns = (*np.shape(X), 0)[1]
+    if not columns or (len(unit) > MAX_ROWS and len(unit) * columns > MAX_CELLS):
+        return None
+    if not hasattr(X, "tocsr"):  # the strata can be the individuals, and then a column of them is an ID too
+        column = X.iloc if hasattr(X, "iloc") else np.asarray(X)
+        X = column[:, [not (_equal(column[:, i], names) or _equal(column[:, i], strata)) for i in range(columns)]]
+    values, whole = _whole_rows(X, unit, names)
     values = np.where(np.isnan(values), np.inf, values)  # a gap equals a gap
     values = values[:, (values != values[:1]).any(axis=0)]
+    if not values.shape[1]:
+        return 0
     measured = np.isfinite(values)
-    highest = np.where(measured, values, -np.inf).max(axis=1, initial=-np.inf)
-    lowest = np.where(measured, values, np.inf).min(axis=1, initial=np.inf)
-    telling = np.flatnonzero((measured.sum(axis=1) >= 3) & (highest > lowest))
+    size = measured.sum(axis=1)
+    middle = np.sort(values, axis=1)[np.arange(len(values)), np.maximum(size - 1, 0) // 2]  # gaps come last. A value that fills most of a row is in the middle too
+    others = (measured & (values != middle[:, None])).sum(axis=1)
+    telling = np.flatnonzero((size >= 3) & (others > np.where(size < 5, 0, np.maximum(1, 0.1 * size))))
     if len(telling) < 2:
         return 0
-    rows, row, count = np.unique(values[telling], axis=0, return_inverse=True, return_counts=True)
+    whole = whole[telling]
+    copied = np.bincount(np.unique(np.stack([whole, unit[telling]]), axis=1)[0])[whole] > 1  # the same row in several units
+    rows, row = np.unique(values[telling], axis=0, return_inverse=True)
     row = row.ravel()
-    row_is_copied = (count > 1) & _unlike_all_others(rows, np.flatnonzero(count > 1))
-    if unit is None:
-        return int(count[row_is_copied].sum())
-    units = np.bincount(np.unique(np.stack([row, unit[telling]]), axis=1)[0])  # how many units have this row
-    return int((row_is_copied[row] & (units[row] > 1)).sum())
+    asked = np.unique(row[copied])
+    return int((copied & np.isin(row, asked[_unlike_all_others(rows, asked)])).sum())
 
 
 def _unlike_all_others(rows: np.ndarray, asked: np.ndarray) -> np.ndarray:
@@ -125,22 +136,27 @@ def _unlike_all_others(rows: np.ndarray, asked: np.ndarray) -> np.ndarray:
     In a table of few or coarse columns, different individuals can agree in everything. Then others nearly agree too.
     """
     n, columns = rows.shape
-    unlike = np.zeros(n, dtype=bool)
-    if n > 1:
-        agree = np.array([(np.unique(column, return_counts=True)[1] ** 2).sum() - n for column in rows.T]) / (n * (n - 1))  # two rows, in each column
-        if n**2 / 2 * np.exp(np.log(np.maximum(agree, 2 / n**2)).sum()) > 0.001:
-            return unlike
+    if n > 1 and len(asked):
+        pairs, splits = np.log(n**2 / 2), set()
+        for column in rows.T:
+            values, count = np.unique(column, return_counts=True)
+            if 2 * len(values) <= n:  # a column for no beside one for yes says nothing new. Measured values can split the rows alike and still count
+                first = np.unique(column, return_index=True)[1]
+                split = hash(first[np.searchsorted(values, column)].tobytes())
+                if split in splits:
+                    continue
+                splits.add(split)
+            pairs += np.log(max(((count**2).sum() - n) / (n * (n - 1)), 2 / n**2))  # how often two rows agree in this column
+        if np.exp(pairs) > 0.001:
+            return np.zeros(len(asked), dtype=bool)
     looked = rows[:, np.linspace(0, columns - 1, min(columns, 300)).astype(int)]
-    for each in asked:
+    judged = asked[np.unique(np.linspace(0, len(asked) - 1, min(len(asked), MOST_ASKED)).astype(int))]
+    unlike = np.zeros(len(judged), dtype=bool)
+    for i, each in enumerate(judged):
         apart = (looked != looked[each]).sum(axis=1)
         apart[each] = looked.shape[1]
-        unlike[each] = apart.min() >= max(3, 0.2 * looked.shape[1])
-    return unlike
-
-
-def copies_between(X: Any, unit: np.ndarray) -> int:
-    """How many rows are exact copies of a row of another unit, 0 if the table is too large to look."""
-    return _copies(_gappy_numbers(X), unit) if len(unit) <= MAX_ROWS else 0
+        unlike[i] = apart.min() >= max(3, 0.2 * looked.shape[1])
+    return unlike[np.searchsorted(judged, asked, side="right") - 1]  # of very many rows, each that was judged speaks for those next to it
 
 
 def _most_linked(ranks: np.ndarray, parts: tuple[bool, np.ndarray], factors: list[int], cut: float) -> tuple[float, np.ndarray | None]:
@@ -278,6 +294,25 @@ def _filled_numbers(values: np.ndarray) -> np.ndarray:
 
 def _gappy_numbers(X: Any) -> np.ndarray:
     """The numeric columns that are filled in more than half of the rows, with nan in the gaps."""
+    X = _table(X)
+    if hasattr(X, "tocsc"):  # a scipy sparse table: drop its nearly empty columns before making it dense
+        X = X.tocsc()
+        X = X[:, np.diff(X.indptr) > 0.1 * X.shape[0]].toarray()
+    elif hasattr(X, "iloc"):  # a pandas table, so pandas is already loaded
+        X = X.apply(sys.modules["pandas"].to_numeric, errors="coerce").to_numpy(dtype=float, na_value=np.nan)
+    return _half_filled(X)
+
+
+def _half_filled(X: Any) -> np.ndarray:
+    values = np.array(X, dtype=float)
+    if values.ndim != 2:
+        return np.empty((len(values), 0))
+    values = values[:, np.isfinite(values).mean(axis=0) > 0.5]
+    return np.where(np.isfinite(values), values, np.nan)
+
+
+def _table(X: Any) -> Any:
+    """X, or the table inside an AnnData object. It has no columns if it is not a table in memory."""
     if hasattr(X, "obs") and hasattr(X, "obs_names") and not hasattr(X, "iloc"):  # an AnnData object, or one like it without a table
         table = None if getattr(X, "isbacked", False) else getattr(X, "X", None)
         if table is None or hasattr(table, "dask"):  # one that stays on the disk may be too large to read
@@ -286,14 +321,62 @@ def _gappy_numbers(X: Any) -> np.ndarray:
     _check_table(X)
     if len(getattr(X, "shape", (0, 0))) != 2:  # such as images: not worth copying from a graphics card
         return np.empty((len(X), 0))
-    X = _as_numpy(X)
-    if hasattr(X, "tocsc"):  # a scipy sparse table: drop its nearly empty columns before making it dense
-        X = X.tocsc()
-        X = X[:, np.diff(X.indptr) > 0.1 * X.shape[0]].toarray()
-    elif hasattr(X, "iloc"):  # a pandas table, so pandas is already loaded
-        X = X.apply(sys.modules["pandas"].to_numeric, errors="coerce").to_numpy(dtype=float, na_value=np.nan)
-    values = np.array(X, dtype=float)
-    if values.ndim != 2:
-        return np.empty((len(values), 0))
-    values = values[:, np.isfinite(values).mean(axis=0) > 0.5]
-    return np.where(np.isfinite(values), values, np.nan)
+    return _as_numpy(X)
+
+
+def _whole_rows(X: Any, unit: np.ndarray, names: Any) -> tuple[np.ndarray, np.ndarray]:
+    """The columns filled in more than half of the rows, with codes for text, and a number for every row that only rows share that are equal in all columns.
+
+    Leaves out the `names` of the units, row numbers, and text that no two units share, such as an e-mail address. Other numbers can be measurements, even if no two are equal.
+    """
+    if hasattr(X, "tocsr"):  # a scipy sparse table
+        full = X.tocsr(copy=True)
+        full.sum_duplicates()  # sorts too
+        full.eliminate_zeros()
+        rows = [full.indices[a:b].tobytes() + full.data[a:b].tobytes() for a, b in zip(full.indptr, full.indptr[1:])]
+        values = _gappy_numbers(X)
+    else:
+        if hasattr(X, "iloc"):
+            known: dict[Any, int] = {}
+            X = np.stack([_codes(X.iloc[:, i], known, unit) for i in range(X.shape[1])], axis=1) if X.shape[1] else np.empty(X.shape)
+        X = np.array(X, dtype=float)
+        try:
+            named = (X == np.asarray(names, dtype=float)[:, None]).all(axis=0)
+        except (TypeError, ValueError):  # the names are text
+            named = np.zeros(X.shape[1], dtype=bool)
+        X[:, named | (X[1:] == X[:-1] + 1).all(axis=0)] = np.nan
+        rows = [row.tobytes() for row in np.where(np.isfinite(X), X + 0.0, np.nan)]  # -0.0 + 0.0 is 0.0
+        values = _half_filled(X)
+    seen: dict[bytes, int] = {}
+    return values, np.array([seen.setdefault(row, len(seen)) for row in rows], dtype=int)
+
+
+def _equal(column: Any, names: Any) -> bool:
+    try:
+        return bool(np.array_equal(column, names))
+    except (TypeError, ValueError):  # cells that hold arrays
+        return False
+
+
+def _codes(column: Any, known: dict[Any, int], unit: np.ndarray) -> np.ndarray:
+    """A pandas column as numbers: its own, or if it holds anything else, one for each different value, the same in all columns. An empty text is a gap.
+
+    Nothing but gaps if it looks like a name: filled in more than half of the rows, mostly not with numbers, and no two units share a value.
+    """
+    pandas = sys.modules["pandas"]
+    numbers = np.asarray(pandas.to_numeric(column, errors="coerce").to_numpy(dtype=float, na_value=np.nan))
+    number = ~np.isnan(numbers)
+    if (number | column.isna().to_numpy()).all():
+        return numbers
+    try:
+        code, values = pandas.factorize(column)
+    except TypeError:  # lists, arrays or dicts
+        return np.full(len(column), np.nan)
+    filled = np.array([*(not isinstance(value, str) or bool(value.strip()) for value in values), False])[code]  # a gap has -1, the last one
+    if number[filled].all():
+        return numbers
+    alone = len(np.unique(code[filled] * (unit.max() + 1) + unit[filled])) == len(np.unique(code[filled]))
+    if alone and filled.mean() > 0.5 and number.sum() <= filled.sum() / 2:
+        return np.full(len(column), np.nan)
+    codes = np.array([*(-known.setdefault(value, len(known)) for value in values), 0])[code]  # downwards, so that they are no row numbers
+    return np.asarray(np.where(filled, codes, np.nan))

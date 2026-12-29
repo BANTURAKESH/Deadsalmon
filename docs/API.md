@@ -19,12 +19,12 @@ Recipes: [the first example](../README.md#see-it-work), [regression](GUIDE.md#re
 - `strata=None`: a batch or site. Outcomes only move within it. Also the individual, when its outcome changes. With a number as `chance`, it can expose a leak but never clears a pipeline.
 - `order=None`: time or position. Outcomes are rotated along it and not shuffled.
 - `n_null=20`: the number of shuffles.
-- `chance=None`: the score without signal, as a number or as a function of (X, y) such as [`trusted_cv`](#trusted_cv) makes. Pass 0.5 for a ROC AUC that is averaged over folds, and for balanced accuracy with two classes. An AUC of all predictions together needs `trusted_cv(..., pooled=True, folds=N)`, with the folds of your analysis. Without it, 0.5 is assumed for two classes and the verdict stays `"cannot tell"`.
+- `chance=None`: the score without signal, as a number or as a function of (X, y) such as [`trusted_cv`](#trusted_cv) makes. Pass 0.5 for a ROC AUC that is averaged over folds, and for balanced accuracy with two classes if every fold has both, unless people have very different numbers of rows and one outcome is rare. An AUC of all predictions together needs `trusted_cv(..., pooled=True, folds=N)`, with the folds of your analysis. Without it, 0.5 is assumed for two classes and the verdict stays `"cannot tell"`.
 - `alpha=0.05`: how often a sound pipeline may be flagged by chance.
 - `seed=0`: picks the shuffles.
-- `mapper=map`: runs the shuffles. Pass an executor's `map` to run them in parallel.
+- `mapper=map`: runs the shuffles. Pass an executor's `map` to run them in parallel. With threads, make or `clone` the model inside the function ([why](GUIDE.md#running-faster)).
 - `check_groups=True`: looks for repeats that you did not declare. Without `groups`, it compares the rows. With `groups`, it compares the averages of the groups, because one individual can
-  have two IDs. `False` turns this off. It says that every row, or every group that you passed, is a different individual, that all rows are one series, or that `strata` names the individuals.
+  have two IDs. `False` turns this off, except the search for [exact copies](VALIDATION.md#one-individual-with-two-ids) of a row if you pass neither `groups` nor `order`. It says that every row, or every group that you passed, is a different individual, that all rows are one series, or that `strata` names the individuals.
 - `min_inflation=0.0`: the smallest average excess over chance that counts, in the units of the score.
 - `checkpoint=None`: a file that keeps every finished score, so that the same call goes on after a stop. Use a new one after any change to the pipeline or the baseline, because that goes unnoticed. A file from other data, groups or another seed is refused. Only what `X` itself holds is compared. If `X` is row numbers, file names or a dataset that loads its files later, use a new file after any change in those files.
 
@@ -46,14 +46,15 @@ What `audit` found. `print(result)` says it in words. It is neither true nor fal
 - `to_dict()`: what a report needs, in plain Python types, for JSON. `inflation_at_most` is `None` if the verdict is `"cannot tell"` or repeats may have been missed, because then far more can be hidden.
 - `methods()`: a few sentences for a paper.
 - `plot(ax=None)`: draws the shuffled scores, chance and the real score. Needs matplotlib. Returns the axes.
-- `design`: how the audit was made: rows, units, groups, groups_compared, strata, order, chance, n_null, alpha, seed, commonest and sorted. `groups_compared` says whether the look-alike check could run, and is `None` if it was not asked for.
+- `design`: how the audit was made: rows, units, groups, groups_compared, copies_compared, strata, order, chance, n_null, alpha, seed, commonest and sorted. `groups_compared` says whether the look-alike check could run, and `copies_compared` whether exact copies could be looked for. Both are `None` if that was not asked for, or if nobody said who is who.
   `commonest` is the share of rows with the commonest outcome, or `None` with more than ten outcomes. `sorted` says whether neighbouring rows look alike, or is `None` if that was not judged.
   `chance` is `"number"`, `"function"`, `"trusted_cv of single rows"` or `"assumed"`.
 - `min_inflation`: the value you passed.
 - `inferred_groups`: the groups were guessed.
 - `may_miss_repeats`: nobody said for certain which rows belong together.
 - `alike_groups`: the share of your `groups` that look like another one, as if one individual had two IDs. 0 if too few do to suspect that, or if they could not be compared.
-- `shared_copies`: how many rows are exact copies of a row in another group. The audit cannot see a leak between those, so it does not clear the pipeline.
+- `shared_copies`: how many rows are exact copies of a row in another group, or of any other row without `groups`. The audit cannot see a leak between those, so it does not clear the pipeline. IDs do not count. That needs a table of numbers or a DataFrame in memory, of up to 5,000 rows or 10 million cells. Rows are not counted if different ones could agree by chance, as with a few categories or mostly yes/no columns, and copies in a table of mostly zeros, such as word counts, can go unnoticed ([which ones](VALIDATION.md#one-individual-with-two-ids)).
+- `uneven_rows`: about how far different numbers of rows per individual alone can lift an AUC over rows above a `chance` of 0.5. An excess that is not clearly larger needs no leak, so it gives `"cannot tell"`. It is an average for five folds that balance the classes, and over the outcomes or columns if there are several. More folds, `GroupKFold`, and the AUC of one rare outcome of several can get further: pass `trusted_cv(..., folds=N)` with your number of folds as `chance`, and `balanced=False` for `GroupKFold`. 0 with another `chance`, or without `groups`.
 - `may_show_signal`: shuffled outcomes can still carry some of the real ones, so real signal can cause an excess.
 - `below_chance`: the scores are clearly below chance, which can hide a leak.
 - `same_as_baseline`: the function passed as `chance` gave exactly the same scores.
@@ -125,7 +126,7 @@ What `find_groups` guessed.
 - `linked`: the share of rows that are far more similar to another row than unrelated rows would be.
 - `suspicious`: enough rows are linked to suspect repeats.
 - `checked`: `False` when the table is too small, too large or too uniform to judge.
-- `copies`: how many rows are exact copies of another one. Tables of more than 5,000 rows are not searched, and rows are not counted if different ones could agree by chance, as with a few categories. `audit` looks unless you pass `check_groups=False` or `order`.
+- `copies`: how many rows are exact copies of another one, in every column except row numbers and text that is different in every row. Drop any other ID first, such as a patient ID with several rows. `find_groups` does not search tables of more than 5,000 rows, and rows are not counted if different ones could agree by chance, as with a few categories or mostly yes/no columns. `audit` looks unless you pass `order`, `groups="inferred"`, or `groups` together with `check_groups=False`.
 
 ## shuffle_labels
 

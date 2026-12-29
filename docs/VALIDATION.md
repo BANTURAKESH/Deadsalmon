@@ -15,6 +15,7 @@ In short:
   of six designs. With an outcome that changes within a person, hold whole persons out in **both** the analysis and the baseline. If the analysis
   splits single rows, that baseline cleared 67 of 200 leaks, so one of three limits failed.
 - With 8 or 10 individuals and folds that never change, up to 22% of sound pipelines were flagged. With 8 or 10 and changing folds it was 4% to 9%, so be careful with fewer than 16.
+- If people have very different numbers of rows and one outcome is rare, an AUC over rows can lie above 0.5 without a leak. Up to about the size that this explains, an excess over `chance=0.5` now gives "cannot tell", [also for real leaks](#people-with-very-different-numbers-of-rows). With more than five folds, or with `GroupKFold`, the worst case is still called inflated. `trusted_cv` as `chance` settles both, with as many folds as yours, and with `balanced=False` for `GroupKFold`.
 
 Contents: [known leaks](#known-leaks-on-simulated-data) · [shuffles, splits and time series](#more-shuffles-and-fixed-splits) ·
 [few individuals](#few-individuals) · [other scores](#scores-other-than-auc) · [sites and several series](#sites-several-series-and-changing-outcomes) · [forecasts](#forecasts-that-use-later-outcomes) · [how often repeats are noticed](#how-often-repeats-are-noticed) · [two IDs](#one-individual-with-two-ids) · [guessing the groups](#guessing-the-groups) ·
@@ -105,7 +106,7 @@ An earlier version of this page had only the first two rows and saw no clear dif
 
 ### P-values along time
 
-With `order`, labels are rotated along time. If the outcome changes slowly, the real order is not quite one rotation among equals, and p is somewhat too small. Two sound forecasts of a
+With `order`, labels are rotated along time. If the outcome changes slowly, the real order is not quite one rotation among equals, and p is somewhat too small. There are two reasons. Rotations by less than a tenth of the series are never drawn, because they would keep much of the real outcome. So the shuffled orders are all far from the real one, but can be close to each other, and the real one stands out a little too often. And a rotation joins the end of the series to its start. The verdict does not use p. Two sound forecasts of a
 single series that nothing can predict, 400 series per row, 20 rotations (`experiments/time_p_values.py`). "Memory" is how much each step keeps of the last one:
 
 | Rows | Memory | p at or below 0.05: trains on the past only | Folds shuffled in time |
@@ -200,7 +201,7 @@ caught in all 200 tables with the shuffled rows or the trusted score.
   a person, so the baseline learns from more independent rows than the pipeline does. That is why the library does not offer it.
 - With the trusted score, 177 of the 3,000 audits of sound pipelines with repeats were flagged (5.9%), and 129 of 3,000 with independent rows (4.3%).
   The highest single count was 20 of 200.
-- For accuracy with two classes, balanced accuracy with `chance=0.5` avoids all this.
+- For accuracy with two classes, balanced accuracy with `chance=0.5` avoids all this, if every fold has both classes, and unless people have [very different numbers of rows](#people-with-very-different-numbers-of-rows) and one outcome is rare.
 
 ### The ready-made baseline
 
@@ -288,6 +289,62 @@ sound, and both it and the baseline hold whole people out. Called inflated, of 2
 | One per person | F1 (macro) | **26** | 6 |
 
 Shuffling within a person never changes how many of each class that person has, and scikit-learn sorts people by those counts. So its folds hardly change, whatever `random_state` is.
+
+### People with very different numbers of rows
+
+An AUC, or a balanced accuracy, over rows counts a person with 50 rows 50 times. Shuffling moves outcomes between people. If only a few people have the rarer outcome, their rows weigh very unevenly, and the average AUC of a score that
+only follows how many rows each one has can then be above 0.5, without any leak. A feature that follows the number of rows, such as visits so far, is enough for that. 80 people, a linear model, 5 folds and 50 shuffles, 100 tables without signal per row.
+The leaky analysis chooses 4 of 12 features on all rows. "Before" is the rule up to 0.4.0 on the same scores. Cells with one number: called inflated. Cells with two: called inflated / "cannot tell" (`experiments/uneven_rows.py`, no limits set in advance):
+
+| Rows per person | Rarer outcome | A feature follows the rows | Sound: average excess | Before | Now | Against `trusted_cv` | Leaky: average excess | Before | Now | Against `trusted_cv` | `uneven_rows` |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 5 | 10% | yes | -0.001 | 4 | 4 / 2 | 5 | +0.141 | 100 | 100 / 0 | 100 | 0.000 |
+| 2 to 8 | 10% | yes | +0.002 | 4 | 0 / 6 | 3 | +0.157 | 100 | 100 / 0 | 100 | 0.052 |
+| 1 to 30 | 10% | yes | +0.015 | **17** | 0 / 17 | 7 | +0.162 | 100 | 79 / 21 | 100 | 0.119 |
+| 1 to 100 | 10% | yes | +0.031 | **39** | 0 / 40 | 10 | +0.159 | 100 | 0 / 100 | 100 | 0.182 |
+| 1 to 100 | 10% | no | -0.001 | 4 | 0 / 6 | 6 | +0.134 | 100 | 0 / 100 | 100 | 0.182 |
+| 1 to 100 | 20% | yes | +0.013 | **18** | 0 / 18 | 3 | +0.147 | 100 | 98 / 2 | 100 | 0.080 |
+| 1 to 100 | 50% | yes | +0.004 | 8 | 8 / 1 | 10 | +0.134 | 100 | 100 / 0 | 100 | 0.004 |
+| 5 people with 200, the others 1 to 8 | 10% | yes | +0.160 | **100** | 0 / 100 | 6 | +0.270 | 100 | 1 / 99 | 100 | 0.305 |
+
+- **`audit` works out how far that alone can lift an AUC**, from the numbers of rows and the outcomes, and says "cannot tell" up to there. `AuditResult.uneven_rows` has the number, the last column.
+- **The price: leaks of up to that size are no longer called inflated against 0.5**, also if no feature follows the rows. The answer says what settles it, `chance=trusted_cv(...)`, and that found every one of these leaks.
+- It covers a fixed `chance` of 0.5 only. It does not help with other scores against a number, for which you need a baseline anyway, or with balanced accuracy of three or more classes.
+
+**Smaller leaks pay more of that price.** Naive Bayes, and a leaky analysis that chooses 8 of the 12 features on all rows, or 4 with three outcomes. The score for three outcomes is the average AUC of each against the rest:
+
+| Rows per person | People with each outcome | Sound: average excess | Before | Now | Against `trusted_cv` | Leaky: average excess | Before | Now | Against `trusted_cv` | `uneven_rows` |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2 to 8 | 72/8 | -0.002 | 1 | 0 / 6 | 3 | +0.065 | 98 | 18 / 80 | 100 | 0.052 |
+| 2 to 8 | 64/16 | +0.001 | 9 | 1 / 9 | 5 | +0.055 | 99 | 97 / 2 | 100 | 0.012 |
+| 1 to 30 | 72/8 | +0.010 | **16** | 0 / 17 | 6 | +0.077 | 99 | 0 / 99 | 100 | 0.118 |
+| 1 to 30 | 64/16 | +0.003 | 9 | 0 / 11 | 6 | +0.067 | 100 | 63 / 37 | 100 | 0.040 |
+| 2 to 8 | 37/37/6 | +0.001 | 10 | 0 / 14 | 2 | +0.080 | 100 | 100 / 0 | 100 | 0.029 |
+| 1 to 30 | 37/37/6 | +0.004 | 14 | 0 / 16 | 8 | +0.090 | 100 | 97 / 3 | 100 | 0.056 |
+| 1 to 30 | 56/16/8 | +0.004 | 13 | 0 / 18 | 8 | +0.095 | 100 | 92 / 8 | 100 | 0.060 |
+
+- **With 8 cases among 80 people, most leaks of 0.07 now get "cannot tell"**, even with only 2 to 8 rows per person. With 16 cases and 2 to 8 rows, nearly all are still called inflated.
+- **With three outcomes, `uneven_rows` is the average over them**, as the score is, and leaks are found nearly as often as before. If you score only the rare one of several outcomes, rows can lift that AUC further.
+- **`trusted_cv` as `chance` found every leak here too.**
+
+**The number is an average for five folds, and more folds can lift an AUC further.** Here is the worst case: a fixed rule that ranks people by how few rows they have. It uses no outcome, so it cannot leak, and every "inflated" is wrong:
+
+| Rows per person | Rarer outcome | Folds | Average excess | Before | Now | Against `trusted_cv` | `uneven_rows` |
+|---|---|---|---|---|---|---|---|
+| 5 | 10% | 5 | +0.001 | 2 | 2 / 7 | 1 | 0.000 |
+| 5 | 10% | 8 | +0.001 | 4 | 4 / 8 | 3 | 0.000 |
+| 1 to 30 | 10% | 5 | +0.119 | 100 | 4 / 96 | 5 | 0.120 |
+| 1 to 30 | 10% | 8 | +0.216 | 100 | **100** / 0 | 6 | 0.120 |
+| 1 to 100 | 10% | 5 | +0.199 | 100 | **22** / 78 | 4 | 0.180 |
+| 1 to 100 | 10% | 8 | +0.284 | 100 | **100** / 0 | 7 | 0.180 |
+| 1 to 100 | 20% | 5 | +0.089 | 99 | 13 / 86 | 5 | 0.078 |
+| 1 to 100 | 20% | 8 | +0.145 | 100 | **98** / 2 | 2 | 0.078 |
+| 5 people with 200, the others 1 to 8 | 10% | 5 | +0.322 | 100 | **29** / 71 | 3 | 0.305 |
+| 5 people with 200, the others 1 to 8 | 10% | 8 | +0.294 | 100 | 1 / 99 | 6 | 0.305 |
+
+- **With eight folds, this rule is mostly still called inflated.** `audit` cannot see your folds. If `uneven_rows` is above 0.01 and the excess at most 0.15 above it, the answer says that more folds, or folds that do not balance the classes, such as `GroupKFold`, could explain it.
+- **With five folds, some tables are still called inflated too**, where the number comes out a little too small.
+- **`trusted_cv` with as many folds as your analysis settles both**, if you add `balanced=False` for folds that do not balance the classes. So with very different numbers of rows and a rare outcome, pass it from the start.
 
 ### The baseline needs the same folds
 
@@ -540,9 +597,52 @@ This table was not planned and has no limit. For the first two tables, both limi
 the simulated tables with 10 of 50 people under two IDs at a share of 50%. The check needs 20 to 5,000 individuals and at least 20 numeric columns, is not used with `order`, and `check_groups=False` turns it off. The
 result says when the IDs could not be compared. The older numbers are in `split_ids.txt` (0.3.0) and `split_ids_first_look.txt` (before its second look).
 
-**Exact copies.** If a row equals a row with another ID, and different rows would hardly agree by chance, `audit` says so and answers "cannot tell", because a record entered twice can be in training and test.
-It does not notice copies in tables of few categories or of mostly zeros, or if a row number is among the features: leave that out. Columns that follow from each other, such as a dose and its square, can make different rows look
-like copies. So can squares and products of a few standardised columns for two IDs. `check_groups=False` then turns both checks off.
+**Exact copies.** If a row equals a row with another ID in every other column, and different rows would hardly agree by chance, `audit` says so and answers "cannot tell", because a record entered twice can be in training and test.
+
+- **Copies go unnoticed if different people could easily agree**, as with few columns, columns that a whole school or clinic shares and little else, few categories or mostly yes/no columns, and in tables of mostly zeros, such as word counts and fingerprints. In between, some tables get a warning and others do not, and the count can be too small.
+- **IDs that stay in the table are left out** if they are your `groups` or `strata`, a row number that goes up by one, or text that no two individuals share, such as an e-mail address, unless it is mostly numbers.
+  **Any other ID hides every copy**, such as a hospital number or a barcode of digits beside your own ID, or a date of entry that several people share. In a sparse table, every ID does. Leave it out.
+- **A record that was entered again with one value changed** is not a copy.
+- **Images, lists of texts and very large tables are not searched**: more than 5,000 rows and more than 10 million cells. The result says so.
+- **Different rows can look like copies** if columns follow from each other, such as a dose and its square, or an answer as text beside its own yes/no columns. So can rows whose own text, or own column of lists, arrays or dicts, is all that differs, such as reviews with only the data of the product beside them,
+  and squares and products of a few standardised columns for two IDs. `check_groups=False` with your `groups` then turns both checks off.
+
+**With one row per person, `check_groups=False` used to turn off the search for copies too**, and that is what this project tells people to pass. Some people are entered twice, there is no signal, and random folds split single rows.
+100 tables per row, or 20 with 6,000 people (`experiments/entered_twice.py`, no limits set in advance). "Before" is the answer of 0.4.0:
+
+| Features | People | Entered twice | Average real AUC | Cleared before | Cleared now | "Cannot tell" now | Copies noticed |
+|---|---|---|---|---|---|---|---|
+| 20 measured values | 120 | none | 0.487 | 87 | 90 | 7 | 0 |
+| 20 measured values | 120 | 6 | 0.521 | 92 | 0 | 94 | 100 |
+| 20 measured values | 120 | 30 | 0.594 | 92 | 0 | 94 | 100 |
+| 20 values rounded to 0.1 | 120 | none | 0.491 | 87 | 90 | 6 | 0 |
+| 20 values rounded to 0.1 | 120 | 6 | 0.520 | 89 | 0 | 95 | 100 |
+| 20 values rounded to 0.1 | 120 | 30 | 0.594 | 92 | 0 | 96 | 100 |
+| 20 values from 0 to 3 | 120 | none | 0.494 | 89 | 86 | 5 | 0 |
+| 20 values from 0 to 3 | 120 | 6 | 0.522 | 92 | 0 | 96 | 100 |
+| 20 values from 0 to 3 | 120 | 30 | 0.583 | 88 | 0 | 96 | 100 |
+| 20 measured values | 6,000 | none | 0.502 | 18 of 20 | 18 of 20 | 0 of 20 | 0 of 20 |
+| 20 measured values | 6,000 | 300 | 0.521 | 19 of 20 | 0 of 20 | 19 of 20 | 20 of 20 |
+| 12 answers as text, 4 values per school | 120 | none | 0.505 | 93 | 90 | 5 | 0 |
+| 12 answers as text, 4 values per school | 120 | 30 | 0.592 | 88 | 0 | 96 | 100 |
+| 20 measured values and a text ID | 120 | none | 0.487 | 87 | 90 | 7 | 0 |
+| 20 measured values and a text ID | 120 | 30 | 0.594 | 92 | 0 | 94 | 100 |
+| 20 measured values and a row number | 120 | none | 0.487 | 87 | 90 | 7 | 0 |
+| 20 measured values and a row number | 120 | 30 | 0.594 | 92 | 0 | 94 | 100 |
+| 20 measured values and sex, 8 failed samples of zeros | 120 | none | 0.503 | 93 | 89 | 5 | 0 |
+| 20 measured values and sex, 8 failed samples of zeros | 120 | 30 | 0.607 | 92 | 0 | 93 | 100 |
+| 14 yes/no questions, two columns each | 200 | none | 0.501 | 91 | 86 | 7 | 0 |
+| 14 yes/no questions, two columns each | 200 | 50 | 0.587 | 92 | 86 | 5 | **0** |
+| Age, sex, BMI, blood pressure, 10 diagnoses | 200 | none | 0.494 | 89 | 85 | 9 | 0 |
+| Age, sex, BMI, blood pressure, 10 diagnoses | 200 | 50 | 0.587 | 87 | 2 | 93 | **97** |
+| 5 measured values, 40 rare diagnoses | 200 | none | 0.502 | 91 | 92 | 5 | 0 |
+| 5 measured values, 40 rare diagnoses | 200 | 50 | 0.594 | 93 | 24 | 68 | **74** |
+
+- **With many measured values or answers, every table with copies was noticed**, also with a text ID, a row number or failed samples in the table, and none of those leaky analyses is cleared now.
+- **With 14 yes/no questions no copy was noticed**, and with mostly rare diagnoses a quarter of the tables was missed. Those analyses are still cleared although they leak. Drop duplicate records before you start.
+- **No table without copies got the warning**, of 1,020.
+
+The analysis draws new folds in each audit, so "before" and "now" differ a little without copies too. If equal rows really are different people, pass `groups=np.arange(len(y))` together with `check_groups=False`.
 
 ### Individuals that differ in only a few ways
 
@@ -831,6 +931,7 @@ says how we searched. A [search made after the work](../results/literature_check
 | P-values along time | 0.4.0 | `time_p_values_0.4.0.txt` |
 | The ready-made baseline, also with few or uneven individuals | 0.4.0 | `trusted_baseline_0.4.0.txt`, `few_individuals_baseline_0.4.0.txt`; before, with the same numbers: `trusted_baseline.txt`, `few_individuals_baseline.txt` (0.3.0) |
 | People with uneven rows whose outcome changes | 0.4.0 | `uneven_visits_0.4.0.txt` |
+| People with very different numbers of rows, people entered twice | 0.5.0 | `uneven_rows_0.5.0.txt`, `entered_twice_0.5.0.txt` |
 | Forecasts that use later outcomes | 0.4.0 | `future_changes_0.4.0.txt`, `future_series_0.4.0.txt`, `future_few_series_0.4.0.txt`; before (0.3.0): `future_changes.txt`, `future_changes_rerun.txt`, `future_series.txt`, `future_few_series.txt` |
 | Forecasts: rules that predict the opposite, overlapping outcomes | 0.3.0 | `future_overlap.txt`, `future_reversal.txt`; earlier versions of the check, which all call themselves 0.3.0: `future_labels.txt`, `future_changes_second.txt`, `future_changes_third.txt`, `future_reversal_third.txt`, `future_changes_fourth.txt` |
 | Sites, several series and changing outcomes | 0.4.0 | `follow_the_advice_0.4.0.txt`; before: `follow_the_advice.txt` (0.3.0) |
@@ -856,3 +957,5 @@ on all 66 tables, whole and with one row per individual, and the same scores in 
 **0.4.0 guesses other groups than 0.3.0** on 58 of the 66 whole tables, because it takes away the likeness that the method makes itself. On tables with one row per individual it still finds no repeats, and it notices
 the repeats in all 66 whole ones. The scores of all 40 audits are the same (`compare_versions_0.4.0.txt`), and so are the shuffles of all 106 tables of the benchmark (`same_shuffles_0.4.0.txt`).
 So results above that rest on a guess come from 0.4.0, except those on the AI agents' scripts, whose groups were guessed by the versions in the table.
+
+**0.5.0 changes verdicts only.** Labels, scores, limits and guessed groups come from the same code as in 0.4.0. These answers can differ: rows that are exact copies with `check_groups=False`; exact copies with `groups`, because text and rarely filled columns now count, IDs do not, and larger tables are searched; a score that never changes, with a `min_inflation` or if it is 1 only up to rounding; and an excess over 0.5 with very different numbers of rows per person. `find_groups(X).copies` can differ too, for the same reasons. The sections above with a version before 0.5.0 have not been run again.

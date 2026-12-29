@@ -66,17 +66,20 @@ The first analysis would have been reported as an AUC of 0.95. It scores as well
 
 ## Now your own table
 
-Change the file name, the two column names and the body of `my_pipeline`. With fewer than 20 columns of numbers, take `SelectKBest(k=20)` out. **Every step that sees the outcome** goes in there, and one score comes out. A step left out cannot be checked.
+Change the file name, the two column names and **the body of `my_pipeline`: your own analysis goes there**, with every step that sees the outcome, and one score comes out. A step left out cannot be checked.
+The audit judges only what is in there. The analysis below is a common one, to show the form. With fewer than 20 columns of numbers, take `SelectKBest(k=20)` out.
 
 ```python
+import numpy as np
 import pandas as pd
 from sklearn.feature_selection import SelectKBest
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import StratifiedKFold, cross_val_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from deadsalmon import audit, trusted_cv
+from deadsalmon import audit
 
 table = pd.read_csv("patients.csv")
 y, person = table["disease"], table["patient"]  # two outcomes, the same in all rows of one person
@@ -84,9 +87,9 @@ X = table.drop(columns=["disease", "patient"]).select_dtypes("number")  # drop r
 print("Not used, because they are not numbers:", *table.columns.difference([*X.columns, "disease", "patient"]))
 
 
-def my_pipeline(X, y):
+def my_pipeline(X, y):  # put your own analysis here
     model = make_pipeline(SimpleImputer(), StandardScaler(), SelectKBest(k=20), LogisticRegression(max_iter=1000))
-    return trusted_cv(model, scoring="roc_auc", groups=person)(X, y)  # a cross-validation that keeps each person in one fold
+    return cross_val_score(model, X, y, cv=StratifiedKFold(5, shuffle=True), scoring="roc_auc").mean()
 
 
 print(audit(my_pipeline, X, y, groups=person, chance=0.5))
@@ -94,7 +97,9 @@ print(audit(my_pipeline, X, y, groups=person, chance=0.5))
 
 **One cell with text, such as `<0.5`, turns a whole column into text, and then it is not used.** Clean such columns, or encode them as your analysis does, or the audit does not cover them.
 
-The result starts with the verdict, and then says what it rests on and what to do. With one row per person, leave `groups` out of `trusted_cv` and pass `check_groups=False` to `audit`.
+The result starts with the verdict, and then says what it rests on and what to do. With one row per person, pass `check_groups=False` to `audit` in place of `groups=person`.
+With several, this example comes out `inflated` if the rows of one person are alike, because its folds split them. `trusted_cv` keeps each person in one fold:
+after `from deadsalmon import trusted_cv`, the last line of `my_pipeline` becomes `return trusted_cv(model, scoring="roc_auc", groups=person)(X, y)`.
 [Other designs and scores](#which-arguments-do-i-need) need other arguments.
 
 - **Other kinds of data go in as they are:** arrays, sparse tables, AnnData objects (`.h5ad`), PyTorch tensors, HuggingFace datasets or a list of molecules
@@ -125,7 +130,7 @@ Next: [a real analysis in five steps, from suspicion to repair](https://github.c
 | Batches or sites | also `strata=site`, and `chance=trusted_cv(...)` for every score, AUC too ([how to read it](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#several-sites-or-batches)) |
 | The outcome changes within a person | `strata=person, check_groups=False`, and `chance=trusted_cv(..., groups=person)`, once your analysis keeps each person in one fold ([why](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#an-outcome-that-changes-within-a-person)) |
 | A time series | `order=time`, with `groups=series` for several or `check_groups=False` for one, and as `chance` [a forecast you trust](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#time-series), with the same gap before the test period as yours |
-| ROC AUC, averaged over the folds, or balanced accuracy, two classes | `chance=0.5` |
+| ROC AUC, averaged over the folds, or balanced accuracy, two classes | `chance=0.5`. For balanced accuracy, every fold needs both classes, as with `StratifiedKFold` ([why](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#scores-other-than-auc)). If some people have many more rows than others and one outcome is rare, `chance=trusted_cv(...)` ([why](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/VALIDATION.md#people-with-very-different-numbers-of-rows)) |
 | One ROC AUC for the predictions of all folds together | `chance=trusted_cv(..., pooled=True, folds=N)`, with the folds of your analysis: `KFold` and `GroupKFold` also need `balanced=False`. Such an AUC is below 0.5 without signal, so 0.5 [can hide a leak](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/VALIDATION.md#one-auc-for-all-folds-together) |
 | Accuracy, F1, average precision and other scores | `from deadsalmon import trusted_cv`, then `chance=trusted_cv(model, scoring="f1", groups=person)`, with [the same model and folds](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#scores-other-than-auc) as yours. F1 needs the outcome as 0 and 1: `y = (table["disease"] == "yes").astype(int)` |
 | A number to predict (regression) | the same, with `scoring="r2"` or an error such as `"neg_mean_absolute_error"` |
@@ -134,7 +139,7 @@ Next: [a real analysis in five steps, from suspicion to repair](https://github.c
 | One training and one test file | join them, and [split again inside the function](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#one-training-and-one-test-set) |
 | No IDs | nothing, or `groups="inferred"` to guess them. This [can expose a leak, but never clears a pipeline](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#if-you-have-no-ids) |
 
-**If your analysis is a `trusted_cv` too, as in the example above, give the one in `chance` another seed: `trusted_cv(..., seed=1)`.** With the same seed both get the same folds, and the
+**If your analysis is a `trusted_cv` too, as after the repair above, give the one in `chance` another seed: `trusted_cv(..., seed=1)`.** With the same seed both get the same folds, and the
 answer is `cannot tell`.
 
 ## Check a script from the command line
@@ -184,6 +189,9 @@ inflated AUC when no column named the individual** (38% to 63% when whole datase
 - **Small leaks can be missed.** With 20 shuffles, inflation of 0.01 AUC was flagged in 7 of 40 tables, and 0.04 AUC in 32 of 40.
 - **It trusts the IDs you give.** If one person has two IDs, a leak can stay hidden. The warning about that is often missing, above all if people differ in only a few independent ways
   ([how often](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/VALIDATION.md#individuals-that-differ-in-only-a-few-ways)). Without IDs, weak repeats go unnoticed and can still inflate a score.
+- **People with very different numbers of rows** can lift an AUC over rows above 0.5 without a leak, if one outcome is rare. An excess of that size gives `cannot tell`, also when it is a leak: up to about 0.18 AUC in our test with 1 to 100 rows per person and 10% cases, and 0.05 with 2 to 8 rows.
+  With more than five folds, or with `GroupKFold`, such an analysis can still be called inflated. `chance=trusted_cv(...)` with as many folds as yours, and `balanced=False` for `GroupKFold`, tells them apart
+  ([how often](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/VALIDATION.md#people-with-very-different-numbers-of-rows)).
 - **Few individuals say little.** If their outcomes can be handed out in fewer than 20 ways, as with 5 individuals and two classes, an excess gives `cannot tell`. A clean result means little then too.
   With 8 or 10 individuals, folds without shuffling got up to 22% of sound pipelines flagged, and with very uneven individuals 11% to 16%, or 15% to 18% if the outcome also changes within a person. With `trusted_cv` as the analysis it was 7% to 9%, 2% to 5%, and 7% to 8%.
 - **Time series that change slowly** are flagged too often, 10.5% and 12.6% of the time in our simulations instead of about 5%, even with a trusted forecast.

@@ -101,7 +101,7 @@ X = np.arange(len(y))
 
 ## Scores other than AUC
 
-Without signal, balanced accuracy and a ROC AUC that is averaged over the folds are 0.5 for two classes. **One AUC for the predictions of all folds together is lower**, see `pooled` below. For plain accuracy, F1, average precision, R² and errors, the score without signal depends
+Without signal, balanced accuracy and a ROC AUC that is averaged over the folds are 0.5 for two classes, unless some people have [many more rows than others and one outcome is rare](VALIDATION.md#people-with-very-different-numbers-of-rows). **One AUC for the predictions of all folds together is lower**, see `pooled` below. For plain accuracy, F1, average precision, R² and errors, the score without signal depends
 on the data and the model. So pass a function as `chance`: a cross-validation that you trust. `audit` scores it on the same shuffled outcomes.
 `trusted_cv` makes one from a scikit-learn model.
 
@@ -133,8 +133,8 @@ print(result.verdict, round(result.inflation, 2))  # inflated 0.45
 - **A dummy model that ignores the features is the wrong baseline.** It gets sound pipelines flagged for F1 and average precision, and hides leaks in R² and,
   with unequal classes, in accuracy ([how often](VALIDATION.md#scores-other-than-auc)).
 - Some scores, such as F1, need the outcome as 0 and 1. For text, pass `(y == "sick").astype(int)`.
-- With two classes you can check your own baseline first: let it score `roc_auc`, and audit that with `chance=0.5`.
-- **For accuracy with two classes, `scoring="balanced_accuracy"` with `chance=0.5` avoids all this.** scikit-learn scores plain accuracy unless you pass `scoring`.
+- With two classes you can check your own baseline first: let it score `roc_auc`, and audit that with `chance=0.5`. With very different numbers of rows per person and a rare outcome that can end in `cannot tell`, because 0.5 is then not exact.
+- **For accuracy with two classes, `scoring="balanced_accuracy"` with `chance=0.5` avoids all this**, with two conditions. No one may have many more rows than others if one outcome is rare. And every fold needs both classes, as with `StratifiedKFold` and `StratifiedGroupKFold`: a fold without a case scores close to 1 for a model that never predicts one. If you use `KFold` or `GroupKFold`, pass `chance=trusted_cv(..., scoring="balanced_accuracy", balanced=False)`. scikit-learn scores plain accuracy unless you pass `scoring`.
 
 **Several scores of one analysis:** each needs its own audit, but not its own training. Keep the scores of each call, and use the same `seed`, so that every audit meets the same shuffles:
 
@@ -728,7 +728,34 @@ result = audit(careful, genes, rare, groups=patient, chance=0.5, n_null=3, mappe
 ```
 
 With a function as `chance`, the baseline is counted on its own. Three shuffles are only for this example. The repeat check at the start takes about 10 seconds and 3 GB of memory for 5,000
-rows and 2,000 columns. `check_groups=False` skips it. With `groups`, only the averages of the groups are compared and exact copies looked for, which is faster, above all with few groups. Processes each get a copy of `X` for every shuffle. If it is large, a `ThreadPoolExecutor` avoids that.
+rows and 2,000 columns. `check_groups=False` skips it, and then only looks for exact copies, which is quick. With `groups`, only the averages of the groups are compared and exact copies looked for, which is faster too, above all with few groups.
+
+Each running shuffle needs its own copy of `X`. With processes it is also sent to each of them, which threads avoid. If memory is short, use fewer workers.
+
+**With threads, make the model inside your function, or `clone` it there.** Threads that fit one shared object overwrite each
+other's fit in the middle of a run. That can make a leak look smaller, or stop the audit with an error. `cross_val_score` and `trusted_cv` clone the model themselves. A function that calls `fit` must do it on its own:
+
+```python
+from concurrent.futures import ThreadPoolExecutor
+
+from sklearn.base import clone
+from sklearn.metrics import roc_auc_score
+
+people, half = np.random.default_rng(0).normal(size=(200, 10)), np.repeat([0, 1], 100)
+shared = LogisticRegression()
+
+
+def by_hand(X, y):
+    train = np.random.default_rng().permutation(len(y)) < len(y) * 0.7
+    own = clone(shared).fit(X[train], y[train])  # not shared.fit(...)
+    return roc_auc_score(y[~train], own.decision_function(X[~train]))
+
+
+with ThreadPoolExecutor(2) as pool:
+    result = audit(by_hand, people, half, check_groups=False, chance=0.5, mapper=pool.map)
+```
+
+The same holds for anything else that your function changes outside itself, such as a list, a file or a random generator.
 
 ## In automated tests
 
@@ -759,10 +786,10 @@ assert_not_inflated(audit(fixed, genes, rare, groups=patient, chance=0.5))
 |---|---|
 | Nobody gave `chance` | `cannot tell` |
 | A clear excess of at least `min_inflation` | `inflated` |
-| The same, but real signal, too few arrangements or a function that ignores `y` could cause it | `cannot tell` |
-| A clear excess below `min_inflation`, unless you passed `strata` and a number as `chance`, or repeats may be hidden: no `groups`, guessed or look-alike ones, or exact copies | `slightly above chance` |
+| The same, but real signal, too few arrangements, a function that ignores `y`, or people with very different numbers of rows could cause it | `cannot tell` |
+| A clear excess below `min_inflation`, unless you passed `strata` and a number as `chance`, the score never changes, or repeats may be hidden: no `groups`, guessed or look-alike ones, or exact copies | `slightly above chance` |
 | `strata` with a number as `chance`, and no excess of at least `min_inflation` | `cannot tell` |
-| No clear excess, but something could hide a leak: no `groups`, guessed or look-alike ones, exact copies of a row in another group, scores below chance even at their upper bound, the same scores as the baseline, a score that never changes, or one that is nearly always above chance although the average is unclear | `cannot tell` |
+| No clear excess, but something could hide a leak: no `groups`, guessed or look-alike ones, exact copies of a row (in another group, if you passed `groups`), scores below chance even at their upper bound, the same scores as the baseline, a score that never changes, or one that is nearly always above chance although the average is unclear | `cannot tell` |
 | No clear excess, and none of these | `no inflation found` |
 
 ## Common messages
@@ -776,7 +803,9 @@ assert_not_inflated(audit(fixed, genes, rare, groups=patient, chance=0.5))
 | "Look first for" | The usual leaks. Move every step that uses the outcome inside the folds, and keep each individual in one fold. |
 | "The groups are a guess" | You passed `groups="inferred"`. A batch, tissue or cell type can look like one individual, and then a sound analysis can be flagged. Pass the real IDs. |
 | "0.5 is too high" | Only for one AUC of the predictions of all folds together. Then pass `trusted_cv(..., pooled=True, folds=N)` as `chance`, with the folds of your analysis: `N` is the number of people if you leave out one at a time. If you average the AUC over the folds, ignore this. |
-| "rows are exact copies of" | A copy in training and its twin in test is a leak that the audit cannot see, unless both have the same ID. Drop the copies, or give each pair one value in `groups`. If they really are different individuals, pass `check_groups=False`. |
+| "rows are exact copies of" | A copy in training and its twin in test is a leak that the audit cannot see, unless both have the same ID. The rows are equal in every column except your `groups` or `strata`, row numbers, and text that no two individuals share, such as an e-mail address. Leave those out when you look for them. Columns of lists, arrays or dicts are not compared. Drop the copies, or give each pair one value in `groups`. If they really are different individuals, pass `check_groups=False` together with `groups`. With one row per individual, that is `groups=np.arange(len(y))`. If your `strata` are the individuals, `chance=trusted_cv(..., groups=strata)` says so, and copies then get one value in `strata`. |
+| "could not be looked for" | Exact copies of a row need a table of numbers or a DataFrame in memory, of up to 5,000 rows or 10 million cells. For images, lists of texts and larger tables, drop duplicates first, such as with `table.drop_duplicates()`. Do that too if your table is mostly zeros, such as word counts or fingerprints: there, copies [can go unnoticed](VALIDATION.md#one-individual-with-two-ids) without a word. |
+| "very different numbers of rows" | An AUC over rows counts people with many rows more often. If one outcome is rare, a score that only follows how many rows each one has can lie above 0.5 on shuffled outcomes, without a leak. Pass `chance=trusted_cv(model, scoring="roc_auc", groups=person, folds=5)`, with the same model and number of folds as yours: it meets the same shuffled outcomes. If your analysis is a `trusted_cv` too, give this one `seed=1`. For balanced accuracy, use that as `scoring`. If your folds do not balance the classes, as those of `GroupKFold`, add `balanced=False`. If that stops because a fold has only one class, use folds that balance them in both, such as those of `StratifiedGroupKFold`. If your score counts each person once, numbers of rows cannot be the cause: pass one row per person to `audit`, or that baseline ([how often](VALIDATION.md#people-with-very-different-numbers-of-rows)). |
 | "so 0.5 was assumed" | You did not pass `chance`. For ROC AUC, or balanced accuracy with two classes, pass `chance=0.5`. For others, see [scores other than AUC](#scores-other-than-auc). |
 | "the baseline splits single rows" | You passed `groups` to `audit` but not to `trusted_cv`. Pass the same ones to both. |
 | "trusted_cv deals single rows into random folds" | It mixes past and future. Pass a forecast that trains on the past, as in [time series](#time-series). |
@@ -784,7 +813,7 @@ assert_not_inflated(audit(fixed, genes, rare, groups=patient, chance=0.5))
 | "If your folds never change, as with cv=5" | Shuffle the folds and audit again, best with new ones on every call. This matters most in a [sorted table](VALIDATION.md#sorted-tables). |
 | "Neighbouring rows look alike" | Either one person has several rows, or the table is sorted, by site for example. **First look for several rows per person.** If there are, pass `groups`: shuffled folds do not help then. If every row, or every group, is another person, make sure that your folds are shuffled. If they are, ignore this. |
 | "The commonest outcome makes up" | If your score is accuracy, 0.5 is the wrong level: always giving the commonest answer already scores more. Use balanced accuracy, or pass `trusted_cv`. |
-| "Is `chance` right?" | Before you look for a leak, check that number. 0.5 is wrong for accuracy with unequal classes, and the share of cases is not right for average precision. See [scores other than AUC](#scores-other-than-auc). |
+| "Is `chance` right?" | Before you look for a leak, check that number. 0.5 is wrong for accuracy with unequal classes, and for balanced accuracy if some folds lack a class. The share of cases is not right for average precision. See [scores other than AUC](#scores-other-than-auc). |
 | "Shuffling within strata can push sound scores below chance" | You passed `strata` and a number as `chance`. Pass a baseline that splits as your analysis does: see [several sites](#several-sites-or-batches). |
 | "This trusts that every row is a different individual" | Not an error. You said so with `check_groups=False`. If one person has several rows, pass `groups`. |
 | "For a few visits per person" | A series needs at least 10 rows. See [an outcome that changes within a person](#an-outcome-that-changes-within-a-person). |
@@ -849,7 +878,7 @@ print(audit(sound, voice, patient % 2, groups=patient, chance=0.5, n_null=100).m
 ```
 
 ```text
-To check for leakage, the whole analysis was rerun 100 times with outcomes shuffled between 40 groups of rows (deadsalmon 0.4.0, seed 0). The mean
+To check for leakage, the whole analysis was rerun 100 times with outcomes shuffled between 40 groups of rows (deadsalmon 0.5.0, seed 0). The mean
 score on these outcomes was 0.500, where 0.500 was expected without signal, a fixed value (one-sided 95% confidence bounds 0.481 and 0.518). The score
 on the real outcomes was 0.491 (permutation p = 0.53). Verdict: no inflation found. This check holds for this table. It does not cover a feature that
 gives the outcome away, or a step that used the outcome before the audit.
