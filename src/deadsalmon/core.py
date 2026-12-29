@@ -88,7 +88,7 @@ def _shuffle(y: np.ndarray, rng: np.random.Generator, groups: Any, strata: Any, 
     for stratum in np.unique(unit_stratum):
         members = np.flatnonzero(unit_stratum == stratum)
         shuffled[members] = unit_label[rng.permutation(members)]
-    return shuffled[unit]
+    return np.asarray(shuffled[unit])
 
 
 def _check_rows(n: int, **columns: Any) -> None:
@@ -1137,7 +1137,7 @@ def _arrangements(y: np.ndarray, groups: Any, strata: Any) -> float:
 
 def _rounding(*scores: ArrayLike) -> float:
     """Scores that differ by less are the same score, computed in another order. The limit follows the size of the scores."""
-    return 1e-9 * max(float(np.max(np.abs(each))) for each in scores)
+    return 1e-9 * max(float(np.max(np.abs(np.asarray(each)))) for each in scores)
 
 
 def _shares_differ(y: np.ndarray, strata: Any, groups: Any) -> bool:
