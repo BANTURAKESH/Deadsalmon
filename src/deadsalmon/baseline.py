@@ -10,7 +10,7 @@ from typing import Any
 import numpy as np
 from numpy.typing import ArrayLike
 
-from .core import _check_rows, _combinations
+from .core import _check_rows, _check_same_order, _combinations, _refuse_missing
 from .groups import _as_numpy
 
 NEEDS_CHANGE = {"r2_score", "explained_variance_score", "d2_absolute_error_score", "d2_pinball_score", "d2_tweedie_score"}
@@ -35,7 +35,10 @@ class TrustedCV:
     balanced: bool = True
 
     def __call__(self, X: Any, y: ArrayLike) -> float:
-        splits = self._splits(np.asarray(y))
+        _check_same_order({"X": X, "y": y, "the groups of trusted_cv": self.groups})
+        labels = np.asarray(y)
+        _refuse_missing(labels)
+        splits = self._splits(labels)
         if self.features is not None:
             return self._score(self.features(X), y, splits)
         try:

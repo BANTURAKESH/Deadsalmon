@@ -1,0 +1,14 @@
+deadsalmon 0.5.1, 100 tables without signal per line
+kind                     entered twice  real AUC  inflated  cannot tell  cleared  copies noticed         unsure copies
+visits                               0     0.497         7            6       87               0                     0
+visits                              30     0.696         3            1       96               0                     0
+coarse visits                        0     0.507         3            5       92               0                     0
+coarse visits                       30     0.651         7            5       88               0                     0
+PCA                                  0     0.496         2            4       94               0                     0
+PCA                                 30     0.597         6            6       88               0                     0
+other precision                      0     0.507         7            4       89               0                     0
+other precision                     30     0.594         3            4       93               0                     0
+other precision, number              0     0.507         2            5       93               0                     0
+other precision, number             30     0.589         4            5       91               0                     0
+mostly zeros                         0     0.494         6            4       90               0                     0
+mostly zeros                        30     0.614         4           11       85               0                     0

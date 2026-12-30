@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import pickle
 import re
+import sys
 import warnings
 from collections.abc import Callable, Iterable, Iterator, Mapping
 from contextlib import contextmanager, suppress
@@ -13,6 +14,7 @@ from dataclasses import dataclass, field
 from functools import partial
 from hashlib import sha256
 from io import BytesIO
+from itertools import combinations
 from pathlib import Path
 from types import MethodType
 from typing import Any, Literal, SupportsFloat
@@ -61,6 +63,7 @@ def shuffle_labels(y: ArrayLike, rng: np.random.Generator | int, groups: ArrayLi
         If the labels are periodic (day and night, weekends) or have only a few episodes, moved labels still line
         up with the real ones, so real signal can look like inflation.
     """
+    _check_same_order({"y": y, "groups": groups, "strata": strata, "order": order})
     y, groups, strata, order = _checked_labels(y), _as_numpy(groups), _as_numpy(strata), _as_numpy(order)
     _check_rows(len(y), groups=groups, strata=strata, order=order)
     return _shuffle(y, np.random.default_rng(rng), groups, strata, order)
@@ -101,7 +104,7 @@ def _check_rows(n: int, **columns: Any) -> None:
             raise ValueError(f"{name} must have one value per row: expected {n} values, got shape {np.shape(values)}")
         array = np.asarray(values)
         # A list with a gap becomes the text "nan" as an array, so look at the values themselves.
-        if np.any(_missing(values if array.dtype.kind in "OSU" else array)):
+        if np.any(_missing(values if array.dtype.kind in "OSUT" else array)):
             raise ValueError(f"{name} has missing values. Drop those rows, or give each unknown one its own value")
         if name == "order" and not _sorts_by_time(array):
             raise ValueError('order holds text, which sorts wrongly for dates like 31/01/2024 and numbers like "10". '
@@ -112,9 +115,87 @@ def _check_rows(n: int, **columns: Any) -> None:
             raise ValueError(f"{name} mixes text and numbers. Convert it first, for example with .astype(str)") from None
 
 
+def _check_same_order(inputs: dict[str, Any]) -> None:
+    """Refuse pandas and AnnData inputs that name the same rows in another order. Rows are matched by their place, so outcomes would belong to other rows."""
+    with_x = inputs.get("X") is not None
+    if isinstance(inputs.get("X"), dict):  # which can hold tables about something else, such as the genes
+        about_rows = {f'X["{key}"]': table for key, table in inputs["X"].items() if (names := _row_names(table)) is not None and (len(names),) == np.shape(inputs["y"])[:1]}
+        inputs = {**about_rows, **{name: each for name, each in inputs.items() if name != "X"}}
+    named = {name: names for name, each in inputs.items() if (names := _row_names(each)) is not None}
+    for (one, first), (other, second) in combinations(named.items(), 2):
+        matched = _in_another_order(first, second)
+        if not matched:
+            continue
+        keep = f"pass {other}.to_numpy()" if hasattr(inputs[other], "to_numpy") else "give both the same names"
+        unique = first.is_unique and second.is_unique
+        says = f"{other} names the same rows as {one}, but in another order{'' if unique else ' or number'}, and rows are matched by their place, not by name. "
+        if not unique:
+            raise ValueError(f"{says}Names repeat, so they cannot tell which row is which, and sorting could mix rows up. Take both from one table, in the order it has. "
+                             f"If the order is right and only the names are wrong, {keep}")
+        text = matched == "as text"
+        if with_x and not one.startswith("X"):  # X would have been compared first, so it has other names or none
+            sort = (f"X has no such names, so this cannot tell which of the two is in the order of X. Put the other one in its order, "
+                    f"{_in_order_of(other, one, inputs, text)} or {_in_order_of(one, other, inputs, text)}")
+        else:
+            sort = f"pass {_in_order_of(one, other, inputs, text)}" if hasattr(inputs[other], "loc") else "put both in the same order"
+        numbered = [name for name, index in ((one, first), (other, second)) if _numbered_from_0(index)]
+        if numbered:  # the names cannot tell which of the two it is
+            raise ValueError(f"{says}{numbered[0]} is numbered from 0. If it got these numbers after its rows were sorted or picked, as from reset_index or a scaler, the order is right: {keep}. "
+                             f"If not, outcomes would belong to other rows: {sort}")
+        raise ValueError(f"{says}{sort[0].upper()}{sort[1:]}. If the order is right and only the names are wrong, {keep}")
+
+
+def _in_order_of(one: str, other: str, inputs: dict[str, Any], text: bool) -> str:
+    """The line that puts `other` in the order of `one`."""
+    names = f"{one}.{'obs_names' if hasattr(inputs[one], 'obs_names') else 'index'}"
+    return f"{other}.set_axis({other}.index.astype(str)).loc[{names}.astype(str)]" if text else f"{other}.loc[{names}]"
+
+
+def _in_another_order(first: Any, second: Any) -> str:
+    """How two different orders of the same names match: "as they are", or "as text", because AnnData turns numbers into text. Empty if they do not, or if the order is the same.
+
+    Looks for the first names only at first, because comparing a million of them takes seconds.
+    """
+    if len(first) != len(second) or first.nlevels != second.nlevels or first.equals(second):
+        return ""
+    first, second = (names.astype(object) if hasattr(names, "categories") else names for names in (first, second))  # `in` can miss categories
+    try:
+        if not any(name != name or name is None or name in names or str(name) in names for name, names in ((first[0], second), (second[0], first))):
+            return ""
+        ours, theirs = _plain(first), _plain(second)
+        if set(ours) == set(theirs):
+            return "" if ours == theirs else "as they are"  # the same names can be stored in two ways, such as int64 and Int64
+        if _all_text(ours) == _all_text(theirs):
+            return ""
+    except (TypeError, ValueError):  # names that cannot be compared are different ones
+        return ""
+    ours, theirs = [str(name) for name in ours], [str(name) for name in theirs]
+    return "as text" if ours != theirs and set(ours) == set(theirs) else ""
+
+
+def _plain(names: Any) -> list[Any]:
+    """The names without their storage type, and None for a missing one."""
+    return list(names) if names.nlevels > 1 else [None if gone else name for name, gone in zip(names, names.isna())]
+
+
+def _all_text(names: list[Any]) -> bool:
+    return all(isinstance(name, str) for name in names)
+
+
+def _numbered_from_0(names: Any) -> bool:
+    count = sys.modules["pandas"].RangeIndex(len(names))
+    return bool(names.equals(count) or names.equals(count.map(str)))
+
+
+def _row_names(values: Any) -> Any:
+    """The names of the rows of a pandas or AnnData object, or None."""
+    names = values.index if hasattr(values, "iloc") else getattr(values, "obs_names", None)
+    return names if "pandas" in sys.modules and isinstance(names, sys.modules["pandas"].Index) else None
+
+
 def _sorts_by_time(order: np.ndarray) -> bool:
     """Numbers and dates do. Text only does when it is written like 2024-01-31, in one time zone."""
-    return order.dtype.kind not in "OSU" or all(
+    return order.dtype.kind not in "OSUT" or all(
         re.fullmatch(SORTABLE_DATE, str(value)) for value in order if isinstance(value, (str, bytes))) and len(_time_zones(order)) < 2
 
 
@@ -125,10 +206,10 @@ def _time_zones(order: np.ndarray) -> set[str]:
 
 
 def _missing(values: Any) -> np.ndarray:
-    """Which values are missing: None, nan, NaT or pandas' NA."""
-    if isinstance(values, np.ndarray) and values.dtype.kind not in "OSU":
+    """Which values are missing: None, nan, NaT or pandas' NA. Also the text "nan", which numpy makes of a gap in a list of text."""
+    if isinstance(values, np.ndarray) and values.dtype.kind not in "OSUT":
         return np.asarray(values != values)
-    return np.array([value is None or str(value) in ("<NA>", "NaT") or bool(value != value) for value in values], dtype=bool)
+    return np.array([value is None or str(value) in ("<NA>", "NaT", "nan", "b'nan'") or bool(value != value) for value in values], dtype=bool)
 
 
 def _rotate(y: np.ndarray, rng: np.random.Generator, series: np.ndarray, order: np.ndarray) -> np.ndarray:
@@ -179,6 +260,9 @@ class AuditResult:
     shared_copies: int = 0
     """How many rows are exact copies of a row in another group, or of any other row without `groups`. The audit cannot see a leak between those, so it does not
     clear the pipeline."""
+    unsure_copies: int = 0
+    """How many rows equal a row in another group, or any other row without `groups`, though that may be chance, as with few categories or mostly zeros. Rows that only
+    differ in a whole number that no two individuals share count too. This does not change the verdict, but the answer mentions it."""
     design: dict[str, Any] = field(default_factory=dict)
     """How the audit was made: rows, units, groups, groups_compared, copies_compared, strata, order, chance, n_null, alpha, seed, commonest, sorted and averaged.
 
@@ -418,6 +502,11 @@ class AuditResult:
             if self.design.get("copies_compared") is False:
                 why.append("Exact copies could not be looked for: that needs a table of numbers or a DataFrame in memory, of up to 5,000 rows or 10 million cells. A copy in training and its twin in "
                            "test would hide a leak, so drop duplicate rows first.")
+            elif self.unsure_copies:
+                why.append(f"{self.unsure_copies} rows equal {'a row in another group' if self.design.get('groups') == 'given' else 'another row'}, apart from IDs, and times or whole numbers that differ in every row. "
+                           "In this table that can be chance, or failed samples, so it does not change the answer. But one individual entered twice would hide a leak. Look at those rows, and drop the copies.")
+            elif self.design.get("copies_compared") is None and self.design.get("groups") == "given" and not self.design.get("order"):
+                why.append("Exact copies were not looked for, because of check_groups=False together with `groups`. An individual entered twice under two names would hide a leak.")
             if self._against_function:
                 why.append("This also trusts your baseline: a leak that both share stays hidden." + self._averaged)
             else:
@@ -445,7 +534,8 @@ class AuditResult:
     def _averaged(self) -> str:
         """What to change if the baseline averages its score over the folds and the analysis may not."""
         return (" The baseline averages its score over the folds. If your analysis scores the predictions of all folds together, as after cross_val_predict, "
-                "pass pooled=True to trusted_cv, with the number of folds of your analysis, and balanced=False for KFold and GroupKFold.") if self.design.get("averaged") else ""
+                "pass pooled=True to trusted_cv, with the number of folds of your analysis, and balanced=False for KFold and GroupKFold." + (
+                    " If it averages too, the folds have to match as well: KFold and GroupKFold need balanced=False." if self.design.get("commonest") else "")) if self.design.get("averaged") else ""
 
     @property
     def _baseline_far_below(self) -> bool:
@@ -584,6 +674,7 @@ def audit(pipeline: Scorer, X: Any, y: ArrayLike, *, groups: ArrayLike | Literal
     >>> audit(best, X, y, chance=0.0, check_groups=False).verdict
     'inflated'
     """
+    _check_same_order({"X": X, "y": y, "groups": groups, "strata": strata, "order": order, "the groups of trusted_cv": _groups_of(chance)})
     y, groups, strata, order = _checked_labels(y), _as_numpy(groups), _as_numpy(strata), _as_numpy(order)
     _check_settings(pipeline, X, y, groups, order, n_null, alpha, chance, min_inflation)
     # Before any slow pipeline run.
@@ -603,7 +694,8 @@ def audit(pipeline: Scorer, X: Any, y: ArrayLike, *, groups: ArrayLike | Literal
     compare = check_groups and groups is not None and not inferred
     alike_groups = _alike_groups(X, groups, strata) if compare and order is None else None
     individuals = None if order is not None else groups if compare else _said_to_differ(chance, strata, len(y)) if groups is None and not check_groups else None
-    shared_copies = None if individuals is None else _shared_copies(X, individuals, groups is not None, strata)
+    looked = None if individuals is None else _shared_copies(X, individuals, groups is not None, strata)
+    shared_copies, unsure_copies = looked or (0, 0)
     few_arrangements = order is None and _few_arrangements(y, groups, strata, against_function=callable(chance))
     # A baseline function meets the same shuffled labels, so any signal they carry cancels out.
     may_show_signal = not callable(chance) and (
@@ -627,7 +719,7 @@ def audit(pipeline: Scorer, X: Any, y: ArrayLike, *, groups: ArrayLike | Literal
     if not np.isfinite(real_score):
         raise ValueError("the pipeline gave a non-finite score on the real labels. Missing values in X can cause this, and so can a fold with one class, as when one person is left out at a time: "
                          "then score the predictions of all folds together, and pass trusted_cv(..., pooled=True, folds=N) as `chance`" + (
-            ". y holds text, and some scores need 0 and 1: pass (y == 'case').astype(int), with your own word" if y.dtype.kind in "OSU" else ""))
+            ". y holds text, and some scores need 0 and 1: pass (y == 'case').astype(int), with your own word" if y.dtype.kind in "OSUT" else ""))
     _check_sign(chance, real_score)
     if checkpoint is not None and ("pipeline", 0) not in kept:
         _keep_score(checkpoint, "pipeline", 0, real_score, y)
@@ -651,11 +743,11 @@ def audit(pipeline: Scorer, X: Any, y: ArrayLike, *, groups: ArrayLike | Literal
     uneven_rows = 0.0 if groups is None or order is not None or callable(chance) or float(chance) != 0.5 else _uneven_rows(y, groups)
     design = {"rows": len(y), "units": units, "groups": "guessed" if inferred else "none" if groups is None else "given",
               "groups_compared": alike_groups is not None if compare else None,
-              "copies_compared": None if individuals is None else shared_copies is not None, "strata": strata is not None, "order": order is not None,
+              "copies_compared": None if individuals is None else looked is not None, "strata": strata is not None, "order": order is not None,
               "chance": kind, "n_null": n_null, "alpha": alpha, "seed": int(seed) if isinstance(seed, (int, np.integer)) else str(seed),
               "commonest": _commonest(y), "sorted": in_blocks, "averaged": None if _averages_over_folds(pipeline) else _averages_over_folds(chance)}
     return _judge(real_score, null_scores, baseline, alpha, against_function=callable(chance), one_out=_leaves_one_out(chance, len(y), None if compare else strata),
-                  inferred_groups=inferred, min_inflation=min_inflation, may_miss_repeats=may_miss_repeats, may_show_signal=may_show_signal, few_arrangements=few_arrangements, alike_groups=alike_groups or 0.0, shared_copies=shared_copies or 0, uneven_rows=uneven_rows, design=design)
+                  inferred_groups=inferred, min_inflation=min_inflation, may_miss_repeats=may_miss_repeats, may_show_signal=may_show_signal, few_arrangements=few_arrangements, alike_groups=alike_groups or 0.0, shared_copies=shared_copies, unsure_copies=unsure_copies, uneven_rows=uneven_rows, design=design)
 
 
 def _checked_labels(y: Any) -> np.ndarray:
@@ -666,9 +758,13 @@ def _checked_labels(y: Any) -> np.ndarray:
         raise ValueError(f"y must hold one value per row, not {'nothing' if labels.size == 0 or y is None else repr(y)}")
     if labels.ndim == 2 and labels.shape[1] == 1:
         raise ValueError(f"y has shape {labels.shape}. Pass one column, such as table['outcome'], or y.ravel()")
+    _refuse_missing(labels)
+    return labels
+
+
+def _refuse_missing(labels: np.ndarray) -> None:
     if unlabelled := int(np.sum(_missing(labels.ravel()))):
         raise ValueError(f"{unlabelled} rows have no label. Drop them from X, y and groups first")
-    return labels
 
 
 def _check_settings(pipeline: Any, X: Any, y: np.ndarray, groups: Any, order: Any, n_null: Any, alpha: float, chance: Any,
@@ -712,6 +808,12 @@ def _check_length(X: Any, n: int) -> None:
         rows = len(X)
     if rows != n:
         raise ValueError(f"X has {rows} rows, but y has {n} labels. If the columns of X are the samples, transpose it first")
+
+
+def _groups_of(chance: Any) -> Any:
+    from .baseline import TrustedCV
+
+    return chance.groups if isinstance(chance, TrustedCV) else None
 
 
 def _splits_single_rows(chance: Any, groups: Any, order: Any, rows: int) -> bool:
@@ -1157,15 +1259,15 @@ def _said_to_differ(chance: Any, strata: Any, rows: int) -> np.ndarray:
     return np.arange(rows) if strata is None or not isinstance(chance, TrustedCV) or chance.groups is None else np.asarray(chance.groups)
 
 
-def _shared_copies(X: Any, groups: Any, given: bool, strata: Any) -> int | None:
-    """How many rows are exact copies of a row in another group, or None if they could not be compared. One individual under two names has such rows if a record was entered twice."""
+def _shared_copies(X: Any, groups: Any, given: bool, strata: Any) -> tuple[int, int] | None:
+    """How many rows are exact copies of a row in another group, and how many more equal one but may do so by chance, or None if they could not be compared. One individual under two names has such rows if a record was entered twice."""
     try:
-        copies = copies_between(X, groups, None if given else strata)
+        found = copies_between(X, groups, None if given else strata)
     except Exception:  # not a table, or one that cannot be read. This must not stop the audit
         return None
-    if copies:
-        warnings.warn(_copies_found(copies, given, strata is not None), stacklevel=3)
-    return copies
+    if found and found[0]:
+        warnings.warn(_copies_found(found[0], given, strata is not None), stacklevel=3)
+    return found
 
 
 def _copies_found(copies: int, given: bool, strata: bool) -> str:

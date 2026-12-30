@@ -30,7 +30,7 @@ class GroupCheck:
     checked: bool = True
     """False when the table is too small, too large or too uniform to judge."""
     copies: int = 0
-    """How many rows are exact copies of another one, apart from row numbers and text that is different in every row. Counted only in tables of up to 5,000 rows, and only if different rows would hardly agree by chance."""
+    """How many rows are exact copies of another one, apart from row numbers and text that is different in every row. Numbers are compared to about seven digits. Counted only in tables of up to 5,000 rows, and only if different rows would hardly agree by chance."""
 
     @property
     def suspicious(self) -> bool:
@@ -63,7 +63,7 @@ def find_groups(X: Any) -> GroupCheck:
     if not 1 < n <= MAX_ROWS:
         return unchecked
     values = _numbers(X)
-    copies = copies_between(X, alone) or 0
+    copies = (copies_between(X, alone) or (0, 0))[0]
     unchecked = GroupCheck(alone, 0.0, checked=False, copies=copies)
     if n < MIN_ROWS or values.shape[1] < MIN_FEATURES:
         return unchecked
@@ -97,11 +97,12 @@ def find_groups(X: Any) -> GroupCheck:
     return GroupCheck(fcluster(tree, 2.5 * cut, "distance"), linked, copies=copies)
 
 
-def copies_between(X: Any, names: Any, strata: Any = None) -> int | None:
-    """How many rows are exact copies of a row with another name, if different rows would hardly agree by chance. None if X is not a table in memory, or too large to look.
+def copies_between(X: Any, names: Any, strata: Any = None) -> tuple[int, int] | None:
+    """How many rows are exact copies of a row with another name, if different rows would hardly agree by chance, and how many more equal one but may do so by chance.
+    None if X is not a table in memory, or too large to look.
 
     IDs in the table do not count, because one individual under two names has two of them. Rows with fewer than three measured values, or with the
-    same value nearly throughout, such as a failed sample stored as zeros, are not counted.
+    same value nearly throughout, such as a failed sample stored as zeros, are never sure copies. Neither are rows that differ in a time or whole number that no two units share. It can belong to the entry or to the measurement.
     """
     X, unit = _table(X), np.unique(np.asarray(names), return_inverse=True)[1].ravel()
     columns = (*np.shape(X), 0)[1]
@@ -110,30 +111,37 @@ def copies_between(X: Any, names: Any, strata: Any = None) -> int | None:
     if not hasattr(X, "tocsr"):  # the strata can be the individuals, and then a column of them is an ID too
         column = X.iloc if hasattr(X, "iloc") else np.asarray(X)
         X = column[:, [not (_equal(column[:, i], names) or _equal(column[:, i], strata)) for i in range(columns)]]
-    values, whole = _whole_rows(X, unit, names)
+    values, whole, but_numbers, filled = _whole_rows(X, unit, names)
+    equal = _in_several_units(but_numbers, unit) & (filled >= 3)
     values = np.where(np.isnan(values), np.inf, values)  # a gap equals a gap
     values = values[:, (values != values[:1]).any(axis=0)]
     if not values.shape[1]:
-        return 0
+        return 0, int(equal.sum())
     measured = np.isfinite(values)
     size = measured.sum(axis=1)
     middle = np.sort(values, axis=1)[np.arange(len(values)), np.maximum(size - 1, 0) // 2]  # gaps come last. A value that fills most of a row is in the middle too
     others = (measured & (values != middle[:, None])).sum(axis=1)
     telling = np.flatnonzero((size >= 3) & (others > np.where(size < 5, 0, np.maximum(1, 0.1 * size))))
-    if len(telling) < 2:
-        return 0
-    whole = whole[telling]
-    copied = np.bincount(np.unique(np.stack([whole, unit[telling]]), axis=1)[0])[whole] > 1  # the same row in several units
+    copied = _in_several_units(whole[telling], unit[telling])
     rows, row = np.unique(values[telling], axis=0, return_inverse=True)
     row = row.ravel()
     asked = np.unique(row[copied])
-    return int((copied & np.isin(row, asked[_unlike_all_others(rows, asked)])).sum())
+    sure = copied & np.isin(row, asked[_unlike_all_others(rows, asked, row, unit[telling])])
+    equal[telling[sure]] = False
+    return int(sure.sum()), int(equal.sum())
 
 
-def _unlike_all_others(rows: np.ndarray, asked: np.ndarray) -> np.ndarray:
-    """Which of the `asked` rows could not equal another by chance. All `rows` differ from each other.
+def _in_several_units(row: np.ndarray, unit: np.ndarray) -> np.ndarray:
+    """Which rows occur in more than one unit. Equal rows have the same number in `row`, and rows without a number, -1, count as different."""
+    several = np.bincount(np.unique(np.stack([row + 1, unit]), axis=1)[0], minlength=1)[row + 1] > 1
+    return np.asarray(several & (row >= 0))
 
-    In a table of few or coarse columns, different individuals can agree in everything. Then others nearly agree too.
+
+def _unlike_all_others(rows: np.ndarray, asked: np.ndarray, row: np.ndarray, unit: np.ndarray) -> np.ndarray:
+    """Which of the `asked` rows could not equal another by chance. All `rows` differ from each other. `row` and `unit` say who has which.
+
+    In a table of few or coarse columns, different individuals can agree in everything. Then others nearly agree too. The other rows of someone
+    who was entered twice say nothing about that: visits of one person can be alike in most columns.
     """
     n, columns = rows.shape
     if n > 1 and len(asked):
@@ -150,13 +158,32 @@ def _unlike_all_others(rows: np.ndarray, asked: np.ndarray) -> np.ndarray:
         if np.exp(pairs) > 0.001:
             return np.zeros(len(asked), dtype=bool)
     looked = rows[:, np.linspace(0, columns - 1, min(columns, 300)).astype(int)]
-    judged = asked[np.unique(np.linspace(0, len(asked) - 1, min(len(asked), MOST_ASKED)).astype(int))]
+    near = max(3, 0.2 * looked.shape[1])
+    judged = _spread(asked, MOST_ASKED)
     unlike = np.zeros(len(judged), dtype=bool)
+    by_unit, last = np.argsort(unit, kind="stable"), np.r_[0, np.cumsum(np.bincount(unit, minlength=1))]
     for i, each in enumerate(judged):
         apart = (looked != looked[each]).sum(axis=1)
         apart[each] = looked.shape[1]
-        unlike[i] = apart.min() >= max(3, 0.2 * looked.shape[1])
+        if apart.min() < near:
+            theirs = [row[by_unit[last[one]:last[one + 1]]] for one in np.unique(unit[row == each])]
+            if _entered_again(theirs):
+                apart[np.concatenate(theirs)] = looked.shape[1]
+        unlike[i] = apart.min() >= near
     return unlike[np.searchsorted(judged, asked, side="right") - 1]  # of very many rows, each that was judged speaks for those next to it
+
+
+def _spread(rows: np.ndarray, most: int) -> np.ndarray:
+    return np.asarray(rows[np.unique(np.linspace(0, len(rows) - 1, min(len(rows), most)).astype(int))])
+
+
+def _entered_again(theirs: list[np.ndarray]) -> bool:
+    """Whether two or three units look like one individual: the one with fewer different rows has none that another lacks.
+
+    People who share a standard, such as the usual settings of a device, agree in some rows and not in others. One who never leaves it, or was seen once, has only that row.
+    """
+    different = sorted((set(rows.tolist()) for rows in theirs), key=len)
+    return len(theirs) <= 3 and all(different[0] <= other for other in different) and len(different[0]) > 1
 
 
 def _most_linked(ranks: np.ndarray, parts: tuple[bool, np.ndarray], factors: list[int], cut: float) -> tuple[float, np.ndarray | None]:
@@ -324,31 +351,94 @@ def _table(X: Any) -> Any:
     return _as_numpy(X)
 
 
-def _whole_rows(X: Any, unit: np.ndarray, names: Any) -> tuple[np.ndarray, np.ndarray]:
+def _whole_rows(X: Any, unit: np.ndarray, names: Any) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """The columns filled in more than half of the rows, with codes for text, and a number for every row that only rows share that are equal in all columns.
 
     Leaves out the `names` of the units, row numbers, and text that no two units share, such as an e-mail address. Other numbers can be measurements, even if no two are equal.
+    So the third array numbers the rows once more without the times and whole numbers that no two units share, unless those are not few beside the other columns that differ
+    at all: then they are measurements. The last array holds how many values each row has in the columns that were compared.
     """
     if hasattr(X, "tocsr"):  # a scipy sparse table
         full = X.tocsr(copy=True)
         full.sum_duplicates()  # sorts too
         full.eliminate_zeros()
-        rows = [full.indices[a:b].tobytes() + full.data[a:b].tobytes() for a, b in zip(full.indptr, full.indptr[1:])]
-        values = _gappy_numbers(X)
-    else:
-        if hasattr(X, "iloc"):
-            known: dict[Any, int] = {}
-            X = np.stack([_codes(X.iloc[:, i], known, unit) for i in range(X.shape[1])], axis=1) if X.shape[1] else np.empty(X.shape)
-        X = np.array(X, dtype=float)
-        try:
-            named = (X == np.asarray(names, dtype=float)[:, None]).all(axis=0)
-        except (TypeError, ValueError):  # the names are text
-            named = np.zeros(X.shape[1], dtype=bool)
-        X[:, named | (X[1:] == X[:-1] + 1).all(axis=0)] = np.nan
-        rows = [row.tobytes() for row in np.where(np.isfinite(X), X + 0.0, np.nan)]  # -0.0 + 0.0 is 0.0
-        values = _half_filled(X)
+        full = full.astype(float)
+        often = np.flatnonzero(np.bincount(full.indices, minlength=full.shape[1]) > 0.5 * full.shape[0])
+        some = full[:, often].toarray()
+        exact, rounded = np.isin(full.indices, often[_blurred(some, _seven_digits(some))]), _seven_digits(full.data)
+        whole, loose = (_numbered([full.indices[a:b].tobytes() + data[a:b].tobytes() for a, b in zip(full.indptr, full.indptr[1:])])
+                        for data in (np.where(exact, full.data, rounded), rounded))
+        full.data = np.where(exact, full.data, rounded)
+        return _gappy_numbers(full), whole, loose, np.diff(full.indptr)
+    if hasattr(X, "iloc"):
+        known: dict[Any, int] = {}
+        X = np.stack([_codes(X.iloc[:, i], known, unit) for i in range(X.shape[1])], axis=1) if X.shape[1] else np.empty(X.shape)
+    X = np.array(X, dtype=float)
+    try:
+        named = (X == np.asarray(names, dtype=float)[:, None]).all(axis=0)
+    except (TypeError, ValueError):  # the names are text
+        named = np.zeros(X.shape[1], dtype=bool)
+    X[:, named | (X[1:] == X[:-1] + 1).all(axis=0)] = np.nan
+    X = np.where(np.isfinite(X), X + 0.0, np.nan)  # -0.0 + 0.0 is 0.0
+    rounded = _seven_digits(X) + 0.0
+    compared = _varies(rounded)
+    surely = np.where(_blurred(X, rounded), X, rounded)
+    own = _numbers_of_their_own(X, unit)
+    if (compared & ~own).sum() >= 5 * own.sum():
+        compared &= ~own
+    rows = _numbered([row.tobytes() for row in surely])
+    return _half_filled(surely), rows, _numbered([row.tobytes() for row in rounded[:, compared]]), np.isfinite(rounded[:, compared]).sum(axis=1)
+
+
+def _numbered(rows: list[bytes]) -> np.ndarray:
+    """A number for every row, the same for equal ones."""
     seen: dict[bytes, int] = {}
-    return values, np.array([seen.setdefault(row, len(seen)) for row in rows], dtype=int)
+    return np.array([seen.setdefault(row, len(seen)) for row in rows], dtype=int)
+
+
+def _seven_digits(X: np.ndarray) -> np.ndarray:
+    """Every number as single precision would store it, but without its limits for very large and very small ones, and with whole numbers as they are.
+
+    The two entries of one record can differ after that many digits, if one was stored less precisely or after a step such as a PCA.
+    """
+    part, power = np.frexp(X)
+    return np.asarray(np.where(X == np.round(X), X, np.ldexp(np.round(part * 2**24), power - 24)))
+
+
+def _varies(X: np.ndarray) -> np.ndarray:
+    return np.asarray(((X[1:] != X[:-1]) & ~(np.isnan(X[1:]) & np.isnan(X[:-1]))).any(axis=0))
+
+
+def _blurred(X: np.ndarray, rounded: np.ndarray) -> np.ndarray:
+    """Which columns lose differences between rows that matter if they are rounded. One value stored in two precisions, such as 0.1, is no difference."""
+    other = np.isfinite(X) & (X != rounded)
+    one_value = ~_varies(rounded) & (np.where(other, X, -np.inf).max(axis=0) <= np.where(other, X, np.inf).min(axis=0))
+    return np.asarray(_far_from_zero(X) & ~one_value)
+
+
+def _far_from_zero(X: np.ndarray) -> np.ndarray:
+    """Which columns differ so little beside their size that seven digits blur them, such as days counted from the year 0. A few odd values, such as 0 for a missing day, do not matter."""
+    some = np.sort(X[_spread(np.arange(len(X)), 1000)], axis=0)  # gaps come last
+    last = np.isfinite(some).sum(axis=0) - 1
+    low, middle, high = (some[np.maximum(last * share, 0).astype(int), np.arange(X.shape[1])] for share in (0.16, 0.5, 0.84))
+    with np.errstate(over="ignore", invalid="ignore"):
+        return np.asarray(~(np.abs(middle) * 2.0**-24 <= 1e-5 * (high - low) / 2))
+
+
+def _numbers_of_their_own(X: np.ndarray, unit: np.ndarray) -> np.ndarray:
+    """Which columns are whole numbers that no two units share, filled in more than half of the rows. They can be IDs. If they are too many for that, not all of them were looked at."""
+    known = np.isfinite(X)
+    own = (known.mean(axis=0) > 0.5) & (~known | (X == np.round(X))).all(axis=0) & ~((X[1:] == X[:-1]) & (unit[1:] != unit[:-1])[:, None]).any(axis=0)
+    sure = 0
+    for i in np.flatnonzero(own):  # what is left after the quick look at neighbours
+        for rows in (slice(1000), slice(None)):  # most columns show it early
+            order = np.argsort(X[rows, i], kind="stable")
+            value, whose = X[rows, i][order], unit[rows][order]
+            own[i] = own[i] and not ((value[1:] == value[:-1]) & (whose[1:] != whose[:-1])).any()
+        sure += int(own[i])
+        if 5 * sure > len(own):  # too many to be IDs, so the others do not matter
+            break
+    return np.asarray(own)
 
 
 def _equal(column: Any, names: Any) -> bool:
@@ -359,11 +449,14 @@ def _equal(column: Any, names: Any) -> bool:
 
 
 def _codes(column: Any, known: dict[Any, int], unit: np.ndarray) -> np.ndarray:
-    """A pandas column as numbers: its own, or if it holds anything else, one for each different value, the same in all columns. An empty text is a gap.
+    """A pandas column as numbers: its own, microseconds for a time, or if it holds anything else, one for each different value, the same in all columns. An empty text is a gap.
 
     Nothing but gaps if it looks like a name: filled in more than half of the rows, mostly not with numbers, and no two units share a value.
     """
     pandas = sys.modules["pandas"]
+    if pandas.api.types.is_datetime64_any_dtype(column):  # also those of pyarrow, which to_numeric does not know
+        since = pandas.to_datetime(column, utc=True).to_numpy(dtype="datetime64[us]").astype("int64")
+        return np.where(column.isna().to_numpy(), np.nan, since.astype(float))
     numbers = np.asarray(pandas.to_numeric(column, errors="coerce").to_numpy(dtype=float, na_value=np.nan))
     number = ~np.isnan(numbers)
     if (number | column.isna().to_numpy()).all():

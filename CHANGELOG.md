@@ -1,6 +1,24 @@
 # Changelog
 
-## 0.5.1 (not released yet)
+## 0.5.2 (not released yet)
+
+The same audit by AI found mistakes in the input that passed without a word. Labels move exactly as before for the same seed, and scores are unchanged.
+
+**Now refused**
+- **Rows in another order.** If two pandas or AnnData inputs name the same rows in different orders, outcomes would belong to other rows. `audit`, `trusted_cv`, `shuffle_labels` and `check_future` now stop and say how to sort them. A leaky analysis could be cleared if only `strata` was in another order.
+  **This also stops you if a table was numbered anew after sorting**, as by `reset_index`, and another input still has the old numbers. Then the order is right: pass that input with `.to_numpy()`.
+- **Missing outcomes in a list or array of text.** They became a class called "nan". The text "nan" now counts as missing, also in `groups`, `strata` and `order`.
+
+**Copies of a row that went unnoticed** ([how often](docs/VALIDATION.md#one-individual-with-two-ids))
+- **People entered twice under two IDs were missed if each had several similar rows**, and the leak was cleared in 96 of 100 tables. It is "cannot tell" now, if two or more different rows of a person are there twice. A single one is only mentioned.
+- **So were copies that differ only after about seven digits**, as after most PCAs or if one entry was stored in single precision ([exceptions](docs/VALIDATION.md#one-individual-with-two-ids)).
+- **A clean answer now says how many rows equal another one if that may be chance**, or if they only differ in a time or whole number that can belong to the entry (`AuditResult.unsure_copies`). It also says so if `check_groups=False` with `groups` turned the search off.
+
+**Instructions**
+- The front page and the printed answer say that `KFold` and `GroupKFold` need `balanced=False`, also for scores averaged over the folds.
+- The guide's example of a parallel run now gives the same result every time.
+
+## 0.5.1 (never released)
 
 An audit by AI, made as an outside lab would before relying on this library, found two serious mistakes. Labels move exactly as before for the same seed, and scores are unchanged.
 

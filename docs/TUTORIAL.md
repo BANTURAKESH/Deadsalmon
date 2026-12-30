@@ -130,7 +130,7 @@ print(result.methods())
 ```
 
 ```text
-To check for leakage, the whole analysis was rerun 100 times with outcomes shuffled between rows (deadsalmon 0.5.1, seed 0). The mean score on these
+To check for leakage, the whole analysis was rerun 100 times with outcomes shuffled between rows (deadsalmon 0.5.2, seed 0). The mean score on these
 outcomes was 0.494, where 0.500 was expected without signal, a fixed value (one-sided 95% confidence bounds 0.482 and 0.506). The score on the real
 outcomes was 0.722 (permutation p = 0.0099). Verdict: no inflation found. This check holds for this table. It does not cover a feature that gives the
 outcome away, or a step that used the outcome before the audit.

@@ -10,7 +10,13 @@ import numpy as np
 from numpy.typing import ArrayLike
 from scipy import stats
 
-from .core import _check_length, _check_rows, _checked_labels, _own_copy
+from .core import (
+    _check_length,
+    _check_rows,
+    _check_same_order,
+    _checked_labels,
+    _own_copy,
+)
 from .groups import _as_numpy
 
 
@@ -89,6 +95,7 @@ def check_future(forecast: Callable[[Any, np.ndarray], ArrayLike], X: Any, y: Ar
     """
     if not callable(forecast):
         raise TypeError(f"forecast must be a function of (X, y) that returns one prediction per row, not {type(forecast).__name__}")
+    _check_same_order({"X": X, "y": y, "groups": groups, "order": order})
     y, order, groups = _checked_labels(y), _as_numpy(order), _as_numpy(groups)
     _check_length(X, len(y))
     if y.ndim != 1:

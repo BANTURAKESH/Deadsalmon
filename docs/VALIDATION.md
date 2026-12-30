@@ -623,12 +623,13 @@ This table was not planned and has no limit. For the first two tables, both limi
 the simulated tables with 10 of 50 people under two IDs at a share of 50%. The check needs 20 to 5,000 individuals and at least 20 numeric columns, is not used with `order`, and `check_groups=False` turns it off. The
 result says when the IDs could not be compared. The older numbers are in `split_ids.txt` (0.3.0) and `split_ids_first_look.txt` (before its second look).
 
-**Exact copies.** If a row equals a row with another ID in every other column, and different rows would hardly agree by chance, `audit` says so and answers "cannot tell", because a record entered twice can be in training and test.
+**Exact copies.** If a row equals a row with another ID in every other column, to about seven digits, and different rows would hardly agree by chance, `audit` says so and answers "cannot tell", because a record entered twice can be in training and test.
 
-- **Copies go unnoticed if different people could easily agree**, as with few columns, columns that a whole school or clinic shares and little else, few categories or mostly yes/no columns, and in tables of mostly zeros, such as word counts and fingerprints. In between, some tables get a warning and others do not, and the count can be too small.
-- **IDs that stay in the table are left out** if they are your `groups` or `strata`, a row number that goes up by one, or text that no two individuals share, such as an e-mail address, unless it is mostly numbers.
-  **Any other ID hides every copy**, such as a hospital number or a barcode of digits beside your own ID, or a date of entry that several people share. In a sparse table, every ID does. Leave it out.
-- **A record that was entered again with one value changed** is not a copy.
+- **Copies go unnoticed if different people could easily agree**, as with few columns, columns that a whole school or clinic shares and little else, few categories or mostly yes/no columns, and in tables of mostly zeros, such as word counts and fingerprints. In between, some tables get a warning and others do not, and the count can be too small. A clean answer then says how many rows equal another one (`unsure_copies`).
+- **IDs that stay in the table are left out** if they are your `groups` or `strata`, a row number that goes up by one, or text that no two individuals share, such as an e-mail address, unless the text is mostly numbers.
+  **Any other ID keeps copies from being counted**, such as a hospital number or a barcode of digits beside your own ID, or a date of entry that several people share. If it is a whole number or a time that no two individuals share, a clean answer mentions the rows that are equal otherwise, unless many columns are like that. In a sparse table every ID, also a row number, hides all copies without a word. Leave IDs out.
+- **A single visit that was entered again under another ID** is only mentioned if that person has other visits much like it, because someone else on the same standard would look the same. Two or more different visits are counted.
+- **A record that was entered again with one value changed** is not a copy. Neither is one that was rounded, for example to three decimals.
 - **Images, lists of texts and very large tables are not searched**: more than 5,000 rows and more than 10 million cells. The result says so.
 - **Different rows can look like copies** if columns follow from each other, such as a dose and its square, or an answer as text beside its own yes/no columns. So can rows whose own text, or own column of lists, arrays or dicts, is all that differs, such as reviews with only the data of the product beside them,
   and squares and products of a few standardised columns for two IDs. `check_groups=False` with your `groups` then turns both checks off.
@@ -669,6 +670,24 @@ result says when the IDs could not be compared. The older numbers are in `split_
 - **No table without copies got the warning**, of 1,020.
 
 The analysis draws new folds in each audit, so "before" and "now" differ a little without copies too. If equal rows really are different people, pass `groups=np.arange(len(y))` together with `check_groups=False`.
+
+**Copies that 0.5.1 did not notice.** Visits of one person can be alike in most columns, and one of two entries can be stored less precisely or both can go through a PCA. 100 tables without signal per row, 120 people, 30 of them entered twice under another name, and folds that keep the
+given names together (`experiments/unnoticed_copies.py`, no limits set in advance). Each cell: inflated / cannot tell / no inflation found:
+
+| Table | Average real AUC | 0.5.1 | Now |
+|---|---|---|---|
+| 3 visits per person, 12 of 14 columns the same at each | 0.696 | 3 / 1 / 96 | 3 / 97 / 0 |
+| 20 parts of a PCA, one row per person | 0.597 | 6 / 6 / 88 | 6 / 94 / 0 |
+| 20 measured values, the second entry in single precision | 0.594 | 3 / 4 / 93 | 3 / 97 / 0 |
+| The same with a hospital number in the table | 0.589 | 4 / 5 / 91 | 4 / 5 / 91, equal rows mentioned |
+| 1,024 yes/no columns, 5% yes | 0.614 | 4 / 11 / 85 | 4 / 11 / 85, equal rows mentioned |
+| 3 visits, 6 answers from 0 to 2 | 0.651 | 7 / 5 / 88 | 7 / 5 / 88, equal rows mentioned |
+
+- **In the last three rows the leak is still cleared.** The answer now says how many rows equal another one, so read it to the end. `unsure_copies` was above 0 in all 100 tables of each kind, and every clean answer then says so.
+- **Without anyone entered twice, no table of any kind was said to hold copies**, and each verdict is as frequent as in 0.5.1. `unsure_copies` was above 0 only for the 6 answers, where different people do agree by chance, in all 100 tables.
+- **Some copies after a PCA still go unnoticed without a word:** if it has as many components as there are different rows, or more, because the last ones are only rounding noise, and if it was calculated in single precision. The same holds if columns were scaled or log-transformed after one entry had lost precision. Look for copies before such steps.
+- **Coarse measurements that move together can still look like copies**, as in 0.5.1. Of 300 tables with 10 vital signs in whole numbers that drift together, 1, 8 and 4 were said to hold copies with 5, 10 and 20 people, the same as by 0.5.1.
+- **So can people who share nearly everything**, such as the usual settings of a device. With 60 people, 3 rows each and 3 of them on the same 12 settings, each value one step off in 1.3% of the cells, it was 77 of 300 tables, and 68 by 0.5.1. At 3.3% it was 13 and 10. With unequal numbers of rows per person, it was at most 5 in 100 tables more often than by 0.5.1. Early versions of 0.5.2 said so far more often in both cases, which reviews by AI found.
 
 ### Individuals that differ in only a few ways
 
@@ -954,6 +973,7 @@ says how we searched. A [search made after the work](../results/literature_check
 | More shuffles, harder cases | 0.2.0 | `many_shuffles_0.2.0.txt`, `harder_cases_0.2.0.txt` |
 | Few individuals | 0.3.0 | `few_individuals.txt` |
 | One AUC for all folds together | 0.4.0 | `pooled_auc_0.4.0.txt` |
+| Copies that were not noticed | 0.5.2 | `unnoticed_copies_0.5.2.txt`; before: `unnoticed_copies_0.5.1.txt` |
 | Other scores for all folds together | 0.5.1 | `pooled_scores_0.5.1.txt`; before: `pooled_scores_0.5.0.txt` |
 | P-values along time | 0.4.0 | `time_p_values_0.4.0.txt` |
 | The ready-made baseline, also with few or uneven individuals | 0.4.0 | `trusted_baseline_0.4.0.txt`, `few_individuals_baseline_0.4.0.txt`; before, with the same numbers: `trusted_baseline.txt`, `few_individuals_baseline.txt` (0.3.0) |
@@ -986,5 +1006,7 @@ the repeats in all 66 whole ones. The scores of all 40 audits are the same (`com
 So results above that rest on a guess come from 0.4.0, except those on the AI agents' scripts, whose groups were guessed by the versions in the table.
 
 **0.5.0 changes verdicts only.** Labels, scores, limits and guessed groups come from the same code as in 0.4.0. These answers can differ: rows that are exact copies with `check_groups=False`; exact copies with `groups`, because text and rarely filled columns now count, IDs do not, and larger tables are searched; a score that never changes, with a `min_inflation` or if it is 1 only up to rounding; and an excess over 0.5 with very different numbers of rows per person. `find_groups(X).copies` can differ too, for the same reasons. The sections above with a version before 0.5.0 have not been run again.
+
+**0.5.2 refuses more input and notices more copies.** Inputs that name the same rows in different orders and the text "nan" as an outcome or ID stop the audit. Rows that equal a row in another group can now give "cannot tell" where 0.5.1 cleared an analysis. Scores, shuffles, limits and guessed groups come from the same code as in 0.5.1.
 
 **0.5.1 refuses some baselines and changes no other verdict.** A `trusted_cv` that averages R², F1 or a similar score stops if more than half of its folds hold only one outcome on average, and for R² also if rounding decides one of them. All other scores, limits and verdicts come from the same code as in 0.5.0.
