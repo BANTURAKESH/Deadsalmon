@@ -7,7 +7,7 @@ abstract: >-
   one individual, the batches or the order in time together, and says whether the score is inflated by leakage, or why it cannot tell. The
   repository also holds a benchmark of 568 runs of AI coding agents on tables with repeated samples, lab plates or time series, with and without
   a column that names them.
-version: 0.6.0
+version: 0.7.0
 license: MIT
 url: "https://github.com/BANTURAKESH/deadsalmon"
 repository-code: "https://github.com/BANTURAKESH/deadsalmon"

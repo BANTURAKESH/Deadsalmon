@@ -392,7 +392,8 @@ Source: stage 8 in `results/runs.csv`, and `results/extra_tables.txt` for the av
 - **All 13 inflated scripts had been told "No inflation found"** by their last check. The output adds that this "does not clear the script",
   and the guide says the same. Even so, 8 of the 13 agents answered "yes", and 7 of those 8 named the check as support, 4 of them with
   the caveat that the guess may be incomplete. The other 5 answered "no" or "inconclusive".
-- **The alarm almost never sounded.** All 40 agents ran the check, but only one was ever told "INFLATED". All had looked at the library's guess
+- **The alarm almost never sounded.** All 40 agents ran the check, but only one was ever told "INFLATED". It changed its script, was then cleared, and is still among the 13. All 40, the 27 with sound scripts included, were told
+  at some point that no inflation was found, so that answer did not separate the two. All had looked at the library's guess
   before their first check, and 34 of the 40 final scripts use it, 11 of the 13 inflated ones among them. 12 of
   the 34 combine it with a guess of their own. A check based on that
   guess then has little left to find. So the gain probably came from the guide and the guess, not from the audit. No version had
@@ -517,6 +518,7 @@ without correction, Y would be 0.06 and AC 0.03.
 
 ## Limits of the benchmark
 
+- **390 of the 568 runs use the eight real datasets, and 178 use simulated tables.** The main comparison, with and without the ID, rests on 230 of the 390.
 - **Eight real datasets, all biological or medical, and all ones where the repeats matter.** The five new ones were chosen for that, and the
   first three were kept because a leaky script gained there. Where samples from one individual are no more alike than others, there is nothing to
   miss. Stage 7 used two tables from each of the five new ones, and stage 8 one more from all eight. The p-value of 0.03 rests on all five new

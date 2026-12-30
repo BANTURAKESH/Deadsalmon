@@ -104,6 +104,24 @@ Those flags are called "inflated", so **slow changes still cause about twice as 
 
 An earlier version of this page had only the first two rows and saw no clear difference. An AI review found the others.
 
+### Slow series and more shuffles
+
+Sound forecasts called inflated against a trusted one, by the number of shuffles and `alpha`, on the tables of the last three rows above and on longer series (`experiments/slow_series.py`). All are false alarms:
+
+| Each step keeps | Rows | Tables | 20 shuffles | 50 | 100 | 40, `alpha=0.01` | 20, then 100 |
+|---|---|---|---|---|---|---|---|
+| nothing | 800 | 400 | 5.8% (23) | 7.2% (29) | 5.0% (20) | 0.8% (3) | 0.2% (1) |
+| 95% | 800 | 400 | 10.5% (42) | 20.2% (81) | 23.8% (95) | 6.8% (27) | 6.8% (27) |
+| 98% | 800 | 368 | 12.5% (46) | 20.1% (74) | 24.7% (91) | 9.2% (34) | 9.8% (36) |
+| 95% | 6,400 | 200 | 8.5% (17) | 9.5% (19) | 7.5% (15) | 1.5% (3) | 2.0% (4) |
+| 98% | 6,400 | 200 | 6.5% (13) | 12.0% (24) | 14.0% (28) | 4.0% (8) | 3.0% (6) |
+
+"Then 100" is what the guide advises for a surprising excess: run 100 shuffles with another seed if 20 say `inflated`, and let those decide. In the 98% row with 800 rows, 32 of 400 tables are left out, because with up to 100 shuffles a period
+more often had only one outcome. With 20 it was 20.
+
+**For a series that changes slowly, more shuffles do not settle a flag.** In the two slow rows with 800 rows, 27 of 42 and 36 of 46 false flags survived the second run. Among series without slow changes it was 1 of 23, and in the slow rows with 6,400 rows 10 of 30. With 800 rows,
+100 shuffles from the start make false flags more common, because they measure a small offset of this one series more precisely. A longer series helps, but not fully. No setting that we tried reliably brings slow changes down to the promised rate, so treat a small excess there as a hint and not as a finding.
+
 ### P-values along time
 
 With `order`, labels are rotated along time. If the outcome changes slowly, the real order is not quite one rotation among equals, and p is somewhat too small. There are two reasons. Rotations by less than a tenth of the series are never drawn, because they would keep much of the real outcome. So the shuffled orders are all far from the real one, but can be close to each other, and the real one stands out a little too often. And a rotation joins the end of the series to its start. The verdict does not use p. Two sound forecasts of a
@@ -419,12 +437,44 @@ tables, with the average excess (`experiments/other_scores.py folds`):
 squared error in 88 to 93. In the other direction the scores lie below the baseline by as much, which can hide a leak of that size; we did not run leaky pipelines to
 confirm it. More folds mean larger training sets and smaller test sets, and these scores depend on both. AUC and balanced accuracy hardly change. The saved file also has 50% cases.
 
+### Groups that only the baseline knows
+
+`trusted_cv(..., groups=person)` as `chance`, but no `groups` for `audit` and `check_groups=False`, says two different things about the rows. The leak then hides: with 50 people of 4 rows and folds that split them, 90 of 100 leaky
+tables were cleared, 7 gave `cannot tell` and 3 were called inflated. With the groups in both, all 100 were (`experiments/groups_in_baseline_alone.py`). Since 0.7.0 `audit` refuses such a call if at least a third of
+those groups have several rows, every group has one outcome, and the groups are not the individuals you passed as `strata`. It refused all of 3,000 tables with 1 to 4 visits per person. Relatives who share an outcome by chance are the risk: of 1,000 tables with 100 rows and
+5% cases it wrongly refused 48 with 25 pairs of relatives and 21 with 30, and none with 40, or with 20% cases. With fewer pairs, the limit of a third rules it out.
+
+**It is not a full check.** One person with two different outcomes switches it off. So does `order`, because the groups can then be weeks of one series. And it cannot see the groups of a baseline that is wrapped in a function of your own.
+
 ### Checking the trusted score
 
 Do not pass the pipeline under test as `trusted`: its leaks would cancel out. If `trusted` has a leak of its own, that part cancels out as well. With
 two classes you can check it first: score it with `roc_auc` and audit that, which needs no baseline.
 
 The tables of `experiments/other_scores.py` have 150 rows, with equal numbers of rows per person, and one kind of linear model. Other data and models can differ.
+
+## In automated tests
+
+How often `assert_not_inflated` fails, by the number of shuffles and `alpha`. Two rows per person, 20 features, no signal, whole people in each fold (`experiments/automated_tests.py`). 1,000 tables per sound row, 400 per leaky one. The leaky
+analyses choose the features on all rows first. "Then 100" runs 100 shuffles with the same seed if 20 failed, and lets those decide.
+
+| Analysis | People | Folds | Average excess | 20, `alpha=0.05` | 100, 0.05 | 40, 0.01 | 20, then 100 |
+|---|---|---|---|---|---|---|---|
+| Sound | 10 | changing | 0 | 7.6% | 9.6% | 2.0% | 2.2% |
+| Sound | 10 | one fixed split | 0 | 7.6% | 27.4% | 4.2% | 4.3% |
+| Sound | 20 | changing | 0 | 9.4% | 8.8% | 2.2% | 1.8% |
+| Sound | 20 | one fixed split | 0 | 7.9% | 14.3% | 2.3% | 2.8% |
+| Sound | 40 | changing | 0 | 8.3% | 10.0% | 1.5% | 2.2% |
+| Sound | 40 | one fixed split | 0 | 9.5% | 14.9% | 1.5% | 3.6% |
+| Sound | 80 | changing | 0 | 7.8% | 7.7% | 1.6% | 1.5% |
+| Sound | 80 | one fixed split | 0 | 9.2% | 12.5% | 2.4% | 2.0% |
+| Leaky | 20 | changing | +0.048 | 41.0% | 93.0% | 36.8% | 40.2% |
+| Leaky | 40 | changing | +0.032 | 36.5% | 88.5% | 33.0% | 35.2% |
+| Leaky | 80 | changing | +0.023 | 35.2% | 90.8% | 27.8% | 34.5% |
+
+- **40 shuffles with `alpha=0.01` fail for about 1 in 50 sound analyses**, and find these small leaks slightly less often than the defaults. Larger leaks, of +0.07 to +0.24, were found in at least 98% of tables with every setting.
+- **For small leaks, 100 shuffles are much better.** They cost more runs, and with one fixed split they accuse more sound analyses.
+- Slow time series fail more often: see [above](#slow-series-and-more-shuffles).
 
 ## Sites, several series and changing outcomes
 
@@ -874,6 +924,46 @@ groups. They cover 29 different tables: 6 simulated and 23 real ones, 3 of which
   is false. **To get the behaviour of the first table from `audit(..., groups="inferred")`, pass `min_inflation=0.05`.**
 - Several scripts share a table, so the intervals are a little too narrow.
 
+## On real data
+
+Most numbers on this page come from simulated tables. The evidence on real ones is narrower. Most of it has the features of the eight datasets of the [benchmark](BENCHMARK.md#datasets), all biological or medical and all with strong repeats, and
+outcomes that were handed out at random, so that there is nothing to find. It covers one kind of leak, people in both training and test, and one score, ROC AUC.
+
+- **40 of 40 scripts that split people were flagged**, by +0.07 or more, and 2 of 40 sound ones (5%), both by +0.01. That is one reference script of each kind on five tables from each dataset, with the true IDs. Saved in `results/agents/real_references.json`
+  and the seven files `real_references_*.json` beside it.
+- **5 of 113 scripts that were given the individual were flagged**, and with guessed groups 46 of 55 leaky ones were found: see [above](#on-scripts-written-by-ai-agents).
+- **Three real time series** (sea temperature, CO2 and the US economy) with made-up outcomes, on version 0.3.0: folds shuffled in time gave a clear excess with `order` in all tables on the economy, but in only 36 to 98 of 400 on the other two. Forecasts
+  that train on the past only gave one too, in 1 to 349 of 400. So `audit` says `cannot tell` there unless you pass a forecast you trust: see [the table](#forecasts-that-use-later-outcomes).
+- **Not measured on real data:** features chosen before the split, other scores, `trusted_cv`, tables with weak repeats, and tables without a time order from other fields.
+
+## One column that gives the outcome away
+
+The audit [does not see this](#known-leaks-on-simulated-data). The guide has [a short function](GUIDE.md#features-that-give-the-outcome-away) that lists the ten columns that separate the outcomes best on their own. How often a planted column
+was among the ten, of 100 simulated tables (`experiments/one_column.py`, which runs the function as the guide prints it). 100 people, 200 columns and as many cases as controls, unless the row says otherwise:
+
+| AUC of the planted column | 0.98 | 0.9 | 0.8 |
+|---|---|---|---|
+| Nothing else to find | 100 | 100 | 100 |
+| 2,000 columns | 100 | 100 | 100 |
+| 40 people with 4 rows each, 2,000 columns | 100 | 99 | 76 |
+| 12 people, 2,000 columns | 71 | 29 | 9 |
+| 10% cases | 100 | 100 | 90 |
+| 20 other columns that are filled in for 3 people each | 100 | 100 | 100 |
+| One cell with the text `<0.5` in the planted column | 100 | 100 | 100 |
+| The gaps give the outcome away, not the values | 100 | 100 | 100 |
+| Half of the planted column is empty | 100 | 100 | 96 |
+| Half of it is empty, 2,000 columns | 100 | 99 | 67 |
+| A number to predict | 100 | 100 | 100 |
+| 20 copies of a real feature with an AUC of 0.97 | 77 | 1 | 0 |
+| A tenth of the columns are real features, at 0.8 | 100 | 100 | 49 |
+| High and low values both mean ill | 12 | 11 | 6 |
+
+In the row for high and low values, the heading describes how far the cases are from the middle. The column's own AUC is about 0.5 there, which is why the function misses it. The number to predict has the correlation with the column that belongs to
+that AUC: 0.82, 0.67 and 0.51.
+
+**There is no limit that tells a leak from a good biomarker**, so the function only lists columns, and the library does not judge them. A leak can be missing from the list with very few people, if it is weak among many
+columns, if most of its values are missing, in the last three rows, and if two columns only give the outcome away together.
+
 ## Compared with bioLeak 0.4.1 (R)
 
 [bioLeak](https://github.com/selcukorkmaz/bioLeak) already swaps labels between whole patients, shuffles within
@@ -992,6 +1082,7 @@ says how we searched. A [search made after the work](../results/literature_check
 | One AUC for all folds together | 0.4.0 | `pooled_auc_0.4.0.txt` |
 | Copies that were not noticed | 0.5.2 | `unnoticed_copies_0.5.2.txt`; before: `unnoticed_copies_0.5.1.txt` |
 | Other scores for all folds together | 0.5.1 | `pooled_scores_0.5.1.txt`; before: `pooled_scores_0.5.0.txt` |
+| Slow series, automated tests, groups that only the baseline knows, one column | 0.7.0 | `slow_series_0.7.0.txt`, `automated_tests_0.7.0.txt`, `groups_in_baseline_alone_0.7.0.txt`, `one_column_0.7.0.txt` |
 | P-values along time | 0.4.0, short series 0.6.0 | `time_p_values_0.4.0.txt`, `time_p_values_short_0.6.0.txt` |
 | The ready-made baseline, also with few or uneven individuals | 0.4.0 | `trusted_baseline_0.4.0.txt`, `few_individuals_baseline_0.4.0.txt`; before, with the same numbers: `trusted_baseline.txt`, `few_individuals_baseline.txt` (0.3.0) |
 | People with uneven rows whose outcome changes | 0.4.0 | `uneven_visits_0.4.0.txt` |

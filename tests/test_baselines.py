@@ -258,9 +258,10 @@ def test_an_answer_against_an_averaged_baseline_says_what_a_pooled_score_needs()
         return audit(sound, MEASURED, y, n_null=40, check_groups=False, chance=trusted_cv(model, scoring="r2", balanced=False, **how))
 
     assert answer().verdict == "inflated"
-    assert POOLS in str(answer()) and "pooled=True" in str(answer()) and "balanced=False for KFold and GroupKFold" in str(answer())
+    assert POOLS in str(answer()) and "pooled=True" in str(answer())
+    assert "need balanced=False" not in str(answer())  # it has that already
     assert answer(pooled=True).verdict == "no inflation found"
-    assert "pooled=True" not in str(answer(pooled=True))
+    assert "pass pooled=True" not in str(answer(pooled=True))
 
 
 def test_a_clean_answer_against_an_averaged_baseline_says_that_it_trusts_the_averaging():
@@ -296,5 +297,5 @@ def test_an_answer_below_chance_says_what_a_pooled_score_needs():
 
 
 def test_a_score_that_is_no_number_is_also_explained_by_folds_with_one_class():
-    with pytest.raises(ValueError, match="Missing values in X can cause this, and so can a fold with one class.*pooled=True"):
+    with pytest.raises(ValueError, match="Missing values or text in X can cause this, and so can a fold with one class.*pooled=True"):
         audit(lambda X, y: np.nan, MEASURED, ILL, groups=LEFT_OUT, chance=0.5)

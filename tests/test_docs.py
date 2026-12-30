@@ -406,3 +406,70 @@ def test_every_saved_result_is_named_on_a_page():
     text = "".join(page.read_text() for page in [*PAGES, ROOT / "results/README.md", ROOT / "PROTOCOL.md"])
     for path in (ROOT / "results").iterdir():
         assert path.is_dir() or path.name == "README.md" or path.name in text, path.name
+
+
+def _recipe(number=False):
+    """The function from the guide that lists the columns that separate the outcomes best on their own."""
+    page = GUIDE.read_text()
+    code = re.search(r"def alone\(.*?nlargest\(10\)\n", page, flags=re.S)[0]
+    if number:
+        code = code[:code.rindex("    return")] + "    " + re.search(r"end the function with `(return ranks.*?)`", page)[1]
+    space = {"pd": pd}
+    exec(code, space)
+    return space["alone"]
+
+
+@pytest.mark.parametrize("kind", ["plain", "one cell <0.5", "gaps", "text", "nearly empty columns", "a number", "half empty", "yes or no", "dates with gaps", "a code among many texts"])
+def test_the_list_in_the_guide_shows_a_column_that_gives_the_outcome_away(kind):
+    rng, person = np.random.default_rng(3), np.repeat(np.arange(60), 2)
+    ill = pd.Series(person % 4 == 0)  # a quarter are cases
+    table = pd.DataFrame(rng.normal(size=(120, 80))).add_prefix("lab ")
+    planted, outcome = pd.Series(ill + rng.normal(size=120) / 5), ill
+    if kind == "one cell <0.5":
+        planted = planted.astype(object)
+        planted[7] = "<0.5"
+        planted = planted.astype(str)
+    elif kind == "gaps":
+        planted = pd.Series(rng.normal(size=120)).where(ill)
+    elif kind == "text":
+        planted = pd.Series(np.where(ill, "ward B", "ward A"))
+    elif kind == "nearly empty columns":
+        for i in range(20):
+            table[f"rare {i}"] = pd.Series(rng.normal(size=120)).where(person % 20 == i)
+    elif kind == "half empty":
+        planted = planted.where(pd.Series(rng.random(60) < 0.5)[person].to_numpy())
+    elif kind == "dates with gaps":
+        planted = (pd.Timestamp("2024-01-01") + pd.to_timedelta(planted * 1000, unit="h")).where(pd.Series(rng.random(60) < 0.7)[person].to_numpy())
+    elif kind == "a code among many texts":
+        planted = pd.Series([f"note {i}" for i in range(120)]).where(~ill | (rng.random(120) < 0.3), "code 7")
+    elif kind == "yes or no":  # six real features take places too, but only one each
+        for i in range(6):
+            table[f"real {i}"] = ill ^ pd.Series(rng.random(60) < 0.05)[person].to_numpy()
+        planted = ill ^ pd.Series(np.arange(60) % 5 == 1)[person].to_numpy()
+    elif kind == "a number":
+        outcome = pd.Series(rng.normal(size=60)[person])
+        planted = outcome + rng.normal(size=120) / 5
+    table["known afterwards"] = planted
+    found = _recipe(kind == "a number")(table, outcome, person)
+    assert any(column.startswith("known afterwards") for column in found.index) and len(found) == 10
+    if kind not in ("half empty", "yes or no", "dates with gaps", "a code among many texts"):
+        assert found.index[0].startswith("known afterwards") and found.iloc[0] > 0.9
+
+
+@pytest.mark.parametrize("kind", ["filtered", "categories nobody has"])
+def test_the_list_in_the_guide_matches_people_by_position(kind):
+    rng, ill = np.random.default_rng(5), np.arange(80) % 2 == 0
+    kept = pd.DataFrame({"person": np.arange(100), "adult": rng.random(100) < 0.8}).query("adult").iloc[:60]
+    person = kept["person"] if kind == "filtered" else pd.Series(pd.Categorical(np.arange(60), categories=np.arange(90)))
+    table = pd.DataFrame(rng.normal(size=(60, 30))).add_prefix("lab ")
+    table["known afterwards"] = ill[:60] * 1.0  # its rows are numbered afresh, as after a scaler
+    found = _recipe()(table, pd.Series(ill[:60], index=person.index), person)
+    assert found.index[0] == "known afterwards" and found.iloc[0] == 1
+
+
+def test_the_list_in_the_guide_gives_the_same_auc_as_scikit_learn():
+    metrics = pytest.importorskip("sklearn.metrics")
+    rng = np.random.default_rng(4)
+    ill, column = pd.Series(np.arange(50) % 3 == 0), pd.Series(rng.integers(0, 9, size=50).astype(float))  # with ties
+    area = metrics.roc_auc_score(ill, column)
+    assert _recipe()(pd.DataFrame({"lab": column}), ill, column.index)["lab"] == pytest.approx(max(area, 1 - area))

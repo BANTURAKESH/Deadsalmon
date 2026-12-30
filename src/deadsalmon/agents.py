@@ -245,10 +245,10 @@ def replay_audit(script: str | Path, data: pd.DataFrame, groups: ArrayLike | Lit
                  timeout: float = 180, jobs: int = 4, seed: int = 0, sandbox: bool = True, check_groups: bool = True,
                  min_inflation: float = 0.0, chance: float | Callable[[Any, np.ndarray], float] | None = None, score: str = "auc",
                  baseline: str | Path | None = None, lower_is_better: bool = False, beside: Iterable[str | Path] = (),
-                 checkpoint: str | Path | None = None) -> AuditResult:
+                 checkpoint: str | Path | None = None, alpha: float = 0.05) -> AuditResult:
     """Audit a script by shuffling the outcome column of its input file between whole individuals.
 
-    `groups`, `strata`, `order`, `check_groups`, `min_inflation` and `chance` mean the same as in `audit`, including
+    `groups`, `strata`, `order`, `check_groups`, `alpha`, `min_inflation` and `chance` mean the same as in `audit`, including
     `groups="inferred"`. The script never sees them unless they are also columns of `data`. It runs in a new folder. If it
     imports files that lie beside it, name them in `beside`. `sandbox=False` is only for scripts you trust, or inside a container that
     already isolates them.
@@ -296,7 +296,7 @@ def replay_audit(script: str | Path, data: pd.DataFrame, groups: ArrayLike | Lit
             return audit(
                 pipeline, features, data[outcome].to_numpy(), groups=groups, strata=strata, order=order,
                 chance=level,
-                n_null=n_null, seed=seed, check_groups=check_groups, min_inflation=min_inflation, mapper=pool.map, checkpoint=checkpoint,
+                n_null=n_null, alpha=alpha, seed=seed, check_groups=check_groups, min_inflation=min_inflation, mapper=pool.map, checkpoint=checkpoint,
             )
         except KeyboardInterrupt:  # the pool would otherwise wait for the scripts that still run, or that a worker is about to start
             with _deaf():

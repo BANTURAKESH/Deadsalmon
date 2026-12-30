@@ -23,7 +23,7 @@ Recipes: [the first example](../README.md#see-it-work), [regression](GUIDE.md#re
 - `order=None`: time or position. Outcomes are rotated along it and not shuffled.
 - `n_null=20`: the number of shuffles.
 - `chance=None`: the score without signal, as a number or as a function of (X, y) such as [`trusted_cv`](#trusted_cv) makes. Pass 0.5 for a ROC AUC that is averaged over folds, and for balanced accuracy with two classes if every fold has both, unless people have very different numbers of rows and one outcome is rare. An AUC of all predictions together needs `trusted_cv(..., pooled=True, folds=N)`, with the folds of your analysis. Without it, 0.5 is assumed for two classes and the verdict stays `"cannot tell"`.
-- `alpha=0.05`: how often a sound pipeline may be flagged by chance.
+- `alpha=0.05`: how often a sound pipeline may be flagged by chance. At least 0.000001 and at most 0.5.
 - `seed=0`: picks the shuffles.
 - `mapper=map`: runs the shuffles. Pass an executor's `map` to run them in parallel. It must return the scores themselves, not futures. Scores that the audit's own function returned can come back in any order, plain numbers must be in the order of the shuffles. With threads, make or `clone` the model inside the function ([why](GUIDE.md#running-faster)).
 - `check_groups=True`: looks for repeats that you did not declare. Without `groups`, it compares the rows. With `groups`, it compares the averages of the groups, because one individual can
@@ -49,7 +49,7 @@ What `audit` found. `print(result)` says it in words. It is neither true nor fal
 - `to_dict()`: the whole result in plain Python types, for JSON ([every key](#the-json-output)). `inflation_at_most` is `None` if the verdict is `"cannot tell"` or repeats may have been missed, because then far more can be hidden.
 - `methods()`: a few sentences for a paper.
 - `plot(ax=None)`: draws the shuffled scores, chance and the real score. Needs matplotlib. Returns the axes.
-- `design`: how the audit was made: rows, units, groups, groups_compared, copies_compared, strata, order, chance, n_null, alpha, seed, commonest, sorted, averaged and versions. `versions` names the deadsalmon, numpy, scipy, pandas and scikit-learn that ran the audit, the last two if they are installed. `averaged` is `"r2"` or `"other"` if the baseline is a `trusted_cv` that averages such a score over its folds and the pipeline is not one, and otherwise `None`. `groups_compared` says whether the look-alike check could run, and `copies_compared` whether exact copies could be looked for. Both are `None` if that was not asked for, or if nobody said who is who.
+- `design`: how the audit was made: rows, units, groups, groups_compared, copies_compared, strata, order, chance, baseline, n_null, alpha, seed, commonest, sorted, averaged and versions. `baseline` says how many `folds` a `trusted_cv` in `chance` has, and whether they are `balanced` by class (`null` for regression, and if each fold holds one individual) and `pooled`. It is `None` for anything else, and if the pipeline is a `trusted_cv` with the same ones. `versions` names the deadsalmon, numpy, scipy, pandas and scikit-learn that ran the audit, the last two if they are installed. `averaged` is `"r2"` or `"other"` if the baseline is a `trusted_cv` that averages such a score over its folds and the pipeline is not one, and otherwise `None`. `groups_compared` says whether the look-alike check could run, and `copies_compared` whether exact copies could be looked for. Both are `None` if that was not asked for, or if nobody said who is who.
   `commonest` is the share of rows with the commonest outcome, or `None` with more than ten outcomes. `sorted` says whether neighbouring rows look alike, or is `None` if that was not judged.
   `chance` is `"number"`, `"function"`, `"trusted_cv of single rows"` or `"assumed"`.
 - `min_inflation`: the value you passed.
@@ -181,6 +181,7 @@ This uses the `data.csv` and `analysis.py` of [the guide](GUIDE.md#check-a-scrip
 - `lower_is_better=False`: `True` for an error. Every score, `chance` too, then counts as its negative, so that higher is better in the result.
 - `beside=()`: files that the script or the baseline imports or reads. They are put beside it. A text file with the real outcomes, one per row or one per individual, is refused if the column has the name in `outcome`. Under another name, or in another format, it is not recognised.
 - `checkpoint=None`: as in `audit`. It is refused once a script has changed.
+- `alpha=0.05`: as in `audit`.
 
 ## assert_not_inflated
 

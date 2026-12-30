@@ -57,10 +57,13 @@ class TrustedCV:
             raise ValueError(self._why_not(f"in {empty} of the {len(splits)} folds of the baseline"))
         return splits
 
-    def _deal(self, y: np.ndarray) -> list[tuple[np.ndarray, np.ndarray]]:
+    def _classifies(self) -> bool:
         from sklearn.base import is_classifier
 
-        fold = self._folds(y, is_classifier(self.model))
+        return bool(is_classifier(self.model))
+
+    def _deal(self, y: np.ndarray) -> list[tuple[np.ndarray, np.ndarray]]:
+        fold = self._folds(y, self._classifies())
         return [(np.flatnonzero(fold != i), np.flatnonzero(fold == i)) for i in range(self.folds)]
 
     def _check_shuffles(self, shuffles: list[np.ndarray]) -> None:

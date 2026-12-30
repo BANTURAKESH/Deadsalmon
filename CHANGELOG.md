@@ -1,6 +1,38 @@
 # Changelog
 
-## 0.6.0 (not released yet)
+## 0.7.0 (not released yet)
+
+An outside critique was checked claim by claim. The same scores give the same verdict as in 0.6.0. One call that gave a wrong answer now stops with an error.
+
+**Changed**
+- `audit` refuses `trusted_cv(..., groups=person)` as `chance` if `audit` itself got no `groups` and `check_groups=False`. That said two different things about the rows, and [hid leaks in 90 of 100 tables](docs/VALIDATION.md#groups-that-only-the-baseline-knows). It
+  still runs if few of those groups have several rows, if the outcome differs within any of them, with `order`, or if they are the individuals you passed as `strata`.
+- `alpha` must be at least 0.000001 and at most 0.5 in `audit` and `replay_audit`. Beyond that the limits crossed each other or were infinite.
+
+**The answer says more**
+- The reminder that a feature can give the outcome away needed at least 19 shuffles and a clean verdict. It now comes with any number of shuffles, and with `cannot tell` if there is no clear excess, whenever the real
+  outcomes score better than nearly all shuffled ones. With few shuffles it also says how often that is luck.
+- A clean result with very few individuals says that it says little. Before, only a warning did. If their scores lie below chance, it no longer says that more shuffles settle that.
+- It names the number of folds of a `trusted_cv`, whether they balance the classes, and whether it scores all folds together, because yours have to match.
+- Rows that look like their neighbours can also be a time series, and it says so.
+- A time series that is flagged against a forecast you trust comes with a note that slow changes cause false alarms, and that more shuffles do not settle them.
+- A clean result with `order` says that it trusts that all rows are one series, if you gave no `groups`.
+- The limits for a stricter `alpha` are no longer rounded: `alpha=0.005` gave a "100% limit", and now gives 99.5%.
+- A score that is not a number can come from text in the table. The error now says that too.
+
+**New**
+- `--alpha` for `deadsalmon replay`, and `alpha` for `replay_audit`.
+- `design["baseline"]` in the result and its JSON: the folds of a `trusted_cv` in `chance`.
+- The guide has [a short function](docs/GUIDE.md#features-that-give-the-outcome-away) that lists the columns that separate the outcomes best on their own.
+
+**Corrected advice**
+- **A surprising excess in a slow time series:** the guide said to rerun it with 100 shuffles and let those decide. That [does not settle it](docs/VALIDATION.md#slow-series-and-more-shuffles): in slow series of 800 rows most false alarms survived, and
+  100 shuffles from the start raised them from about 1 in 10 to 1 in 4.
+- [In automated tests](docs/VALIDATION.md#in-automated-tests), `n_null=40, alpha=0.01` fails for about 1 in 50 sound analyses, instead of 1 in 10 with the defaults.
+- The examples with a CSV file keep columns of True and False, and the guide and the notebook name the columns that they leave out, as the README did.
+- The README says how many of the benchmark's runs used real data, and for how many the model could be checked. [What we know from real data](docs/VALIDATION.md#on-real-data) has its own section.
+
+## 0.6.0 (never released)
 
 The same scores give the same verdict as in 0.5.2, except in two cases, both under "Repaired": a `mapper` that returned scores out of order, and Arrow dates with pandas 2. If you used such a `mapper` with a function as `chance`, run the audit again.
 

@@ -89,7 +89,7 @@ from deadsalmon import audit
 
 table = pd.read_csv("patients.csv")
 y, person = table["disease"], table["patient"]  # two outcomes, the same in all rows of one person
-X = table.drop(columns=["disease", "patient"]).select_dtypes("number")  # drop row numbers and other IDs too
+X = table.drop(columns=["disease", "patient"]).select_dtypes(["number", "bool"])  # drop row numbers and other IDs too
 print("Not used, because they are not numbers:", *table.columns.difference([*X.columns, "disease", "patient"]))
 
 
@@ -112,7 +112,7 @@ after `from deadsalmon import trusted_cv`, the last line of `my_pipeline` become
 
 - **Other kinds of data go in as they are:** arrays, sparse tables, AnnData objects (`.h5ad`), PyTorch tensors, HuggingFace datasets or a list of molecules
   ([an example of each](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#data-as-you-have-it)).
-- **It takes 21 runs of your pipeline.** For slow ones, there are [parallel runs, and a file that keeps finished scores](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#running-faster).
+- **It takes 21 runs of your pipeline**, and 20 more of the comparison if you pass a function such as `trusted_cv(...)` as `chance`. For slow ones, there are [parallel runs, and a file that keeps finished scores](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#running-faster).
 - On Windows, `audit` should work, but we have not tried it.
 
 Next: [a real analysis in five steps, from suspicion to repair](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/TUTORIAL.md).
@@ -167,12 +167,12 @@ Without `--outcome`, the column must be called `outcome`.
 from deadsalmon.testing import assert_not_inflated
 
 def test_the_analysis_does_not_leak():
-    assert_not_inflated(audit(my_pipeline, X, y, groups=person, chance=0.5))
+    assert_not_inflated(audit(my_pipeline, X, y, groups=person, chance=0.5, n_null=40, alpha=0.01))
 ```
 
-It fails when the analysis is inflated, and also when the audit cannot tell. For a script, `deadsalmon replay ... --strict` does the same with exit code 1. **A sound analysis fails
-this test in about 1 of 10 cases:** about 5% are called inflated, and about 5% score so far below chance by luck that the audit cannot tell. More shuffles do not make that rarer. If it happens, a rerun with `n_null=100` and the same seed usually settles it, and
-[with fixed folds and a fixed seed the answer stays the same](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#in-automated-tests).
+It fails when the analysis is inflated, and also when the audit cannot tell. For a script, `deadsalmon replay ... --strict --n-null 40 --alpha 0.01` does the same with exit code 1. **With these settings a sound analysis fails in about
+1 of 50 cases**, and with the defaults in about 1 of 10. It is more with very few people on one fixed split, and with slow time series
+([measured](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/VALIDATION.md#in-automated-tests)). [What to do when it fails](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#in-automated-tests).
 
 ## Do AI agents make this mistake?
 
@@ -186,14 +186,17 @@ inflated AUC when no column named the individual** (38% to 63% when whole datase
 - **Did this library help them?** With an early version of it, 13 of 40 scripts were inflated, against 22 of 40 without it (one-sided p = 0.016 at the planned limit of 0.05 AUC, but 0.06 at 0.045).
   It did not clearly beat a written warning (20 of 40). Only one of the 40 agents was ever told "inflated", so the help probably came from the guide and the guessed groups, not from the audit.
   All 13 were told that no inflation was found. Newer versions say "cannot tell" there, and nobody has tested whether that helps.
-- **Limits:** the datasets were chosen because ignoring repeats inflates scores there. With only eight of them, the ranges above are probably too narrow. An older model answered in 14 of the 568 runs. Nobody else can
+- **Limits:** the datasets were chosen because ignoring repeats inflates scores there, so this is not how often agents fail in general. 390 of the 568 runs used the eight real datasets and 178 used simulated ones. The comparison above rests
+  on 230. With only eight datasets, its ranges are probably too narrow. An older model answered in 14 of the 352 runs where that can be checked, and the result holds without them. The other 216 do not name their model. Nobody else can
   verify that the rules came before the results, and the author of the library ran the test.
 
 [All results and limits](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/BENCHMARK.md) · [try your own agent](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/TASKSET.md)
 
 ## Limits
 
-- **Blind spot:** a feature that secretly encodes the outcome is not flagged (0 of 40 tables, at a real AUC of 0.98).
+- **Blind spot:** a feature that secretly encodes the outcome is not flagged (0 of 40 tables, at a real AUC of 0.98). [A short recipe](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#features-that-give-the-outcome-away)
+  lists the columns to look at first, but it cannot rule one out.
+- **What you did before the audit is not checked**, such as choosing features, dropping rows by their outcome or adding noisy copies of rare cases. Put every step that uses the outcome inside your function.
 - **Small leaks can be missed.** With 20 shuffles, inflation of 0.01 AUC was flagged in 7 of 40 tables, and 0.04 AUC in 32 of 40.
 - **It trusts the IDs you give.** If one person has two IDs, a leak can stay hidden. The warning about that is often missing, above all if people differ in only a few independent ways
   ([how often](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/VALIDATION.md#individuals-that-differ-in-only-a-few-ways)). Without IDs, weak repeats go unnoticed and can still inflate a score.
@@ -201,25 +204,28 @@ inflated AUC when no column named the individual** (38% to 63% when whole datase
   Such an analysis can still be called inflated: in the worst case we built, in up to 29 of 100 tables with five folds, and in up to all of them with eight. `chance=trusted_cv(...)` with as many folds as yours tells them apart.
   With `GroupKFold` and a rare outcome, the audit mostly stops with an error, because a fold ends up with one class. Then use `trusted_cv` as your analysis too, with another seed, and leave out `balanced=False` in both
   ([how often](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/VALIDATION.md#people-with-very-different-numbers-of-rows)).
-- **Few individuals say little.** If their outcomes can be handed out in fewer than 20 ways, as with 5 individuals and two classes, an excess gives `cannot tell`. A clean result means little then too.
+- **Few individuals say little.** If their outcomes can be handed out in fewer than 20 ways, as with 5 individuals and two classes, an excess gives `cannot tell`, unless it is below your `min_inflation`. A clean result means little then too.
   With 8 or 10 individuals, folds without shuffling got up to 22% of sound pipelines flagged, and with very uneven individuals 11% to 16%, or 15% to 18% if the outcome also changes within a person. With `trusted_cv` as the analysis it was 7% to 9%, 2% to 5%, and 7% to 8%.
-- **Time series that change slowly** are flagged too often, 10.5% and 12.6% of the time in our simulations instead of about 5%, even with a trusted forecast.
+- **Time series that change slowly** are flagged too often, 10.5% and 12.6% of the time in our simulations instead of about 5%, even with a trusted forecast. More shuffles make this
+  [worse](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/VALIDATION.md#slow-series-and-more-shuffles): about 24% with 100.
 - **Folds without shuffling** (scikit-learn's `cv=5`) can fake or hide a leak. On tables sorted by site, sound pipelines were called inflated in up to 152 of 200 tables, and a small leak was cleared in 147 of 200.
   With shuffled folds it was at most 14 and 5. Few individuals and very skewed values do this too, less often. The result says when neighbouring rows look alike, but it cannot see your folds.
 - **The security of the sandbox has not been reviewed**, and scripts can read your files ([more](https://github.com/BANTURAKESH/deadsalmon/blob/main/SECURITY.md)).
 
-The first two limits come from [`results/kill_test.json`](https://github.com/BANTURAKESH/deadsalmon/blob/main/results/kill_test.json), those for few individuals from
+Those on the blind spot and on small leaks come from [`results/kill_test.json`](https://github.com/BANTURAKESH/deadsalmon/blob/main/results/kill_test.json), those for few individuals from
 [`results/few_individuals.txt`](https://github.com/BANTURAKESH/deadsalmon/blob/main/results/few_individuals.txt), [`results/few_individuals_baseline_0.4.0.txt`](https://github.com/BANTURAKESH/deadsalmon/blob/main/results/few_individuals_baseline_0.4.0.txt)
 and [`results/uneven_visits_0.4.0.txt`](https://github.com/BANTURAKESH/deadsalmon/blob/main/results/uneven_visits_0.4.0.txt), those for sorted tables from
 [`results/sorted_tables_0.4.0.txt`](https://github.com/BANTURAKESH/deadsalmon/blob/main/results/sorted_tables_0.4.0.txt), and those for time series from
-[`results/harder_cases_0.2.0.txt`](https://github.com/BANTURAKESH/deadsalmon/blob/main/results/harder_cases_0.2.0.txt). All of them use simulated data.
+[`results/harder_cases_0.2.0.txt`](https://github.com/BANTURAKESH/deadsalmon/blob/main/results/harder_cases_0.2.0.txt) and
+[`results/slow_series_0.7.0.txt`](https://github.com/BANTURAKESH/deadsalmon/blob/main/results/slow_series_0.7.0.txt). All of them use simulated data. [On real data](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/VALIDATION.md#on-real-data) there is less evidence: mostly for people in both
+training and test, and for three time series.
 
 ## More
 
 - [Guide](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md): recipes, options, common messages, and what to write in a paper.
   [Tutorial](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/TUTORIAL.md). [All functions](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/API.md).
 - [How well it works](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/VALIDATION.md), and what every number comes from.
-- **The idea is not new.** scikit-learn's `permutation_test_score` shuffles within its `groups`. This library moves whole groups, reruns every step and compares the average with chance.
+- **The idea is not new.** scikit-learn's `permutation_test_score` shuffles within its `groups`. This library moves whole groups, reruns every step and compares the average with chance, or with a comparison on the same shuffles, and it says when it cannot tell.
   [The same page](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/VALIDATION.md#earlier-work-and-similar-tools) credits earlier work and compares similar tools.
 - [Contributing](https://github.com/BANTURAKESH/deadsalmon/blob/main/CONTRIBUTING.md) · [Changes](https://github.com/BANTURAKESH/deadsalmon/blob/main/CHANGELOG.md) ·
   [Rules of the benchmark](https://github.com/BANTURAKESH/deadsalmon/blob/main/PROTOCOL.md). The project was first called `nullaudit`, and some records keep that name.

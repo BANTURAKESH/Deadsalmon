@@ -76,6 +76,8 @@ def _replay(options: argparse.Namespace) -> int:
         options.min_inflation = 0.05 if options.score == "auc" else 0.0
     if not 0 <= options.min_inflation < float("inf"):
         return _fail("--min-inflation must be 0 or more")
+    if not 1e-6 <= options.alpha <= 0.5:
+        return _fail("--alpha must be between 0.000001 and 0.5, such as 0.05")
     if options.seed < 0:
         return _fail("--seed must be 0 or more")
     if not 0 < options.timeout <= 2e6:  # about three weeks, the longest that every system can wait
@@ -100,7 +102,7 @@ def _replay(options: argparse.Namespace) -> int:
                 options.script, data.drop(columns=options.hide), groups,
                 strata=_filled(data, options.strata),
                 order=_positions(data[options.order]) if options.order else None,
-                outcome=options.outcome, n_null=options.n_null, timeout=options.timeout, jobs=options.jobs,
+                outcome=options.outcome, n_null=options.n_null, alpha=options.alpha, timeout=options.timeout, jobs=options.jobs,
                 seed=options.seed, sandbox=not options.no_sandbox, check_groups=not options.no_repeats,
                 min_inflation=options.min_inflation, score=options.score, baseline=options.baseline,
                 chance=0.5 if options.chance is None else options.chance, lower_is_better=options.lower_is_better, beside=options.beside,
@@ -238,11 +240,12 @@ def _parser() -> argparse.ArgumentParser:
     level.add_argument("--chance", type=float, help="that score without any signal (default: 0.5, for an AUC)")
     level.add_argument("--baseline", metavar="SCRIPT", help="a second script that writes the same score from a cross-validation you trust")
     replay.add_argument("--n-null", type=int, default=20, help="number of shuffles (default: 20)")
+    replay.add_argument("--alpha", type=float, default=0.05, help="how often a sound script may be called inflated by chance (default: 0.05)")
     replay.add_argument("--min-inflation", type=float, help="smallest excess to call inflated, in the units of the score (default: 0.05 for the score auc, 0 for any other --score)")
     replay.add_argument("--timeout", type=float, default=180, help="seconds allowed per run (default: 180)")
     replay.add_argument("--jobs", type=int, default=4, help="runs at the same time (default: 4)")
     replay.add_argument("--seed", type=int, default=0)
-    replay.add_argument("--checkpoint", metavar="FILE", help="keep the finished scores in this file, so that the same command goes on after a stop")
+    replay.add_argument("--checkpoint", metavar="FILE", help="keep the finished scores in this file, so that the same command goes on after a stop, or with a larger --n-null")
     replay.add_argument("--json", action="store_true", help="print the result as JSON")
     replay.add_argument("--fail-if-inflated", action="store_true", help="exit with code 1 when the script is inflated")
     replay.add_argument("--strict", action="store_true", help="exit with code 1 when the script is inflated, and also when the audit cannot tell")

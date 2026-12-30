@@ -184,7 +184,7 @@ def test_a_column_name_as_groups_says_what_to_pass():
 
 
 def test_missing_values_are_named_when_the_first_score_is_not_a_number():
-    with pytest.raises(ValueError, match="Missing values in X can cause this"):
+    with pytest.raises(ValueError, match="Missing values or text in X can cause this"):
         said([0.5] * 20, real=np.nan)
 
 

@@ -1,0 +1,19 @@
+deadsalmon 0.7.0. 100 leaky tables: inflated / cannot tell / no inflation found
+groups hidden in the baseline alone                  3 / 7 / 90
+groups in both                                       100 / 0 / 0
+Refused, of 1,000 tables
+4 visits each                                         1000
+1 to 3 visits                                         1000
+1 or 2 visits                                         1000
+100 people, 12 pairs of relatives, 5% cases              0
+100 people, 12 pairs of relatives, 20% cases             0
+100 people, 20 pairs of relatives, 5% cases              0
+100 people, 20 pairs of relatives, 20% cases             0
+200 people, 25 pairs of relatives, 5% cases              0
+200 people, 25 pairs of relatives, 20% cases             0
+100 people, 25 pairs of relatives, 5% cases             48
+100 people, 25 pairs of relatives, 20% cases             0
+100 people, 30 pairs of relatives, 5% cases             21
+100 people, 30 pairs of relatives, 20% cases             0
+100 people, 40 pairs of relatives, 5% cases              0
+100 people, 40 pairs of relatives, 20% cases             0

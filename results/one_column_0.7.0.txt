@@ -1,0 +1,16 @@
+deadsalmon 0.7.0. The planted column is among the ten listed, of 100 tables
+AUC of the planted column                 0.98   0.9   0.8
+plain                                      100   100   100
+2,000 columns                              100   100   100
+40 people, 4 rows each, 2,000 columns      100    99    76
+12 people, 2,000 columns                    71    29     9
+10% cases                                  100   100    90
+20 columns filled in for 3 people each     100   100   100
+one cell <0.5 in the column                100   100   100
+the gaps give it away                      100   100   100
+half of the column is empty                100   100    96
+half of it is empty, 2,000 columns         100    99    67
+a number to predict                        100   100   100
+20 copies of a real feature at 0.97         77     1     0
+a tenth of the columns real, at 0.8        100   100    49
+cases at both ends                          12    11     6
