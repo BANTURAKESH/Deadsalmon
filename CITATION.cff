@@ -1,9 +1,23 @@
 cff-version: 1.2.0
-message: "If you use deadsalmon or its agent benchmark, please cite it as below."
+message: "If you use deadsalmon or its agent benchmark, please cite it as below, with the version and the commit you used."
 type: software
 title: "deadsalmon: testing whether machine learning pipelines and AI agents find signal in data that has none"
-version: 0.5.2
+abstract: >-
+  A Python library that reruns a whole machine learning analysis on shuffled outcomes, where a sound one scores at chance. It keeps the rows of
+  one individual, the batches or the order in time together, and says whether the score is inflated by leakage, or why it cannot tell. The
+  repository also holds a benchmark of 568 runs of AI coding agents on tables with repeated samples, lab plates or time series, with and without
+  a column that names them.
+version: 0.6.0
 license: MIT
+url: "https://github.com/BANTURAKESH/deadsalmon"
 repository-code: "https://github.com/BANTURAKESH/deadsalmon"
+keywords:
+  - data leakage
+  - permutation test
+  - cross-validation
+  - repeated measurements
+  - reproducibility
+  - AI agents
+  - benchmark
 authors:
   - given-names: Rakesh

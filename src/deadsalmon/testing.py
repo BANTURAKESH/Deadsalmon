@@ -16,5 +16,7 @@ def assert_not_inflated(result: AuditResult, *, allow_cannot_tell: bool = False)
     chance by luck, so that the audit cannot tell. With a fixed `seed`, and folds that do not change between runs of the test, the answer at least stays the same.
     """
     __tracebackhide__ = True  # pytest then shows the line in the test
+    if not isinstance(result, AuditResult):
+        raise TypeError(f"assert_not_inflated needs the result of `audit`, not {type(result).__name__}")
     if result.verdict == "inflated" or (result.verdict == "cannot tell" and not allow_cannot_tell):
         raise AssertionError(str(result))

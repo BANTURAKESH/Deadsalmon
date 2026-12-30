@@ -1,6 +1,6 @@
 """Does `check_future` accuse only forecasts that really use later labels?
 
-    python experiments/future_labels.py       # a few minutes; saves results/future_labels.txt. Needs statsmodels for the real series
+    python experiments/future_labels.py       # a few minutes; saves results/future_labels_VERSION.txt. Needs statsmodels for the real series
 
 Limits set before the first run, for every model and every series:
   1. Forecasts that train only on the past are accused in at most 7.5% of tables.
@@ -36,7 +36,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from deadsalmon import __version__, audit, check_future  # noqa: E402
 
-TABLES, SAVED = 400, ROOT / "results/future_labels.txt"
+TABLES, SAVED = 400, ROOT / f"results/future_labels_{__version__}.txt"
 MODELS = {"linear": lambda: RidgeClassifier(alpha=10), "nearest rows": lambda: KNeighborsClassifier(5), "tree": lambda: DecisionTreeClassifier(max_depth=4)}
 FORECASTS = "expanding window", "one split", "shuffled folds"
 SERIES = "memory 0", "memory 0.95", "memory 0.98", "sea temperature", "CO2", "economy"

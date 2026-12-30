@@ -1,6 +1,6 @@
 """How many individuals does an audit need?
 
-    python experiments/few_individuals.py       # a few minutes; saves results/few_individuals.txt
+    python experiments/few_individuals.py       # a few minutes; saves results/few_individuals_VERSION.txt
 
 Pipelines on 10 rows per individual, half of the individuals with each outcome, 20 shuffles. `Sound` keeps individuals together, with new folds on every
 call or with the same folds every time. `Leaky` splits single rows. With real signal, a shuffle that repeats the real labels
@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from deadsalmon import __version__, audit, trusted_cv  # noqa: E402
 
-TABLES, SAVED = 400, ROOT / "results/few_individuals.txt"
+TABLES, SAVED = 400, ROOT / f"results/few_individuals_{__version__}.txt"
 KINDS = ("sound, new folds", "sound, same folds", "leaky")
 
 

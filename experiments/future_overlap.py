@@ -1,6 +1,6 @@
 """The leak that only `audit` with `order` sees, once more with the current code. The first run of this table is in future_labels.txt.
 
-    python experiments/future_overlap.py       # under a minute; saves results/future_overlap.txt
+    python experiments/future_overlap.py       # under a minute; saves results/future_overlap_VERSION.txt
 
 The tables and the forecast are those of `overlap` in future_labels.py: the outcome covers the next 10 steps, and the forecast is refitted at every step.
 """
@@ -11,7 +11,7 @@ from joblib import Parallel, delayed
 
 from deadsalmon import __version__
 
-TABLES, SAVED = 100, ROOT / "results/future_overlap.txt"
+TABLES, SAVED = 100, ROOT / f"results/future_overlap_{__version__}.txt"
 
 
 def report():

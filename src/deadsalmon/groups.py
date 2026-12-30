@@ -47,7 +47,7 @@ def find_groups(X: Any) -> GroupCheck:
     cell types can look the same. The guess can be wrong or incomplete, so finding nothing proves nothing.
 
     X is an array, a DataFrame, a sparse table, a torch tensor or an AnnData object with one row per sample. It needs 20 to 5,000 rows and at least 20 usable
-    numeric columns; otherwise `checked` is False. 5,000 rows and 2,000 columns take about 10 seconds and 3 GB of memory.
+    numeric columns; otherwise `checked` is False. 5,000 rows and 2,000 columns take about 10 seconds and 3 GB of memory, and 20,000 columns about 1.5 minutes and 6.5 GB.
 
     >>> rng = np.random.default_rng(0)
     >>> person = np.repeat(np.arange(30), 3)
@@ -454,7 +454,7 @@ def _codes(column: Any, known: dict[Any, int], unit: np.ndarray) -> np.ndarray:
     Nothing but gaps if it looks like a name: filled in more than half of the rows, mostly not with numbers, and no two units share a value.
     """
     pandas = sys.modules["pandas"]
-    if pandas.api.types.is_datetime64_any_dtype(column):  # also those of pyarrow, which to_numeric does not know
+    if getattr(column.dtype, "kind", "") == "M":  # dates and points in time, also those of pyarrow, which to_numeric does not know
         since = pandas.to_datetime(column, utc=True).to_numpy(dtype="datetime64[us]").astype("int64")
         return np.asarray(np.where(column.isna().to_numpy(), np.nan, since.astype(float)))
     numbers = np.asarray(pandas.to_numeric(column, errors="coerce").to_numpy(dtype=float, na_value=np.nan))

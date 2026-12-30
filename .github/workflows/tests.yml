@@ -62,6 +62,20 @@ jobs:
       - name: Run the library's own tests, not those of the benchmark
         run: python -m pytest $(sed -n 's/^include tests/tests/p' MANIFEST.in)
 
+  formats:  # real AnnData, PyTorch, RDKit, zarr and Arrow objects. The other jobs lack these packages and skip those tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu  # without the graphics card part, which is many times larger
+      - run: pip install -e ".[test]" "anndata>=0.13" rdkit h5py zarr pyarrow
+      - name: Stop if one cannot be imported, because its tests would then be skipped, not fail
+        run: python -c "import anndata, h5py, pyarrow, rdkit.Chem, torch, zarr"
+      - run: python -m pytest tests/test_formats.py tests/test_first_visit.py tests/test_robust_input.py tests/test_silent_failures.py tests/test_docs.py
+
   package:
     runs-on: ubuntu-latest
     steps:

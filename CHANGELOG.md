@@ -1,6 +1,31 @@
 # Changelog
 
-## 0.5.2 (not released yet)
+## 0.6.0 (not released yet)
+
+The same scores give the same verdict as in 0.5.2, except in two cases, both under "Repaired": a `mapper` that returned scores out of order, and Arrow dates with pandas 2. If you used such a `mapper` with a function as `chance`, run the audit again.
+
+**New**
+- `to_dict()` and `--json` hold everything the verdict rests on, and [a page lists every key](docs/API.md#the-json-output). `design["versions"]` names the versions of deadsalmon, numpy, scipy, pandas and scikit-learn that ran the audit.
+- [What a version number means](docs/API.md#what-a-version-number-means), and in the README how to install one fixed version.
+- The guide shows how to run the shuffles with joblib, dask and job arrays.
+- Most scores exactly 0, as F1 gives when a model never predicts the rare outcome: unless the verdict is `inflated`, the answer now says that a leak can stay hidden, and names scores that work.
+
+**Repaired**
+- A `mapper` can return the scores in any order. Before, a baseline was then compared with the score of another shuffle, without a word, and that could hide a leak.
+- A result saved with `pickle` named the version that read it, not the one that made it.
+- `roc_auc` with three or more classes: the error blamed missing values or text. It now also names this cause and the scores to use.
+- Wrong types for `n_null`, `alpha`, `min_inflation`, `trusted_cv(seed=...)`, `scoring` and `assert_not_inflated` are named at once. So is a `mapper` that returns futures.
+- With pandas 2, an Arrow date that differs in every row was taken for a name and not for a time, so rows that are equal but for that date were counted as sure copies. They are now only mentioned, as with other dates that pandas knows as such.
+- The warning about exact copies says that failed samples, filled in column by column, look the same.
+- README: the example can be combined with the rows of the table below it, and says what a regression needs. The notebook installs everything it uses.
+
+**Measured**
+- [People with uneven rows and `GroupKFold`](docs/VALIDATION.md#uneven-rows-and-groupkfold): the baseline we advise works with as many cases as controls. With a rare outcome, nearly every audit stops with an error, which the pages did not say. They and two of the error messages now name the way out.
+- [p in short time series](docs/VALIDATION.md#p-values-along-time) is too small below about 60 rows, and `methods()` says so. The verdict does not use it.
+
+**For contributors:** a GitHub job with real AnnData, PyTorch, RDKit, zarr and Arrow objects, tests for five bugs that a reviewer had planted unnoticed, and six experiments that now save under a name with the version, so that they no longer replace the results of older ones.
+
+## 0.5.2 (never released)
 
 The same audit by AI found mistakes in the input that passed without a word. Labels move exactly as before for the same seed, and scores are unchanged.
 

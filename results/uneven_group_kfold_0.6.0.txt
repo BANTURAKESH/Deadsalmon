@@ -1,0 +1,10 @@
+deadsalmon 0.6.0, 100 tables without signal per line, 80 people, 50 shuffles, GroupKFold(5): inflated / cannot tell / stopped
+rows     cases      sound, 0.5  sound, trusted_cv      leaky, 0.5  leaky, trusted_cv
+5 each     50%       5 / 1 / 0          5 / 2 / 0     100 / 0 / 0        100 / 0 / 0
+5 each     20%      0 / 0 / 99        0 / 0 / 100      1 / 0 / 99        0 / 0 / 100
+2 to 8     50%       1 / 7 / 0          6 / 3 / 0     100 / 0 / 0        100 / 0 / 0
+2 to 8     20%      0 / 0 / 99        0 / 0 / 100      1 / 0 / 99        0 / 0 / 100
+1 to 30    50%       0 / 8 / 0          3 / 8 / 4     100 / 0 / 0         96 / 0 / 4
+1 to 30    20%      0 / 0 / 99        0 / 0 / 100      1 / 0 / 99        0 / 0 / 100
+1 to 100   50%       2 / 8 / 0         1 / 1 / 18     100 / 0 / 0        82 / 0 / 18
+1 to 100   20%      0 / 1 / 99        0 / 0 / 100      1 / 0 / 99        0 / 0 / 100

@@ -473,6 +473,8 @@ The differences, with datasets drawn again: 38 to 63 points between ID missing a
 **Other limits than 0.05.** How often the larger models fail depends strongly on the limit. That naming the individual helps does not: p = 0.004 at
 each of them.
 
+A script counts here only if its excess is also clearly above chance. `results/runs.csv` lacks that field, so this table needs `python experiments/robustness.py`, which reads the saved runs: from the file alone, one cell at 0.02 comes out as 4 of 69 and not 1.
+
 | Limit | ID missing, smaller models | ID missing, larger models | ID named, smaller models | ID named, larger models |
 |---|---|---|---|---|
 | 0.02 | 45 of 46 | 29 of 69 | 2 of 46 | 1 of 69 |
@@ -787,7 +789,7 @@ About 240 MB in all. `h5py` is needed for `womb`.
     pip install -r experiments/requirements.txt      # or the exact versions behind the saved results (Python 3.14)
 
     python -m pytest                                    # a few minutes; real-data tests skip without the dataset
-    python experiments/kill_test.py --out FILE          # about 4 minutes on 6 cores; without --out it replaces the saved file
+    python experiments/kill_test.py --out FILE          # about 4 minutes on 6 cores; without --out it saves results/kill_test_VERSION.json
 
     python experiments/agent_pilot.py summary           # every agent run and rule, from the saved results
     python experiments/agent_pilot.py references        # rule 1

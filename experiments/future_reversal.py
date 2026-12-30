@@ -1,6 +1,6 @@
 """How often does `check_future` accuse a sound rule that bets on reversal?
 
-    python experiments/future_reversal.py       # under a minute; saves results/future_reversal.txt
+    python experiments/future_reversal.py       # under a minute; saves results/future_reversal_VERSION.txt
 
 The rules predict the opposite of the average outcome so far, or of the last one, so they only know the past. The outcomes are coin flips. After
 many high outcomes, a shuffled series has fewer high ones left. The third version of the check compared predictions with the next outcomes
@@ -14,7 +14,7 @@ from joblib import Parallel, delayed
 
 from deadsalmon import __version__, check_future
 
-TABLES, SAVED = 400, first.ROOT / "results/future_reversal.txt"
+TABLES, SAVED = 400, first.ROOT / f"results/future_reversal_{__version__}.txt"
 
 
 def opposite(X, y):

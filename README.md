@@ -20,7 +20,13 @@ It needs Python 3.10 or newer, and git. It is not on PyPI yet:
 
     pip install "git+https://github.com/BANTURAKESH/deadsalmon" scikit-learn pandas
 
-The library itself needs only numpy and scipy. The examples use the other two.
+The library itself needs only numpy and scipy. The examples use the other two. On a Mac, take Python 3.11 or newer: the last SciPy for 3.10 did not load on the one we tried.
+
+**For a paper or a pipeline, install one fixed version**, because the line above takes the newest code. Add `@` and a [commit](https://github.com/BANTURAKESH/deadsalmon/commits/main), such as this one of version 0.5.2:
+
+    pip install "git+https://github.com/BANTURAKESH/deadsalmon@0e6b15d2fb8f00f94cd8b101b00612b9db566a1b"
+
+[What a version number means](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/API.md#what-a-version-number-means).
 
 ## See it work
 
@@ -87,8 +93,10 @@ X = table.drop(columns=["disease", "patient"]).select_dtypes("number")  # drop r
 print("Not used, because they are not numbers:", *table.columns.difference([*X.columns, "disease", "patient"]))
 
 
+model = make_pipeline(SimpleImputer(), StandardScaler(), SelectKBest(k=20), LogisticRegression(max_iter=1000))
+
+
 def my_pipeline(X, y):  # put your own analysis here
-    model = make_pipeline(SimpleImputer(), StandardScaler(), SelectKBest(k=20), LogisticRegression(max_iter=1000))
     return cross_val_score(model, X, y, cv=StratifiedKFold(5, shuffle=True), scoring="roc_auc").mean()
 
 
@@ -133,7 +141,7 @@ Next: [a real analysis in five steps, from suspicion to repair](https://github.c
 | ROC AUC, averaged over the folds, or balanced accuracy, two classes | `chance=0.5`. For balanced accuracy, every fold needs both classes, as with `StratifiedKFold` ([why](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#scores-other-than-auc)). If some people have many more rows than others and one outcome is rare, `chance=trusted_cv(...)` ([why](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/VALIDATION.md#people-with-very-different-numbers-of-rows)) |
 | One score for the predictions of all folds together, as after `cross_val_predict`: ROC AUC, F1, R² or any other | `chance=trusted_cv(..., pooled=True, folds=N)`, with the folds of your analysis: `KFold` and `GroupKFold` also need `balanced=False`. Without `pooled=True`, sound analyses [can look inflated and leaks can stay hidden](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/VALIDATION.md#other-scores-for-all-folds-together). Such an AUC is below 0.5 without signal, so 0.5 [can hide a leak](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/VALIDATION.md#one-auc-for-all-folds-together) |
 | Accuracy, F1, average precision and other scores, averaged over the folds | `from deadsalmon import trusted_cv`, then `chance=trusted_cv(model, scoring="f1", groups=person)`, with [the same model and folds](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#scores-other-than-auc) as yours. `KFold` and `GroupKFold` also need `balanced=False`, or weak leaks can stay hidden. F1 needs the outcome as 0 and 1: `y = (table["disease"] == "yes").astype(int)` |
-| A number to predict (regression) | the same, with `scoring="r2"` or an error such as `"neg_mean_absolute_error"` |
+| A number to predict (regression) | the same, with `scoring="r2"` or an error such as `"neg_mean_absolute_error"`. In the example above, `KFold(5, shuffle=True)`, `Ridge()` and `SelectKBest(f_regression, k=20)` take the place of the parts for classes ([an example](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#regression-and-models-outside-scikit-learn)) |
 | A table sorted by site, batch or person | folds that are shuffled. scikit-learn's `cv=5` takes the rows in blocks, which [can fake or hide a leak](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/VALIDATION.md#sorted-tables) |
 | One person or site left out at a time | `chance=trusted_cv(..., groups=person, folds=N)`, where N is the number of them, and `pooled=True` for one score of all predictions together, which ROC AUC, R², F1, average precision and RMSE need |
 | One training and one test file | join them, and [split again inside the function](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/GUIDE.md#one-training-and-one-test-set) |
@@ -190,7 +198,8 @@ inflated AUC when no column named the individual** (38% to 63% when whole datase
 - **It trusts the IDs you give.** If one person has two IDs, a leak can stay hidden. The warning about that is often missing, above all if people differ in only a few independent ways
   ([how often](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/VALIDATION.md#individuals-that-differ-in-only-a-few-ways)). Without IDs, weak repeats go unnoticed and can still inflate a score.
 - **People with very different numbers of rows** can lift an AUC over rows above 0.5 without a leak, if one outcome is rare. An excess of that size gives `cannot tell`, also when it is a leak: up to about 0.18 AUC in our test with 1 to 100 rows per person and 10% cases, and 0.05 with 2 to 8 rows.
-  With more than five folds, or with `GroupKFold`, such an analysis can still be called inflated. `chance=trusted_cv(...)` with as many folds as yours, and `balanced=False` for `GroupKFold`, tells them apart
+  Such an analysis can still be called inflated: in the worst case we built, in up to 29 of 100 tables with five folds, and in up to all of them with eight. `chance=trusted_cv(...)` with as many folds as yours tells them apart.
+  With `GroupKFold` and a rare outcome, the audit mostly stops with an error, because a fold ends up with one class. Then use `trusted_cv` as your analysis too, with another seed, and leave out `balanced=False` in both
   ([how often](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/VALIDATION.md#people-with-very-different-numbers-of-rows)).
 - **Few individuals say little.** If their outcomes can be handed out in fewer than 20 ways, as with 5 individuals and two classes, an excess gives `cannot tell`. A clean result means little then too.
   With 8 or 10 individuals, folds without shuffling got up to 22% of sound pipelines flagged, and with very uneven individuals 11% to 16%, or 15% to 18% if the outcome also changes within a person. With `trusted_cv` as the analysis it was 7% to 9%, 2% to 5%, and 7% to 8%.
@@ -216,6 +225,6 @@ and [`results/uneven_visits_0.4.0.txt`](https://github.com/BANTURAKESH/deadsalmo
   [Rules of the benchmark](https://github.com/BANTURAKESH/deadsalmon/blob/main/PROTOCOL.md). The project was first called `nullaudit`, and some records keep that name.
 - **The name** comes from a [2009 study](https://doi.org/10.1016/S1053-8119%2809%2971202-9) that scanned the brain of a dead salmon. Without correcting for multiple
   comparisons, the scan showed brain activity.
-- **Citing:** please cite this repository ([CITATION.cff](https://github.com/BANTURAKESH/deadsalmon/blob/main/CITATION.cff)) and the version you used.
+- **Citing:** please cite this repository ([CITATION.cff](https://github.com/BANTURAKESH/deadsalmon/blob/main/CITATION.cff)) and the version you used, with the commit.
 - **Licence:** [MIT](https://github.com/BANTURAKESH/deadsalmon/blob/main/LICENSE), for the code and the saved results. It does not cover the datasets, or the
   rows from them that appear in transcripts. Those keep [their own terms](https://github.com/BANTURAKESH/deadsalmon/blob/main/docs/BENCHMARK.md#datasets).

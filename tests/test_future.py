@@ -10,6 +10,12 @@ y = (np.cumsum(rng.normal(size=n)) > 0).astype(int)
 time = np.arange(n)
 
 
+@pytest.fixture(autouse=True)
+def the_same_numbers_in_any_order_of_the_tests():
+    global rng
+    rng = np.random.default_rng(1)
+
+
 def nearest(X, y, allowed):
     """Predicts each row from the 5 most similar rows that it may use."""
     guess = np.full(len(y), np.nan)

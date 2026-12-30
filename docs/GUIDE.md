@@ -442,7 +442,7 @@ print(audit(mixed_days, weather, busy, order=day, check_groups=False, chance=pas
   [10.5% and 12.6% of the time in our simulations](VALIDATION.md#more-shuffles-and-fixed-splits) instead of about 5%.
 - **It treats all rows as one series that behaves the same way throughout.** With several machines or people, pass `groups` too. Each then needs at least 10 rows, and its outcome may change.
 - The end of a series is joined to its start, so each rotation can create one change of outcome that was never there. With one short series there are few different rotations, and
-  very small p-values mean nothing. If the outcome changes slowly, [p is somewhat too small](VALIDATION.md#p-values-along-time) in general.
+  very small p-values mean nothing. If the outcome changes slowly, or a single series has fewer than about 60 rows, [p is somewhat too small](VALIDATION.md#p-values-along-time).
 
 **Several series**, such as machines that each have their own level: train the baseline on each one's past if your analysis does, and draw new cut points on every call in both. A baseline that
 holds out whole series does not know a machine's level, so it calls sound forecasts `inflated`:
@@ -637,6 +637,7 @@ for script in scripts/*.py; do
 done
 ```
 
+- [Every key of the JSON](API.md#the-json-output) is listed with its type.
 - In the JSON, `inflated` is the verdict INFLATED. `above_chance` only says that the excess is clear, whatever its size or cause.
 - To see all results in one table: `pandas.DataFrame([json.loads(path.read_text()) | {"script": path.stem} for path in Path("scripts").glob("*.json")])[["script", "verdict", "real_score", "inflation"]]`,
   where a script that could not be audited left an empty file, so delete those first.
@@ -712,6 +713,35 @@ if __name__ == "__main__":
 
 Do not share one random generator between processes, and do not rely on numpy's own: on Linux, processes can start as copies of each other and then make the same folds. The `seed` of `audit` picks the shuffles, not your folds. Folds that follow from the outcomes, as above, are new for each shuffle and repeatable. `trusted_cv` makes its folds like that. If your outcome is text, turn it into numbers first, as in `(y == "case").astype(int)`.
 
+**On a cluster, `mapper` can be any function that runs the shuffles and returns the scores.** It gets a scoring function and the list of shuffles, and has to wait for the results, because futures are refused. With joblib:
+
+```python
+from joblib import Parallel, delayed
+
+
+def with_joblib(score, shuffles):
+    return Parallel(2)(delayed(score)(shuffle) for shuffle in shuffles)
+
+
+careful = trusted_cv(model, scoring="roc_auc", groups=patient)  # put your own analysis here
+print(audit(careful, genes, rare, groups=patient, chance=0.5, n_null=4, mapper=with_joblib).null_scores.shape)  # (4,)
+```
+
+With dask, the function returns `client.gather(client.map(score, shuffles))`.
+
+**For separate jobs, such as a job array,** let every job make the shuffles of the audit itself: with one generator, `shuffle_labels` gives the same ones in the same order. Each job scores its own, and at the end `mapper` hands the finished scores over:
+
+```python
+from deadsalmon import shuffle_labels
+
+rng = np.random.default_rng(0)  # the `seed` of the audit
+shuffles = [shuffle_labels(rare, rng, groups=patient) for _ in range(4)]
+finished = [careful(genes, shuffled) for shuffled in shuffles]  # in real use, job number i scores shuffles[i] and saves the result
+result = audit(careful, genes, rare, groups=patient, chance=0.5, n_null=4, seed=0, mapper=lambda score, tasks: finished)
+```
+
+Only the score on the real outcomes is then worked out in this call. A baseline would be handed over in the same way, but `mapper` is called for it too, so this short form needs a number as `chance`.
+
 **If an audit takes hours**, pass `checkpoint="my_audit.jsonl"`. Every finished score goes into that file at once, also from several processes. If the audit stops, the same call goes on where it ended. Use a new file after
 any change to your function or your baseline: a file from other data, groups or another seed is refused, but a change in the code goes unnoticed. If `X` holds something that cannot be compared, a warning says so. If `X` is row numbers, file names or a dataset that loads its files later, use a new file after any change in those files. The baseline is tried once before
 the long part, so a mistake in it shows early. A failure on shuffled outcomes says on which shuffle it happened. To see how far a slow audit is:
@@ -734,7 +764,7 @@ result = audit(careful, genes, rare, groups=patient, chance=0.5, n_null=3, mappe
 ```
 
 With a function as `chance`, the baseline is counted on its own. Three shuffles are only for this example. The repeat check at the start takes about 10 seconds and 3 GB of memory for 5,000
-rows and 2,000 columns. `check_groups=False` skips it, and then only looks for exact copies, which is quick. With `groups`, only the averages of the groups are compared and exact copies looked for, which is faster too, above all with few groups.
+rows and 2,000 columns, and about 1.5 minutes and 6.5 GB for 20,000 columns. `check_groups=False` skips it, and then only looks for exact copies, which is quick. With `groups`, only the averages of the groups are compared and exact copies looked for, which is faster too, above all with few groups.
 
 Each running shuffle needs its own copy of `X`. With processes it is also sent to each of them, which threads avoid. If memory is short, use fewer workers.
 
@@ -837,6 +867,7 @@ assert_not_inflated(audit(fixed, genes, rare, groups=patient, chance=0.5))
 | "a leak that both share stays hidden" | Not an error. Make sure that the baseline has every step inside its folds. |
 | "chance has no default unless the outcome has exactly two values" | See [more than two classes](#more-than-two-classes) or [regression](#regression-and-models-outside-scikit-learn). |
 | "The real labels score about as well as shuffled ones" | Either the score is mostly leak, or the function does not use the `y` it gets. Look for a global variable or a file with the real outcomes. |
+| "Most scores are exactly 0" | For F1, precision and recall: the outcome is rare, and the model nearly always predicts the commoner one, so a leak can stay hidden. Audit `average_precision` or `roc_auc` instead. For errors as negative numbers, 0 is perfect: on shuffled outcomes that is a leak. |
 | "The score did not change when the labels were shuffled" | The function ignores its `y`, or its model always gives the same answer, such as the commoner class. Try a score that uses probabilities, such as AUC. |
 | "The shuffled labels can still carry some of the real ones" | With `order` or unequal strata, real signal can cause the excess too. Pass a trusted cross-validation as `chance`. |
 | "ways to hand out these outcomes", "only more individuals help" | Too few individuals, or strata that are too small. More shuffles do not help. More individuals do. |
@@ -844,14 +875,14 @@ assert_not_inflated(audit(fixed, genes, rare, groups=patient, chance=0.5))
 | "The pipeline gave exactly the same scores as the baseline" | They are the same code with the same folds. If you trust both, let the folds change. If both come from `trusted_cv`, give one of them another `seed`. If you leave out one person at a time, see [that recipe](#leaving-out-one-person-or-site-at-a-time). If you leave out one site at a time with the sites as `strata`, pass the individuals as `groups`. |
 | "but the scores vary too much for a" | A few extreme scores blur the average, as R² can on small folds. Use fewer folds, an error instead of R², or more shuffles. |
 | `pos_label=1 is not a valid label`, from scikit-learn | F1, precision, recall and average precision need the outcome as 0 and 1. Pass `(y == "yes").astype(int)`, with your own word. |
-| "gave a non-finite score on" | On the real outcomes: often missing values in `X`, a fold with one class, as when [one person is left out at a time](#leaving-out-one-person-or-site-at-a-time), or text where the score needs 0 and 1. On shuffles: a fold had only one class. See [folds](#folds-shuffles-and-min_inflation), or use fewer folds. |
+| "gave a non-finite score on" | On the real outcomes: often `roc_auc` with [three or more classes](#more-than-two-classes), missing values in `X`, a fold with one class, as when [one person is left out at a time](#leaving-out-one-person-or-site-at-a-time), or text where the score needs 0 and 1. On shuffles: a fold had only one class. See [folds](#folds-shuffles-and-min_inflation), or use fewer folds. |
 | "labels vary within a group" | The outcome changes within a person. See [the recipe](#an-outcome-that-changes-within-a-person). If it should not, check the IDs. |
 | "a group belongs to more than one stratum" | One person has rows from two sites. Give each person one site, or drop those rows. |
 | "of rows are in" ... "where every label is the same" | Those rows cannot be shuffled within their site or series, so they still carry real signal. |
 | "pipeline must be a function of (X, y)" | You passed a model or a score. Wrap it: `lambda X, y: cross_val_score(model, X, y, scoring="roc_auc").mean()`. |
 | "must return one number" | Often a missing `.mean()`, a missing `return`, or a dict of scores. |
 | "If the columns of X are the samples, transpose it first" | `X` and `y` have different numbers of rows. |
-| "the average inflation on this table is at most about" | Not an error. The true average on this table lies below that number in about 95% of all audits. It says nothing about other tables. If the number is too large for you, use more shuffles. |
+| "the average inflation on this table is at most about" | Not an error. The true average on this table lies below that number in about 95% of all audits. Among clean results alone it can be less: a leak just too small to be flagged is cleared most often when the scores happen to come out low. It says nothing about other tables. If the number is too large for you, use more shuffles. |
 | "gives the outcome away does that too" | Not an error. Ask of each feature whether you would have it before you know the outcome. |
 | "So does a batch or site" | Not an error. See [several sites](#several-sites-or-batches). |
 | `'numpy.ndarray' object has no attribute 'loc'` or `'iloc'` | Your function gets `y` as a numpy array, not a pandas column. Use `y[rows]`, or make it a column again: `pd.Series(y, index=X.index)`. |

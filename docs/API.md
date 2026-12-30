@@ -7,6 +7,8 @@ Everything here comes from `from deadsalmon import ...`, except `replay_audit` a
 [audit](#audit) · [AuditResult](#auditresult) · [trusted_cv](#trusted_cv) · [TrustedCV](#trustedcv) · [check_future](#check_future) · [FutureCheck](#futurecheck) ·
 [find_groups](#find_groups) · [GroupCheck](#groupcheck) · [shuffle_labels](#shuffle_labels) · [replay_audit](#replay_audit) · [assert_not_inflated](#assert_not_inflated)
 
+[The JSON output](#the-json-output) · [What the command line adds](#what-the-command-line-adds) · [What a version number means](#what-a-version-number-means)
+
 ## audit
 
 `audit(pipeline, X, y, *, ...)` scores a pipeline on the real outcomes and then on shuffled ones. Returns an [`AuditResult`](#auditresult).
@@ -23,7 +25,7 @@ Recipes: [the first example](../README.md#see-it-work), [regression](GUIDE.md#re
 - `chance=None`: the score without signal, as a number or as a function of (X, y) such as [`trusted_cv`](#trusted_cv) makes. Pass 0.5 for a ROC AUC that is averaged over folds, and for balanced accuracy with two classes if every fold has both, unless people have very different numbers of rows and one outcome is rare. An AUC of all predictions together needs `trusted_cv(..., pooled=True, folds=N)`, with the folds of your analysis. Without it, 0.5 is assumed for two classes and the verdict stays `"cannot tell"`.
 - `alpha=0.05`: how often a sound pipeline may be flagged by chance.
 - `seed=0`: picks the shuffles.
-- `mapper=map`: runs the shuffles. Pass an executor's `map` to run them in parallel. With threads, make or `clone` the model inside the function ([why](GUIDE.md#running-faster)).
+- `mapper=map`: runs the shuffles. Pass an executor's `map` to run them in parallel. It must return the scores themselves, not futures. Scores that the audit's own function returned can come back in any order, plain numbers must be in the order of the shuffles. With threads, make or `clone` the model inside the function ([why](GUIDE.md#running-faster)).
 - `check_groups=True`: looks for repeats that you did not declare. Without `groups`, it compares the rows. With `groups`, it compares the averages of the groups, because one individual can
   have two IDs. `False` turns this off, except the search for [exact copies](VALIDATION.md#one-individual-with-two-ids) of a row if you pass neither `groups` nor `order`. It says that every row, or every group that you passed, is a different individual, that all rows are one series, or that `strata` names the individuals.
 - `min_inflation=0.0`: the smallest average excess over chance that counts, in the units of the score.
@@ -44,10 +46,10 @@ What `audit` found. `print(result)` says it in words. It is neither true nor fal
 - `upper_bound`: the same, at most this. It only counts shuffles, not repeats that you did not declare.
 - `above_chance`: the excess is clear, however small.
 - `flagged`: the excess is clear and at least `min_inflation`. The verdict can still be `"cannot tell"`.
-- `to_dict()`: what a report needs, in plain Python types, for JSON. `inflation_at_most` is `None` if the verdict is `"cannot tell"` or repeats may have been missed, because then far more can be hidden.
+- `to_dict()`: the whole result in plain Python types, for JSON ([every key](#the-json-output)). `inflation_at_most` is `None` if the verdict is `"cannot tell"` or repeats may have been missed, because then far more can be hidden.
 - `methods()`: a few sentences for a paper.
 - `plot(ax=None)`: draws the shuffled scores, chance and the real score. Needs matplotlib. Returns the axes.
-- `design`: how the audit was made: rows, units, groups, groups_compared, copies_compared, strata, order, chance, n_null, alpha, seed, commonest, sorted and averaged. `averaged` is `"r2"` or `"other"` if the baseline is a `trusted_cv` that averages such a score over its folds and the pipeline is not one, and otherwise `None`. `groups_compared` says whether the look-alike check could run, and `copies_compared` whether exact copies could be looked for. Both are `None` if that was not asked for, or if nobody said who is who.
+- `design`: how the audit was made: rows, units, groups, groups_compared, copies_compared, strata, order, chance, n_null, alpha, seed, commonest, sorted, averaged and versions. `versions` names the deadsalmon, numpy, scipy, pandas and scikit-learn that ran the audit, the last two if they are installed. `averaged` is `"r2"` or `"other"` if the baseline is a `trusted_cv` that averages such a score over its folds and the pipeline is not one, and otherwise `None`. `groups_compared` says whether the look-alike check could run, and `copies_compared` whether exact copies could be looked for. Both are `None` if that was not asked for, or if nobody said who is who.
   `commonest` is the share of rows with the commonest outcome, or `None` with more than ten outcomes. `sorted` says whether neighbouring rows look alike, or is `None` if that was not judged.
   `chance` is `"number"`, `"function"`, `"trusted_cv of single rows"` or `"assumed"`.
 - `min_inflation`: the value you passed.
@@ -72,7 +74,7 @@ Recipe: [scores other than AUC](GUIDE.md#scores-other-than-auc).
 - `scoring`: the score, by scikit-learn's name for it or as a scorer. Higher must mean better.
 - `groups=None`: which rows belong to one individual. The same as you pass to `audit`, or the individuals that you pass there as `strata`.
 - `folds=5`: the number of folds. Use as many as your analysis does.
-- `seed=0`: picks the folds.
+- `seed=0`: picks the folds, a whole number. They also change with the outcomes, so every shuffle gets new ones.
 - `pooled=False`: `True` scores the predictions of all folds together, once. Use it if your analysis does, for any score, with the same `folds`: the number of individuals if you leave out one at a time. Without it, scikit-learn's R², F1 and similar scores are refused if the outcomes are all the same in more than half of the folds, on average over the shuffles. For R², one such fold is enough if rounding decides its score, as with twelve times 0.1.
 - `features=None`: a function that takes the model's table out of `X`, for an AnnData object or a dict, such as `lambda cells: cells.X`.
 - `balanced=True`: `False` if your folds do not balance the classes, as those of `KFold` and `GroupKFold` do not. With folds that do, it [gets sound analyses accused](VALIDATION.md#one-auc-for-all-folds-together).
@@ -187,3 +189,48 @@ Recipe: [automated tests](GUIDE.md#in-automated-tests).
 
 - `result`: what `audit` or `replay_audit` returned.
 - `allow_cannot_tell=False`: `True` lets `"cannot tell"` pass.
+
+## The JSON output
+
+`result.to_dict()` and `deadsalmon replay --json` give these keys. All of them are always there. A key that can be `null` says so.
+
+| Key | Type | What it is |
+|---|---|---|
+| `deadsalmon` | text | the version that ran the audit. `"unknown version"` for a result object that was saved with `pickle` before 0.6.0 |
+| `verdict` | text | `"inflated"`, `"no inflation found"`, `"cannot tell"` or `"slightly above chance"` |
+| `reasons` | list of texts | what the verdict rests on. The wording can change in any version, so do not test for it |
+| `above_chance` | true or false | the excess is clear, whatever its size or cause. This is not the verdict |
+| `inflation` | number | the average score on shuffled outcomes, minus `chance` |
+| `inflation_at_most` | number or `null` | its upper limit. `null` if the verdict is `"cannot tell"` or repeats may have been missed |
+| `real_score` | number | the score on the outcomes as given |
+| `null_scores` | list of numbers | the scores on shuffled outcomes, in the order of the shuffles |
+| `chance` | number | the chance level, or the average score of the baseline |
+| `p_value`, `lower_bound`, `min_inflation`, `ahead` | number | as in [AuditResult](#auditresult) |
+| `below_chance`, `same_as_baseline`, `inferred_groups`, `may_miss_repeats`, `may_show_signal`, `few_arrangements` | true or false | as in [AuditResult](#auditresult) |
+| `alike_groups`, `shared_copies`, `unsure_copies`, `uneven_rows` | number | as in [AuditResult](#auditresult) |
+| `design` | object | how the audit was made, with the versions of the packages. Its keys are listed under [AuditResult](#auditresult) |
+
+## What the command line adds
+
+`deadsalmon replay --json` prints the keys above and these. A script that cannot be audited prints no JSON: the reason goes to the error output, and the exit code is 2.
+
+| Key | Type | What it is |
+|---|---|---|
+| `inflated` | true or false | whether the verdict is `"inflated"` |
+| `score` | text | the name of the score |
+| `script_sha256`, `data_sha256` | text | fingerprints of the script and the table |
+| `baseline`, `baseline_sha256` | text or `null` | the script passed as `--baseline`, and its fingerprint |
+| `with_sha256` | object | the fingerprint of each file passed with `--with`, by its name |
+| `outcome` | text | the column to predict |
+| `groups`, `strata`, `order` | text or `null` | the columns you named. `groups` is `"inferred"` with `--infer-groups` |
+| `hide` | list of texts | the columns that the script did not see |
+| `no_repeats`, `lower_is_better`, `sandbox` | true or false | whether `--no-repeats`, `--lower-is-better` and the sandbox were on |
+| `timeout`, `jobs` | number | seconds per run, and runs at the same time |
+
+## What a version number means
+
+- **From 0.6.0 until 1.0, a version whose second number goes up can change anything**, such as from 0.6 to 0.7: a function, an argument, a key above, or the verdict on the same scores.
+  If only the last number goes up, it only repairs mistakes. A repair can change a verdict, or make a call stop with an error that gave a wrong answer before. [CHANGELOG.md](../CHANGELOG.md) names every such change.
+- **What is on this page is public.** Names that start with `_`, the wording of messages and the scripts in `experiments/` can change at any time.
+- **The shuffles for a given seed do not change.** `tests/test_everyday_mistakes.py` holds examples. The folds of your own analysis, and new versions of numpy or scikit-learn, can still change a score.
+- **For a paper or a pipeline, install one fixed version**, and give it in the text ([how](../README.md#install)). Two commits before 0.6.0 can share a version number, so give the commit for those.

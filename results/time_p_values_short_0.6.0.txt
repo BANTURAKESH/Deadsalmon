@@ -1,0 +1,8 @@
+deadsalmon 0.6.0, 4000 series without signal per number, 20 rotations: p at or below 0.05
+ rows   share
+   12   11.3%
+   24    8.3%
+   36    7.2%
+   60    6.0%
+  100    4.3%
+  200    5.1%

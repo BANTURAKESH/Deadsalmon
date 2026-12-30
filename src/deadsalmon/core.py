@@ -13,6 +13,7 @@ from copy import copy, deepcopy
 from dataclasses import dataclass, field
 from functools import partial
 from hashlib import sha256
+from importlib import metadata
 from io import BytesIO
 from itertools import combinations
 from pathlib import Path
@@ -46,8 +47,8 @@ POOLED = ("Then pass trusted_cv(..., pooled=True, folds=N) as `chance`, with the
           "time, and KFold and GroupKFold need balanced=False")
 """The baseline for one AUC of the predictions of all folds together (experiments/pooled_auc.py)."""
 
-SLOW = "If the outcome changes slowly along the order, p is somewhat too small."
-"""What a p-value along time cannot promise (experiments/time_p_values.py)."""
+SLOW = "If the outcome changes slowly along the order, or a single series has fewer than about 60 rows, p is somewhat too small."
+"""What a p-value along time cannot promise (experiments/time_p_values.py and time_p_values_short.py)."""
 
 
 def shuffle_labels(y: ArrayLike, rng: np.random.Generator | int, groups: ArrayLike | None = None, strata: ArrayLike | None = None,
@@ -264,12 +265,13 @@ class AuditResult:
     """How many rows equal a row in another group, or any other row without `groups`, though that may be chance, as with few categories or mostly zeros. Rows that only
     differ in a whole number that no two individuals share count too. This does not change the verdict, but the answer mentions it."""
     design: dict[str, Any] = field(default_factory=dict)
-    """How the audit was made: rows, units, groups, groups_compared, copies_compared, strata, order, chance, n_null, alpha, seed, commonest, sorted and averaged.
+    """How the audit was made: rows, units, groups, groups_compared, copies_compared, strata, order, chance, n_null, alpha, seed, commonest, sorted, averaged and versions.
 
     `chance` is "number", "function", "trusted_cv of single rows", or "assumed" when nobody gave it.
     `commonest` is the share of rows with the commonest outcome, or None if there are more than ten outcomes.
     `sorted` says whether neighbouring rows look alike, as in a table sorted by site, or is None if that was not judged.
-    `averaged` is "r2" or "other" if the baseline is a trusted_cv that averages such a score over its folds and the pipeline is not, and otherwise None."""
+    `averaged` is "r2" or "other" if the baseline is a trusted_cv that averages such a score over its folds and the pipeline is not, and otherwise None.
+    `versions` names the deadsalmon, numpy, scipy and, if they are installed, pandas and scikit-learn that ran the audit."""
     uneven_rows: float = 0.0
     """About how far above a `chance` of 0.5 an AUC over rows gets if it only ranks the individuals by their number of rows. An excess that is not clearly larger needs no leak.
 
@@ -379,6 +381,10 @@ class AuditResult:
         return bool(np.all(np.abs(self.null_scores - self.real_score) <= _rounding(self.null_scores)))
 
     @property
+    def _mostly_zero(self) -> bool:
+        return self.design.get("commonest") is not None and bool(np.mean(self.null_scores == 0) >= 0.5 and self.null_scores.min() == 0 <= self.real_score)
+
+    @property
     def _ignores_labels(self) -> bool:
         """Every score is the same. A total leak also does that, but then the score is perfect: 1, or an error of 0."""
         return self._unchanged and self.real_score != 0 and abs(self.real_score - 1) > 1e-9
@@ -407,6 +413,10 @@ class AuditResult:
                        "`chance`, for example from `trusted_cv`.")
         if self._unchanged:
             why.append("The score did not change when the labels were shuffled. Does the pipeline use the y it is given?")
+        if self.verdict != "inflated" and self._mostly_zero:
+            why.append("Most scores are exactly 0. If this is F1, precision or recall, the model nearly always predicts the commoner outcome, and then a leak can stay hidden: "
+                       "audit average_precision or ROC AUC instead, which use probabilities."
+                       + (" If it is an error returned as a negative number, 0 is perfect, and shuffled outcomes should not reach that." if self._unchanged and self.real_score == 0 else ""))
         if self.verdict == "inflated":
             why.insert(0, "Look first for " + (
                 "later or neighbouring times in the training data, and for a step that used the outcomes before the split." if self.design.get("order") else
@@ -559,10 +569,18 @@ class AuditResult:
         `inflation_at_most` is None if the verdict is "cannot tell" or repeats may be missing from the shuffles, because then far more can be hidden.
         """
         return {
-            "deadsalmon": _version(), "verdict": self.verdict, "reasons": self.reasons(), "above_chance": self.above_chance,
+            "deadsalmon": self._made_by, "verdict": self.verdict, "reasons": self.reasons(), "above_chance": self.above_chance,
             "inflation": self.inflation, "inflation_at_most": None if self._repeats_may_hide or self.verdict == "cannot tell" else self.upper_bound - self.chance, "real_score": self.real_score,
             "null_scores": self.null_scores.tolist(), "chance": self.chance, "p_value": self.p_value,
-            "lower_bound": self.lower_bound, "alike_groups": self.alike_groups, "min_inflation": self.min_inflation, "design": dict(self.design)}
+            "lower_bound": self.lower_bound, "min_inflation": self.min_inflation, "ahead": self.ahead, "below_chance": self.below_chance,
+            "same_as_baseline": self.same_as_baseline, "inferred_groups": self.inferred_groups, "may_miss_repeats": self.may_miss_repeats,
+            "may_show_signal": self.may_show_signal, "few_arrangements": self.few_arrangements, "alike_groups": self.alike_groups,
+            "shared_copies": self.shared_copies, "unsure_copies": self.unsure_copies, "uneven_rows": self.uneven_rows, "design": dict(self.design)}
+
+    @property
+    def _made_by(self) -> str:
+        """The version that ran the audit, which need not be the one that reads a saved result. Results from before 0.6.0 do not say."""
+        return str(self.design.get("versions", {}).get("deadsalmon", "unknown version"))
 
     def methods(self) -> str:
         """Two or three sentences for a paper. Name your score and your individuals in place of the general words."""
@@ -576,11 +594,11 @@ class AuditResult:
         source = ("the average of a comparison cross-validation on the same outcomes" if self._against_function else
                   "a level that was assumed and not checked" if self._chance_assumed else "a fixed value")
         reasons = " (print(result) gives the reasons)" if self.verdict == "cannot tell" else ""
-        slow = ", which is somewhat too small if the outcome changes slowly" if d["order"] else ""
+        slow = ", which is somewhat too small if the outcome changes slowly, or if a single series has fewer than about 60 rows" if d["order"] else ""
         margin = f" An average excess below {self.min_inflation:g} was not counted." if self.min_inflation else ""
         return (
             f"To check for leakage, the whole analysis was rerun {d['n_null']} times with outcomes {moved} "
-            f"(deadsalmon {_version()}{seed}). The mean score on these outcomes was {self._shown(self.null_scores.mean())}, where {self._shown(self.chance)} was "
+            f"(deadsalmon {self._made_by}{seed}). The mean score on these outcomes was {self._shown(self.null_scores.mean())}, where {self._shown(self.chance)} was "
             f"expected without signal, {source} (one-sided {1 - d['alpha']:.0%} confidence bounds {self._shown(self.lower_bound)} and {self._shown(self.upper_bound)}).{margin} The score on "
             f"the real outcomes was {self._shown(self.real_score)} (permutation p = {self.p_value:.2g}{slow}). Verdict: {self.verdict}{reasons}. This check holds for this table. It does not cover a feature that gives the outcome "
             "away, or a step that used the outcome before the audit.")
@@ -717,9 +735,12 @@ def audit(pipeline: Scorer, X: Any, y: ArrayLike, *, groups: ArrayLike | Literal
         with _own_copy(X, warn=True):  # for its warnings
             pass
     if not np.isfinite(real_score):
-        raise ValueError("the pipeline gave a non-finite score on the real labels. Missing values in X can cause this, and so can a fold with one class, as when one person is left out at a time: "
+        several = y.ndim == 1 and 2 < len(np.unique(y)) <= 10
+        raise ValueError("the pipeline gave a non-finite score on the real labels. " + (
+            f"y has {len(np.unique(y))} different outcomes: if the score is roc_auc, which needs two, use \"roc_auc_ovr\" with chance=0.5, or balanced accuracy with 1 / classes. " if several else "")
+                         + "Missing values in X can cause this, and so can a fold with one class, as when one person is left out at a time: "
                          "then score the predictions of all folds together, and pass trusted_cv(..., pooled=True, folds=N) as `chance`" + (
-            ". y holds text, and some scores need 0 and 1: pass (y == 'case').astype(int), with your own word" if y.dtype.kind in "OSUT" else ""))
+            ". y holds text, and some scores need 0 and 1: pass (y == 'case').astype(int), with your own word" if y.dtype.kind in "OSUT" and not several else ""))
     _check_sign(chance, real_score)
     if checkpoint is not None and ("pipeline", 0) not in kept:
         _keep_score(checkpoint, "pipeline", 0, real_score, y)
@@ -730,7 +751,9 @@ def audit(pipeline: Scorer, X: Any, y: ArrayLike, *, groups: ArrayLike | Literal
         found = list(mapper(partial(_shuffled_score, function, X, who, n_null, checkpoint), tasks)) if tasks else []
         if len(found) != len(tasks):
             raise ValueError(f"mapper returned {len(found)} scores for {len(tasks)} shuffles")
-        kept.update({(who, i): score for (i, _), score in zip(tasks, found)})
+        if wrong := [score for score in found if not isinstance(score, SupportsFloat)]:
+            raise TypeError(f"mapper must return the scores, not {type(wrong[0]).__name__} objects. Pass an executor's `map`, or wait for the results first")
+        kept.update({(who, getattr(score, "shuffle", i)): float(score) for (i, _), score in zip(tasks, found)})
 
     if callable(chance):
         scores("baseline", chance, [1])  # so that a mistake in it shows before the long part
@@ -745,7 +768,7 @@ def audit(pipeline: Scorer, X: Any, y: ArrayLike, *, groups: ArrayLike | Literal
               "groups_compared": alike_groups is not None if compare else None,
               "copies_compared": None if individuals is None else looked is not None, "strata": strata is not None, "order": order is not None,
               "chance": kind, "n_null": n_null, "alpha": alpha, "seed": int(seed) if isinstance(seed, (int, np.integer)) else str(seed),
-              "commonest": _commonest(y), "sorted": in_blocks, "averaged": None if _averages_over_folds(pipeline) else _averages_over_folds(chance)}
+              "commonest": _commonest(y), "sorted": in_blocks, "averaged": None if _averages_over_folds(pipeline) else _averages_over_folds(chance), "versions": _versions()}
     return _judge(real_score, null_scores, baseline, alpha, against_function=callable(chance), one_out=_leaves_one_out(chance, len(y), None if compare else strata),
                   inferred_groups=inferred, min_inflation=min_inflation, may_miss_repeats=may_miss_repeats, may_show_signal=may_show_signal, few_arrangements=few_arrangements, alike_groups=alike_groups or 0.0, shared_copies=shared_copies, unsure_copies=unsure_copies, uneven_rows=uneven_rows, design=design)
 
@@ -774,10 +797,12 @@ def _check_settings(pipeline: Any, X: Any, y: np.ndarray, groups: Any, order: An
         advice = ("Wrap it: lambda X, y: cross_val_score(model, X, y, scoring=\"roc_auc\").mean()" if hasattr(pipeline, "fit") else
                   "To audit a function, pass the function itself: audit(my_analysis, X, y), not audit(my_analysis(X, y), ...)")
         raise TypeError(f"pipeline must be a function of (X, y) that returns one number, not {type(pipeline).__name__}. {advice}")
-    if np.ndim(n_null) or int(n_null) != n_null or n_null < 2:
+    if not hasattr(n_null, "__float__") or np.ndim(n_null) or int(n_null) != n_null or n_null < 2:
         raise ValueError("n_null must be a whole number, at least 2")
-    if not 0 < alpha < 1:
+    if not isinstance(alpha, SupportsFloat) or not 0 < alpha < 1:
         raise ValueError("alpha must be between 0 and 1, such as 0.05")
+    if not isinstance(min_inflation, SupportsFloat):
+        raise TypeError(f"min_inflation must be a number, not {type(min_inflation).__name__}")
     if not min_inflation >= 0:
         raise ValueError("min_inflation cannot be negative")
     # The same method of the same object is a new object each time that it is looked up.
@@ -1061,7 +1086,13 @@ def _score(function: Callable[[Any, np.ndarray], Any], X: Any, y: np.ndarray, wh
     return float(score if np.shape(score) == () else np.ravel(score)[0])
 
 
-def _shuffled_score(function: Scorer, X: Any, who: str, n_null: int, checkpoint: str | Path | None, task: tuple[int, np.ndarray]) -> float:
+class _Score(float):
+    """A score that knows its shuffle, because a mapper may return the scores in any order. The pipeline and its baseline are compared shuffle by shuffle."""
+
+    shuffle: int
+
+
+def _shuffled_score(function: Scorer, X: Any, who: str, n_null: int, checkpoint: str | Path | None, task: tuple[int, np.ndarray]) -> _Score:
     """The score of the pipeline or the baseline on one shuffle. One that is not a number stops the audit at once, not after hours of other runs."""
     number, y = task
     try:
@@ -1073,10 +1104,13 @@ def _shuffled_score(function: Scorer, X: Any, who: str, n_null: int, checkpoint:
         raise ValueError(
             f"the {who} gave a non-finite score on shuffle {number} of {n_null}. A shuffle can leave a "
             "fold with only one class when groups differ in size: use StratifiedGroupKFold (without shuffle=True before "
-            "scikit-learn 1.8), fewer folds, or a score that copes with that")
+            "scikit-learn 1.8), fewer folds, or a score that copes with that. If one outcome is rare, use trusted_cv as your analysis, "
+            "and as `chance` with another seed, and leave out balanced=False in both")
     if checkpoint is not None:
         _keep_score(checkpoint, who, number, score, y)
-    return score
+    numbered = _Score(score)
+    numbered.shuffle = number
+    return numbered
 
 
 def _keep_score(file: str | Path, who: str, number: int, score: float, labels: np.ndarray) -> None:
@@ -1273,7 +1307,7 @@ def _shared_copies(X: Any, groups: Any, given: bool, strata: Any) -> tuple[int, 
 def _copies_found(copies: int, given: bool, strata: bool) -> str:
     """What copies mean, and the way out if they are different individuals. `given` and `strata` say whether the user passed `groups` and `strata`."""
     return (f"{copies} rows are exact copies of {'a row in another group' if given else 'another row'}, IDs aside. If a copy is in training and its twin in test, that is a leak that this "
-            "audit cannot see. Drop the copies, or give them one value in `groups`. "
+            "audit cannot see. Drop the copies, or give them one value in `groups`. Several failed or blank samples that were filled in column by column are also equal: drop those. "
             + ("If the strata are the individuals, pass trusted_cv(..., groups=strata) as `chance`, and give copies one value in `strata`. " if strata and not given else "") + "If they really are different individuals, "
             + ("pass check_groups=False" if given else "pass groups=np.arange(len(y)) together with check_groups=False"))
 
@@ -1425,6 +1459,17 @@ def _check_labels_can_move(y: np.ndarray, groups: Any, strata: Any, order: Any) 
         warnings.warn(
             f"{stuck.mean():.0%} of rows are in {several} where every label is the same. {moving} leaves them "
             f"unchanged, so scores above chance may come from the {several}.", stacklevel=3)
+
+
+def _versions() -> dict[str, str]:
+    """What ran the audit, for a saved result."""
+    found = {"deadsalmon": _version(), "numpy": np.__version__}
+    for name in ("scipy", "pandas", "scikit-learn"):
+        try:
+            found[name] = metadata.version(name)
+        except metadata.PackageNotFoundError:
+            pass
+    return found
 
 
 def _version() -> str:

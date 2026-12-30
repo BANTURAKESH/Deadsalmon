@@ -12,6 +12,7 @@ table, real or simulated, and the output you expected. Do not post data about re
     mypy                                    # checks the types in src/deadsalmon
 
 GitHub runs all of these on every push to `main` and every pull request, with Python 3.10, 3.12 and 3.14 on Linux, 3.13 on macOS, and once with the oldest numpy, scipy and pandas allowed.
+Another job tests real AnnData, PyTorch, RDKit, zarr and Arrow objects. Here those tests are skipped unless you install the packages: `pip install "anndata>=0.13" torch rdkit h5py zarr pyarrow`.
 
 ## Rules for the library
 
@@ -33,6 +34,8 @@ GitHub runs all of these on every push to `main` and every pull request, with Py
 
 ## Release a version
 
+[What a version number means](docs/API.md#what-a-version-number-means) says which changes need which number. After a release, the next change to the library starts a new version, so that one number never means two codes.
+
 Nothing is on PyPI yet, and publishing there cannot be undone: a version number can never be used again. So this is for the owner of the project.
 
 1. Once only: turn on private vulnerability reporting in the security settings of the repository, which `SECURITY.md` needs. On PyPI, under Publishing in your
@@ -40,8 +43,9 @@ Nothing is on PyPI yet, and publishing there cannot be undone: a version number 
    `release.yml` and the environment `pypi`.
 2. Set the version in `src/deadsalmon/__init__.py`, `CITATION.cff` and `CHANGELOG.md`, with the date in place of `(not released yet)`. Before the first release, also change the two
    install commands in `README.md` to `pip install deadsalmon scikit-learn` and `pip install "deadsalmon[replay]"`, and remove what it says about PyPI:
-   PyPI keeps showing the README of each version as it was uploaded. Then wait until all tests on GitHub pass.
-3. Publish a release on GitHub with the tag `v` and that version, such as `v0.4.0`. `.github/workflows/release.yml` runs all tests, builds the package, tries it and puts it on PyPI.
+   PyPI keeps showing the README of each version as it was uploaded. The paragraph about one fixed version then names `deadsalmon==VERSION` in place of the commit.
+   In `CITATION.cff`, add `date-released`, and the DOI once an archive such as Zenodo has given one. Then wait until all tests on GitHub pass.
+3. Publish a release on GitHub with the tag `v` and that version, such as `v0.6.0`. `.github/workflows/release.yml` runs all tests, builds the package, tries it and puts it on PyPI.
 4. After the first release, a conda package can be proposed to [conda-forge](https://conda-forge.org/docs/maintainer/adding_pkgs/), which builds from PyPI.
 
 ## Add an experiment

@@ -32,7 +32,7 @@ from sklearn.preprocessing import StandardScaler
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from deadsalmon import audit  # noqa: E402
+from deadsalmon import __version__, audit  # noqa: E402
 
 N_NULL = 20
 N_SELECTED = 20
@@ -115,6 +115,7 @@ def run_one(experiment, setting, pipeline, null, seed, data_args, label_column=F
         make_pipelines(d.patient, seed)[pipeline],
         X,
         d.y,
+        chance=0.5,
         groups=None if null == "row" else d.patient,
         strata=d.batch if null == "patient within batch" else None,
         n_null=N_NULL,
@@ -123,7 +124,8 @@ def run_one(experiment, setting, pipeline, null, seed, data_args, label_column=F
     return dict(
         experiment=experiment, setting=setting, pipeline=pipeline, null=null, seed=seed,
         real=result.real_score, null_mean=float(result.null_scores.mean()),
-        flagged=result.flagged, significant=result.p_value <= 0.05,
+        flagged=result.flagged, verdict=getattr(result, "verdict", None),  # 0.0.1 has none
+        significant=result.p_value <= 0.05,
     )
 
 
@@ -167,7 +169,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--datasets", type=int, default=200)
     parser.add_argument("--jobs", type=int, default=6)
-    parser.add_argument("--out", type=Path, default=ROOT / "results" / "kill_test.json")
+    parser.add_argument("--out", type=Path, default=ROOT / "results" / f"kill_test_{__version__}.json")
     args = parser.parse_args()
 
     start = time.time()

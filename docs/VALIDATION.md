@@ -15,7 +15,7 @@ In short:
   of six designs. With an outcome that changes within a person, hold whole persons out in **both** the analysis and the baseline. If the analysis
   splits single rows, that baseline cleared 67 of 200 leaks, so one of three limits failed.
 - With 8 or 10 individuals and folds that never change, up to 22% of sound pipelines were flagged. With 8 or 10 and changing folds it was 4% to 9%, so be careful with fewer than 16.
-- If people have very different numbers of rows and one outcome is rare, an AUC over rows can lie above 0.5 without a leak. Up to about the size that this explains, an excess over `chance=0.5` now gives "cannot tell", [also for real leaks](#people-with-very-different-numbers-of-rows). With more than five folds, or with `GroupKFold`, the worst case is still called inflated. `trusted_cv` as `chance` settles both, with as many folds as yours, and with `balanced=False` for `GroupKFold`.
+- If people have very different numbers of rows and one outcome is rare, an AUC over rows can lie above 0.5 without a leak. Up to about the size that this explains, an excess over `chance=0.5` now gives "cannot tell", [also for real leaks](#people-with-very-different-numbers-of-rows). The worst case is still called inflated in up to 29 of 100 tables with five folds, and in up to all of them with eight. `trusted_cv` as `chance` settles it, with as many folds as yours. With `GroupKFold` and a rare outcome, [most audits stop with an error](#uneven-rows-and-groupkfold).
 
 Contents: [known leaks](#known-leaks-on-simulated-data) · [shuffles, splits and time series](#more-shuffles-and-fixed-splits) ·
 [few individuals](#few-individuals) · [other scores](#scores-other-than-auc) · [sites and several series](#sites-several-series-and-changing-outcomes) · [forecasts](#forecasts-that-use-later-outcomes) · [how often repeats are noticed](#how-often-repeats-are-noticed) · [two IDs](#one-individual-with-two-ids) · [guessing the groups](#guessing-the-groups) ·
@@ -118,7 +118,8 @@ single series that nothing can predict, 400 series per row, 20 rotations (`exper
 | 1,000 | 90% | 7.2% | 5.8% |
 | 1,000 | 98% | 9.0% | 7.5% |
 
-The right number is 5% at most, and 3% to 7.3% is what chance gives with 400 series. A longer series does not repair it. `methods()` always says so, and the printed result does where p is used to argue for signal.
+The right number is 5% at most, and 3% to 7.3% is what chance gives with 400 series. A longer series does not repair it. **In a short series, p is too small even if nothing changes slowly**, because there are few different rotations and `audit` then
+draws some of them several times. With 4,000 series per number (`experiments/time_p_values_short.py`), p was at or below 0.05 in 11.3% of series with 12 rows, 8.3% with 24, 7.2% with 36, 6.0% with 60, 4.3% with 100 and 5.1% with 200. This concerns only p. The verdict does not use it. `methods()` always says so, and the printed result does where p is used to argue for signal.
 
 ### Sorted tables
 
@@ -369,8 +370,24 @@ The leaky analysis chooses 4 of 12 features on all rows. "Before" is the rule up
 | 5 people with 200, the others 1 to 8 | 10% | 8 | +0.294 | 100 | 1 / 99 | 6 | 0.305 |
 
 - **With eight folds, this rule is mostly still called inflated.** `audit` cannot see your folds. If `uneven_rows` is above 0.01 and the excess at most 0.15 above it, the answer says that more folds, or folds that do not balance the classes, such as `GroupKFold`, could explain it.
-- **With five folds, some tables are still called inflated too**, where the number comes out a little too small.
+- **With five folds, 4 to 29 of 100 tables with uneven rows are still called inflated too**, where the number comes out a little too small.
 - **`trusted_cv` with as many folds as your analysis settles both**, if you add `balanced=False` for folds that do not balance the classes. So with very different numbers of rows and a rare outcome, pass it from the start.
+
+#### Uneven rows and GroupKFold
+
+`GroupKFold` keeps people together but does not balance the classes. The same kind of tables, with `GroupKFold(5)` in the analysis, 100 per line (`experiments/uneven_group_kfold.py`). Each cell: called inflated / cannot tell / stopped with an error.
+
+| Rows per person | Rarer outcome | Sound, against 0.5 | Sound, against `trusted_cv` | Leaky, against 0.5 | Leaky, against `trusted_cv` |
+|---|---|---|---|---|---|
+| 5 | 50% | 5 / 1 / 0 | 5 / 2 / 0 | 100 / 0 / 0 | 100 / 0 / 0 |
+| 2 to 8 | 50% | 1 / 7 / 0 | 6 / 3 / 0 | 100 / 0 / 0 | 100 / 0 / 0 |
+| 1 to 30 | 50% | 0 / 8 / 0 | 3 / 8 / 4 | 100 / 0 / 0 | 96 / 0 / 4 |
+| 1 to 100 | 50% | 2 / 8 / 0 | 1 / 1 / 18 | 100 / 0 / 0 | 82 / 0 / 18 |
+| any of these | 20% | 0 / 0 or 1 / 99 | 0 / 0 / 100 | 1 / 0 / 99 | 0 / 0 / 100 |
+
+- **With as many cases as controls, `trusted_cv(..., balanced=False)` works**: no more sound analyses than expected by chance were called inflated, and every leak was found unless the audit stopped.
+- **With 16 cases among 80 people, nearly every audit stopped.** In at least one of the 50 shuffles, or on the outcomes as given, a fold had only one class, and then it has no AUC. `GroupKFold` can do that to the real analysis too. Use `trusted_cv` with
+  another seed as the analysis, and leave out `balanced=False` in both, so that every fold gets some of the rare outcome.
 
 ### The baseline needs the same folds
 
@@ -975,10 +992,10 @@ says how we searched. A [search made after the work](../results/literature_check
 | One AUC for all folds together | 0.4.0 | `pooled_auc_0.4.0.txt` |
 | Copies that were not noticed | 0.5.2 | `unnoticed_copies_0.5.2.txt`; before: `unnoticed_copies_0.5.1.txt` |
 | Other scores for all folds together | 0.5.1 | `pooled_scores_0.5.1.txt`; before: `pooled_scores_0.5.0.txt` |
-| P-values along time | 0.4.0 | `time_p_values_0.4.0.txt` |
+| P-values along time | 0.4.0, short series 0.6.0 | `time_p_values_0.4.0.txt`, `time_p_values_short_0.6.0.txt` |
 | The ready-made baseline, also with few or uneven individuals | 0.4.0 | `trusted_baseline_0.4.0.txt`, `few_individuals_baseline_0.4.0.txt`; before, with the same numbers: `trusted_baseline.txt`, `few_individuals_baseline.txt` (0.3.0) |
 | People with uneven rows whose outcome changes | 0.4.0 | `uneven_visits_0.4.0.txt` |
-| People with very different numbers of rows, people entered twice | 0.5.0 | `uneven_rows_0.5.0.txt`, `entered_twice_0.5.0.txt` |
+| People with very different numbers of rows, people entered twice | 0.5.0, `GroupKFold` 0.6.0 | `uneven_rows_0.5.0.txt`, `entered_twice_0.5.0.txt`, `uneven_group_kfold_0.6.0.txt` |
 | Forecasts that use later outcomes | 0.4.0 | `future_changes_0.4.0.txt`, `future_series_0.4.0.txt`, `future_few_series_0.4.0.txt`; before (0.3.0): `future_changes.txt`, `future_changes_rerun.txt`, `future_series.txt`, `future_few_series.txt` |
 | Forecasts: rules that predict the opposite, overlapping outcomes | 0.3.0 | `future_overlap.txt`, `future_reversal.txt`; earlier versions of the check, which all call themselves 0.3.0: `future_labels.txt`, `future_changes_second.txt`, `future_changes_third.txt`, `future_reversal_third.txt`, `future_changes_fourth.txt` |
 | Sites, several series and changing outcomes | 0.4.0 | `follow_the_advice_0.4.0.txt`; before: `follow_the_advice.txt` (0.3.0) |

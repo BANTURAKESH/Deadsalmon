@@ -5,7 +5,7 @@ from __future__ import annotations
 import zlib
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, SupportsFloat
 
 import numpy as np
 from numpy.typing import ArrayLike
@@ -86,7 +86,8 @@ class TrustedCV:
         if self.pooled:
             return _pooled_score(self.model, self.scoring, X, np.asarray(y), splits)
         one_class = ("a fold of the baseline has only one class, so it has no score. Use fewer folds, or pooled=True if your analysis scores "
-                     "the predictions of all folds together")
+                     "the predictions of all folds together" + (". With balanced=False this is common if an outcome is rare: use a trusted_cv with another seed as your "
+                                                                "analysis too, and leave out balanced=False in both" if not self.balanced else ""))
         try:
             scores = cross_val_score(self.model, X, y, cv=splits, scoring=self.scoring, error_score="raise")
         except ValueError as error:
@@ -207,10 +208,14 @@ def trusted_cv(model: Any, *, scoring: str | Callable[..., float], groups: Array
     """
     if not hasattr(model, "fit"):
         raise TypeError(f"model must be a scikit-learn model or pipeline, not {type(model).__name__}. Write your own function for anything else")
-    if folds != int(folds) or folds < 2:
+    if not isinstance(folds, SupportsFloat) or folds != int(folds) or folds < 2:
         raise ValueError("folds must be a whole number, at least 2")
+    if not isinstance(seed, (int, np.integer)) or seed < 0:
+        raise ValueError(f"seed must be a whole number, 0 or more, not {seed!r}. The folds change with the outcomes, also with a fixed seed")
     try:
-        import sklearn.base  # noqa: F401
+        import sklearn.metrics
     except ImportError as error:
         raise ImportError("trusted_cv needs scikit-learn: pip install scikit-learn") from error
+    if scoring is not None and not callable(scoring) and scoring not in sklearn.metrics.get_scorer_names():
+        raise ValueError(f"scoring must be a scorer or scikit-learn's name for a score, such as \"roc_auc\", not {scoring!r}")
     return TrustedCV(model, scoring, _as_numpy(groups), int(folds), seed, pooled, features, balanced)

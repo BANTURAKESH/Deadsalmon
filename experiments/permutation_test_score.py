@@ -1,6 +1,6 @@
 """What does scikit-learn's `permutation_test_score` say about two leaky analyses, and what does `audit` say?
 
-    python experiments/permutation_test_score.py       # a few minutes; saves results/permutation_test_score.txt
+    python experiments/permutation_test_score.py       # a few minutes; saves results/permutation_test_score_VERSION.txt
 
 100 tables without signal: 40 people with 4 rows each, one outcome per person. 20 shuffles for both tools, which is why p cannot be below 0.048.
   rows       30 columns that differ between people. A logistic regression, and single rows are split, so people land in training and test.
@@ -29,7 +29,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from deadsalmon import __version__, audit  # noqa: E402
 
-TABLES, SAVED = 100, ROOT / "results/permutation_test_score.txt"
+TABLES, SAVED = 100, ROOT / f"results/permutation_test_score_{__version__}.txt"
 PERSON, OUTCOME = np.repeat(np.arange(40), 4), np.repeat([0, 1], 80)
 
 

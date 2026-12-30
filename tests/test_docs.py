@@ -71,7 +71,7 @@ def test_no_number_was_left_to_be_filled_in():
 def test_the_demo_prints_what_it_shows(capsys):
     pytest.importorskip("matplotlib").use("Agg")
     install, *cells = CELLS_OF_DEMO
-    assert "".join(install["source"]) == "%pip install -q git+https://github.com/BANTURAKESH/deadsalmon"
+    assert "".join(install["source"]) == "%pip install -q git+https://github.com/BANTURAKESH/deadsalmon scikit-learn pandas matplotlib"
     names = {"__name__": "demo"}
     for cell in cells:
         exec("".join(cell["source"]), names)
@@ -389,9 +389,17 @@ def test_no_table_is_cut_in_two_by_a_blank_line(page):
     assert all(set(lines[i + 1]) <= set("|-: ") for i in starts)
 
 
-def test_every_install_command_names_this_repository():
-    commands = [line.strip() for page in PAGES for line in page.read_text().splitlines() if line.strip().startswith("pip install") and "git+" in line]
-    assert all("git+https://github.com/BANTURAKESH/deadsalmon\"" in command for command in commands)
+def installs_this_library(command):
+    """From this repository, also one commit of it, or from PyPI after the first release."""
+    here = r'(git\+|@ git\+)https://github\.com/BANTURAKESH/deadsalmon(@[0-9a-f]{40})?"'
+    return bool(re.search(here, command) or re.fullmatch(r'pip install "?deadsalmon(\[replay\])?(==\d+\.\d+\.\d+)?"?( scikit-learn)?( pandas)?', command))
+
+
+def test_every_install_command_names_this_library():
+    commands = [line.strip() for page in PAGES for line in page.read_text().splitlines() if line.strip().startswith("pip install") and "deadsalmon" in line]
+    assert len(commands) >= 3 and all(map(installs_this_library, commands)), commands
+    assert all(map(installs_this_library, ["pip install deadsalmon scikit-learn", 'pip install "deadsalmon[replay]"', "pip install deadsalmon==0.6.0"]))
+    assert not installs_this_library('pip install "git+https://github.com/someone/deadsalmon"')
 
 
 def test_every_saved_result_is_named_on_a_page():
