@@ -456,7 +456,7 @@ def _codes(column: Any, known: dict[Any, int], unit: np.ndarray) -> np.ndarray:
     pandas = sys.modules["pandas"]
     if pandas.api.types.is_datetime64_any_dtype(column):  # also those of pyarrow, which to_numeric does not know
         since = pandas.to_datetime(column, utc=True).to_numpy(dtype="datetime64[us]").astype("int64")
-        return np.where(column.isna().to_numpy(), np.nan, since.astype(float))
+        return np.asarray(np.where(column.isna().to_numpy(), np.nan, since.astype(float)))
     numbers = np.asarray(pandas.to_numeric(column, errors="coerce").to_numpy(dtype=float, na_value=np.nan))
     number = ~np.isnan(numbers)
     if (number | column.isna().to_numpy()).all():
