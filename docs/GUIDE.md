@@ -89,6 +89,9 @@ X = np.arange(len(y))
 - **Use the `y` that your function is given.** An AnnData object, a dataset or a molecule often holds the outcome too, and that one is never shuffled. If a step reads it from
   there, such as choosing marker genes by `X.obs["disease"]`, the audit can miss a leak in that step. Start your function with `X.obs["disease"] = y`: it gets its own copy,
   so your data stays as it is.
+- **An AnnData object can stay on the disk**, as after `read_h5ad(..., backed="r")`. Your function then gets its own copy of everything but the tables in the file, which it cannot change either. With `backed="r+"` it can, and
+  then changes your file, so a warning tells you to open it with `"r"`. **If you drop cells first, pass `cells[good].to_memory()`**: anndata refuses `X.obs["disease"] = y` in a part of an object on the disk. Anything else that cannot be copied, such as an open file, is shared by all runs, and a warning names it. No warning comes
+  for arrays inside the cells of a DataFrame and for open zarr tables inside your own classes: do not write into those.
 - **The same goes for steps done before.** If the file holds features that were chosen, or a model that was trained, with the outcomes, the audit cannot see that.
 - **`select_dtypes("number")` keeps the columns that hold numbers.** Most models also refuse gaps: put `SimpleImputer()` first in yours, as on [the front page](../README.md#now-your-own-table). Row numbers
   and other IDs are numbers too, so drop them by name.
@@ -124,7 +127,7 @@ print(result.verdict, round(result.inflation, 2))  # inflated 0.45
   5 folds unless you pass `folds`, and averages the score over the folds.
 - **Do not pass the pipeline you are checking.** A mistake that both share cancels out and stays unseen. For the same reason, put every step that uses the outcome
   inside `model`, and pass `groups` to `trusted_cv` too. `audit` refuses a `trusted_cv` without them when it has groups itself.
-- **If your analysis pools its predictions**, scoring all rows at once, pass `pooled=True` to `trusted_cv`, with the `folds` of your analysis, and `balanced=False` for `KFold` and `GroupKFold`. **This holds for ROC AUC too.** Each fold's model leans away from the outcomes it is tested on, so
+- **If your analysis pools its predictions**, scoring all rows at once, pass `pooled=True` to `trusted_cv`, with the `folds` of your analysis, and `balanced=False` for `KFold` and `GroupKFold`. **This holds for ROC AUC, R², F1 and average precision alike** ([how often it goes wrong without](VALIDATION.md#other-scores-for-all-folds-together)). Each fold's model leans away from the outcomes it is tested on, so
   a pooled AUC is below 0.5 without signal. Against 0.5, a small leak [was cleared in many tables](VALIDATION.md#one-auc-for-all-folds-together).
 - **If some patients have many more rows than others**, scikit-learn's group folds hardly change between calls, and 11% to 16% of sound analyses were flagged ([how often](VALIDATION.md#few-or-uneven-individuals-with-the-ready-made-baseline)). Use `trusted_cv` as
   the analysis too, as in the [single-cell recipe](#single-cell-data). If it is also the `chance`, give one of the two another `seed`, or both get the same folds.
@@ -364,7 +367,8 @@ print(audit(one_out_leaky, genes, rare, groups=patient, chance=trusted).verdict)
 Leaving out one site at a time works the same way, with `strata=site` and `groups=site` in `trusted_cv`. If the strata are people and each fold leaves out only one row or visit, equal
 scores still give `cannot tell`: analysis and baseline would then share the leak.
 
-**An AUC needs both outcomes in every fold.** So when one person is left out at a time, people score the predictions of all folds together. Then add `pooled=True`, keep `folds` at the number of people, and do not pass 0.5:
+**ROC AUC, R², F1 and average precision need different outcomes in every fold.** So when one person with one outcome is left out at a time, people score the predictions of all folds together. `trusted_cv` refuses to average these scores then. The RMSE and the median absolute error of all predictions together need `pooled=True` too, and nothing stops you if you forget it. Accuracy and the mean absolute error are the same both
+ways if everybody has the same number of rows. Add `pooled=True`, keep `folds` at the number of people, and do not pass 0.5:
 
 ```python
 def one_out_auc(X, y):
@@ -821,6 +825,10 @@ assert_not_inflated(audit(fixed, genes, rare, groups=patient, chance=0.5))
 | "The null scores lie about" ... "below chance" | A leak of that size could hide. In 1 of 20 sound analyses this is luck, and more shuffles (`n_null=100`) show it. If it stays, see "The null scores are clearly below chance". |
 | "return them as negative numbers in both", "which is negative, but the pipeline returned" | Your scores are above 0 and those of the baseline below. scikit-learn makes errors negative, so do the same. |
 | "could not be compared" | You have fewer than 20 or more than 5,000 individuals, fewer than 20 usable columns, a time series, or data that is not a table of numbers in memory, such as images. Check by hand that nobody has two IDs. |
+| "The baseline averages its score over the folds" | If your analysis does too, as `cross_val_score(...).mean()` does, ignore this. If it scores the predictions of all folds together, as after `cross_val_predict`, pass `pooled=True` to `trusted_cv`, with the number of folds of your analysis, and `balanced=False` for `KFold` and `GroupKFold`. |
+| "which is far below any score of your analysis" | R² averaged over folds of a few rows can be -200, while R² of all predictions together is near 0. That is no leak. Pass `pooled=True` to `trusted_cv`. |
+| "the outcomes are all the same, and the average of" ... "says little" | Such a fold has no useful R², F1 or average precision, as when one person is left out at a time. Score the predictions of all folds together, and pass `pooled=True` to `trusted_cv`: see [that recipe](#leaving-out-one-person-or-site-at-a-time). |
+| "X holds something that cannot be copied", "a file that is open for writing" | See [data as you have it](#data-as-you-have-it). |
 | "a leak that both share stays hidden" | Not an error. Make sure that the baseline has every step inside its folds. |
 | "chance has no default unless the outcome has exactly two values" | See [more than two classes](#more-than-two-classes) or [regression](#regression-and-models-outside-scikit-learn). |
 | "The real labels score about as well as shuffled ones" | Either the score is mostly leak, or the function does not use the `y` it gets. Look for a global variable or a file with the real outcomes. |
@@ -831,7 +839,7 @@ assert_not_inflated(audit(fixed, genes, rare, groups=patient, chance=0.5))
 | "The pipeline gave exactly the same scores as the baseline" | They are the same code with the same folds. If you trust both, let the folds change. If both come from `trusted_cv`, give one of them another `seed`. If you leave out one person at a time, see [that recipe](#leaving-out-one-person-or-site-at-a-time). If you leave out one site at a time with the sites as `strata`, pass the individuals as `groups`. |
 | "but the scores vary too much for a" | A few extreme scores blur the average, as R² can on small folds. Use fewer folds, an error instead of R², or more shuffles. |
 | `pos_label=1 is not a valid label`, from scikit-learn | F1, precision, recall and average precision need the outcome as 0 and 1. Pass `(y == "yes").astype(int)`, with your own word. |
-| "gave a non-finite score on" | On the real outcomes: often missing values in `X`, or text where the score needs 0 and 1. On shuffles: a fold had only one class. See [folds](#folds-shuffles-and-min_inflation), or use fewer folds. |
+| "gave a non-finite score on" | On the real outcomes: often missing values in `X`, a fold with one class, as when [one person is left out at a time](#leaving-out-one-person-or-site-at-a-time), or text where the score needs 0 and 1. On shuffles: a fold had only one class. See [folds](#folds-shuffles-and-min_inflation), or use fewer folds. |
 | "labels vary within a group" | The outcome changes within a person. See [the recipe](#an-outcome-that-changes-within-a-person). If it should not, check the IDs. |
 | "a group belongs to more than one stratum" | One person has rows from two sites. Give each person one site, or drop those rows. |
 | "of rows are in" ... "where every label is the same" | Those rows cannot be shuffled within their site or series, so they still carry real signal. |
@@ -878,7 +886,7 @@ print(audit(sound, voice, patient % 2, groups=patient, chance=0.5, n_null=100).m
 ```
 
 ```text
-To check for leakage, the whole analysis was rerun 100 times with outcomes shuffled between 40 groups of rows (deadsalmon 0.5.0, seed 0). The mean
+To check for leakage, the whole analysis was rerun 100 times with outcomes shuffled between 40 groups of rows (deadsalmon 0.5.1, seed 0). The mean
 score on these outcomes was 0.500, where 0.500 was expected without signal, a fixed value (one-sided 95% confidence bounds 0.481 and 0.518). The score
 on the real outcomes was 0.491 (permutation p = 0.53). Verdict: no inflation found. This check holds for this table. It does not cover a feature that
 gives the outcome away, or a step that used the outcome before the audit.

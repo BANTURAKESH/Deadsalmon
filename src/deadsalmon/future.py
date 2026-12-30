@@ -10,7 +10,7 @@ import numpy as np
 from numpy.typing import ArrayLike
 from scipy import stats
 
-from .core import _check_length, _check_rows, _checked_labels, _copy
+from .core import _check_length, _check_rows, _checked_labels, _own_copy
 from .groups import _as_numpy
 
 
@@ -112,9 +112,10 @@ def check_future(forecast: Callable[[Any, np.ndarray], ArrayLike], X: Any, y: Ar
         same = (series[now] == series[later]) & (when[now] < when[later])
         pairs.append((now[same], later[same]))
 
-    def predict(labels: np.ndarray) -> np.ndarray:
+    def predict(labels: np.ndarray, warn: bool = False) -> np.ndarray:
         try:
-            answer = forecast(_copy(X), labels.copy())
+            with _own_copy(X, warn) as mine:
+                answer = forecast(mine, labels.copy())
         except (IndexError, ValueError) as error:  # what models say when they meet one class
             raise ValueError(f"the forecast failed on shuffled labels: {error}. If a training period can hold only one class, return nan for the "
                              "rows it would predict") from error
@@ -140,7 +141,7 @@ def check_future(forecast: Callable[[Any, np.ndarray], ArrayLike], X: Any, y: Ar
     return FutureCheck(moved, found, float(found.mean() - margin), int(series.max()) + 1)
 
 
-def _moved_by_later_labels(predict: Callable[[np.ndarray], np.ndarray], labels: np.ndarray, series: np.ndarray, when: np.ndarray,
+def _moved_by_later_labels(predict: Callable[..., np.ndarray], labels: np.ndarray, series: np.ndarray, when: np.ndarray,
                            rng: np.random.Generator) -> float | None:
     """The largest share of predictions up to a cut that change when the labels after it are shuffled among themselves.
 
@@ -151,7 +152,7 @@ def _moved_by_later_labels(predict: Callable[[np.ndarray], np.ndarray], labels: 
     A forecast with random numbers can give the same answer twice by luck, as a decision tree without `random_state` does. So the largest
     change counts only if both sets of labels give their own answer four more times.
     """
-    before = predict(labels)
+    before = predict(labels, warn=True)
     if _differ(before, predict(labels)).any():
         return None
     most, after, moving = 0.0, before, labels

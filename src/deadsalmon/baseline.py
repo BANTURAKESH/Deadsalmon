@@ -13,6 +13,13 @@ from numpy.typing import ArrayLike
 from .core import _check_rows, _combinations
 from .groups import _as_numpy
 
+NEEDS_CHANGE = {"r2_score", "explained_variance_score", "d2_absolute_error_score", "d2_pinball_score", "d2_tweedie_score"}
+"""Scores that compare with how much the outcomes vary. In a fold where they do not, R2 is 0, or about -1e30 if their mean is rounded."""
+
+NEEDS_CLASSES = {"f1_score", "fbeta_score", "precision_score", "recall_score", "jaccard_score", "average_precision_score", "balanced_accuracy_score",
+                 "matthews_corrcoef", "cohen_kappa_score"}
+"""Scores that say little about a fold with one class: F1 is 0 without a case, however good the model is, and balanced accuracy is only accuracy."""
+
 
 @dataclass(frozen=True, eq=False)
 class TrustedCV:
@@ -28,22 +35,51 @@ class TrustedCV:
     balanced: bool = True
 
     def __call__(self, X: Any, y: ArrayLike) -> float:
+        splits = self._splits(np.asarray(y))
         if self.features is not None:
-            return self._score(self.features(X), y)
+            return self._score(self.features(X), y, splits)
         try:
-            return self._score(X, y)
+            return self._score(X, y, splits)
         except Exception as error:
             if isinstance(X, dict) or (hasattr(X, "obs_names") and not hasattr(X, "iloc")):  # which some models can open themselves
                 raise TypeError(f"trusted_cv could not score the model on {type(X).__name__} ({error}). If the model needs one table, say how to get it from X, "
                                 "such as trusted_cv(..., features=lambda cells: cells.X)") from error
             raise
 
-    def _score(self, X: Any, y: ArrayLike) -> float:
+    def _splits(self, y: np.ndarray) -> list[tuple[np.ndarray, np.ndarray]]:
+        """The rows for training and testing in each fold. Refuses folds that the score cannot be averaged over."""
+        splits = self._deal(y)
+        empty, rounded = self._empty_folds(y, splits)
+        if rounded or empty > 0.9 * len(splits):
+            raise ValueError(self._why_not(f"in {empty} of the {len(splits)} folds of the baseline"))
+        return splits
+
+    def _deal(self, y: np.ndarray) -> list[tuple[np.ndarray, np.ndarray]]:
         from sklearn.base import is_classifier
+
+        fold = self._folds(y, is_classifier(self.model))
+        return [(np.flatnonzero(fold != i), np.flatnonzero(fold == i)) for i in range(self.folds)]
+
+    def _check_shuffles(self, shuffles: list[np.ndarray]) -> None:
+        """Refuse a baseline that cannot score its folds before an audit runs anything. The folds follow from the labels alone.
+
+        An analysis that averages R2, F1 or a similar score over its folds meets a few with one outcome too, so those are let through. If they are more than half, on average over the
+        shuffles, a baseline without pooled=True can hide leaks in an analysis that scores all predictions together. One shuffle does not decide that, or luck would.
+        """
+        if self.pooled or not self._needs()[0]:
+            return
+        empty = []
+        for number, labels in enumerate(shuffles, 1):
+            try:
+                empty.append(self._empty_folds(labels, self._splits(labels))[0])
+            except ValueError as error:
+                raise ValueError(f"on shuffle {number} of {len(shuffles)}, {error}") from None
+        if np.mean(empty) > self.folds / 2:
+            raise ValueError(self._why_not(f"in {np.mean(empty) / self.folds:.0%} of the folds of the baseline, on average over the shuffles,"))
+
+    def _score(self, X: Any, y: ArrayLike, splits: list[tuple[np.ndarray, np.ndarray]]) -> float:
         from sklearn.model_selection import cross_val_score
 
-        fold = self._folds(np.asarray(y), is_classifier(self.model))
-        splits = [(np.flatnonzero(fold != i), np.flatnonzero(fold == i)) for i in range(self.folds)]
         if self.pooled:
             return _pooled_score(self.model, self.scoring, X, np.asarray(y), splits)
         one_class = ("a fold of the baseline has only one class, so it has no score. Use fewer folds, or pooled=True if your analysis scores "
@@ -57,6 +93,33 @@ class TrustedCV:
         if not np.isfinite(scores).all() and any(len(np.unique(np.asarray(y)[test], axis=0)) == 1 for _, test in splits):
             raise ValueError(one_class)
         return float(np.mean(scores))
+
+    def _needs(self) -> tuple[str, set[str]]:
+        """The name of the score, and which of the two sets above it belongs to. Both are empty for a score that every fold has, or that we do not know."""
+        from sklearn.metrics import get_scorer
+
+        scorer: Any = get_scorer(self.scoring) if isinstance(self.scoring, str) else self.scoring
+        name, average = getattr(getattr(scorer, "_score_func", None), "__name__", ""), getattr(scorer, "_kwargs", {}).get("average")
+        if average in ("micro", "samples") or (name, average) == ("recall_score", "weighted"):  # accuracy, or one score per row
+            return "", set()
+        return next(((name, kind) for kind in (NEEDS_CHANGE, NEEDS_CLASSES) if name in kind), ("", set()))
+
+    def _empty_folds(self, y: np.ndarray, splits: list[tuple[np.ndarray, np.ndarray]]) -> tuple[int, bool]:
+        """How many folds hold only one outcome, if the score needs more, as when one individual is left out at a time. And whether rounding decides R2 in one of them."""
+        name, kind = self._needs()
+        if self.pooled or not name:
+            return 0, False
+        columns = y.reshape(len(y), -1)
+        folds = [columns[test] for _, test in splits]
+        same = [(fold == fold[:1]).all(axis=0) for fold in folds]
+        if kind is NEEDS_CLASSES:
+            return sum(bool(each.all()) for each in same), False
+        rounded = any(each.any() and (len(fold) == 1 or (np.average(fold, axis=0) != fold[0])[each].any()) for fold, each in zip(folds, same))
+        return sum(bool(each.any()) for each in same), rounded
+
+    def _why_not(self, where: str) -> str:
+        return (f"{where} the outcomes are all the same, and the average of {self._needs()[0]} over such folds says little. Score the predictions of all folds together in your analysis, "
+                "and pass pooled=True to trusted_cv. Or use fewer folds in both, or another score, such as accuracy or the mean absolute error")
 
     def _folds(self, y: np.ndarray, balance: bool) -> np.ndarray:
         """Deal the groups out in random order, evenly by class: scikit-learn's own group folds hardly change when groups differ in size.
@@ -132,7 +195,7 @@ def trusted_cv(model: Any, *, scoring: str | Callable[..., float], groups: Array
         Picks the folds. Two baselines with different seeds have different folds.
     pooled
         True if your analysis puts the predictions of all folds together and scores them once, as leaving out one individual at a time
-        needs for ROC AUC. Such an AUC is below 0.5 without signal, so a fixed `chance` of 0.5 would hide a leak. How far below depends on the folds,
+        needs for ROC AUC, R2, F1 and average precision. RMSE and the median absolute error of all predictions together need it too. Such an AUC is below 0.5 without signal, so a fixed `chance` of 0.5 would hide a leak. How far below depends on the folds,
         so `folds` and `balanced` have to match your analysis: `folds` is the number of individuals if you leave out one at a time.
     features
         A function that takes the table for the model out of X, if X is a dict or an AnnData object, such as `lambda cells: cells.X`.

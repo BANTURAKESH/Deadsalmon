@@ -6,8 +6,9 @@ import json
 import pickle
 import re
 import warnings
-from collections.abc import Callable, Iterable, Mapping
-from copy import deepcopy
+from collections.abc import Callable, Iterable, Iterator, Mapping
+from contextlib import contextmanager, suppress
+from copy import copy, deepcopy
 from dataclasses import dataclass, field
 from functools import partial
 from hashlib import sha256
@@ -179,11 +180,12 @@ class AuditResult:
     """How many rows are exact copies of a row in another group, or of any other row without `groups`. The audit cannot see a leak between those, so it does not
     clear the pipeline."""
     design: dict[str, Any] = field(default_factory=dict)
-    """How the audit was made: rows, units, groups, groups_compared, copies_compared, strata, order, chance, n_null, alpha, seed, commonest and sorted.
+    """How the audit was made: rows, units, groups, groups_compared, copies_compared, strata, order, chance, n_null, alpha, seed, commonest, sorted and averaged.
 
     `chance` is "number", "function", "trusted_cv of single rows", or "assumed" when nobody gave it.
     `commonest` is the share of rows with the commonest outcome, or None if there are more than ten outcomes.
-    `sorted` says whether neighbouring rows look alike, as in a table sorted by site, or is None if that was not judged."""
+    `sorted` says whether neighbouring rows look alike, as in a table sorted by site, or is None if that was not judged.
+    `averaged` is "r2" or "other" if the baseline is a trusted_cv that averages such a score over its folds and the pipeline is not, and otherwise None."""
     uneven_rows: float = 0.0
     """About how far above a `chance` of 0.5 an AUC over rows gets if it only ranks the individuals by their number of rows. An excess that is not clearly larger needs no leak.
 
@@ -332,6 +334,8 @@ class AuditResult:
                 asked = (f"Is `chance` right? {self._too_low_for_accuracy}It is 0.5 for ROC AUC, and 1 / classes for balanced accuracy if every fold has all classes. For accuracy, F1, "
                          "average precision and most others, pass a cross-validation you trust as `chance`.")
                 why.insert(0 if self._too_low_for_accuracy else len(why), asked)
+            if self._baseline_far_below:
+                why.insert(0, f"The baseline scores {self._shown(self.chance)}, which is far below any score of your analysis. R2 averaged over small folds can do that, without a leak." + self._averaged)
             if self._uneven_rows_explain_it and not self._unchanged and not self.few_arrangements:
                 why.append("The individuals have very different numbers of rows. If your score counts rows, as an AUC over all rows does, one that only follows how many "
                            f"rows each one has can reach about {self._shown(self.chance + self.uneven_rows)} on shuffled outcomes with five folds, without a leak. If it counts each individual once, that cannot be the cause."
@@ -346,7 +350,7 @@ class AuditResult:
                 why.append("The real labels score about as well as shuffled ones. A leak does that when there is little signal, and so does a "
                            "mix-up: Does the pipeline use the y it is given?")
             if self._against_function:
-                why.append("A baseline with other folds or another way of averaging can cause this too." + (
+                why.append("A baseline with other folds or another way of averaging can cause this too." + ("" if self._baseline_far_below else self._averaged) + (
                     " So can individuals with very different numbers of rows, because scikit-learn's group folds then hardly change, even with shuffle=True. "
                     "To rule both out, use a trusted_cv with another seed as your analysis."
                     if not self.design.get("order") and (self.design.get("strata") or self.design.get("groups") == "given") else
@@ -373,12 +377,12 @@ class AuditResult:
                        + ("" if self.verdict == "cannot tell" else f" It is at most about {self._shown(self.upper_bound - self.chance, '+')}.") + (" Real signal can cause it too." if self.may_show_signal else ""))
         if self.below_chance:
             why.append(f"The null scores are clearly below chance, which can hide a leak of about {self._shown(-self.inflation)}. "
-                       f"Folds that never change, such as cv=5, can do this{self._sorted}.")
+                       f"Folds that never change, such as cv=5, can do this{self._sorted}." + self._averaged)
         elif self._falls_short:
             why.append(f"The null scores lie about {self._shown(-self.inflation)} below chance, which can hide a leak of about that size. By luck this happens to "
                        f"about 1 in {1 / self.design.get('alpha', 0.05):.0f} sound analyses. More shuffles (n_null) settle that. If it stays, look at the folds: "
                        f"those that never change, such as cv=5, can do this{self._sorted}"
-                       + (", and so can another number of folds than in the baseline." if self._against_function else "."))
+                       + (", and so can another number of folds than in the baseline." if self._against_function else ".") + self._averaged)
         elif self._strata_may_hide:
             why.append("Shuffling within strata can push sound scores below chance, and that would hide a leak. To rule it out, pass a cross-validation "
                        f"you trust as `chance`{self._trusted_example}.")
@@ -415,7 +419,7 @@ class AuditResult:
                 why.append("Exact copies could not be looked for: that needs a table of numbers or a DataFrame in memory, of up to 5,000 rows or 10 million cells. A copy in training and its twin in "
                            "test would hide a leak, so drop duplicate rows first.")
             if self._against_function:
-                why.append("This also trusts your baseline: a leak that both share stays hidden.")
+                why.append("This also trusts your baseline: a leak that both share stays hidden." + self._averaged)
             else:
                 why.append(f"This also trusts that the score is {self._shown(self.chance)} without signal. Too high a number hides a leak.")
                 if self.chance == 0.5:
@@ -436,6 +440,17 @@ class AuditResult:
                 if not self.design.get("strata") and not self.design.get("order"):
                     why.append("So does a batch or site. If rows come from several, pass them as `strata`.")
         return why
+
+    @property
+    def _averaged(self) -> str:
+        """What to change if the baseline averages its score over the folds and the analysis may not."""
+        return (" The baseline averages its score over the folds. If your analysis scores the predictions of all folds together, as after cross_val_predict, "
+                "pass pooled=True to trusted_cv, with the number of folds of your analysis, and balanced=False for KFold and GroupKFold.") if self.design.get("averaged") else ""
+
+    @property
+    def _baseline_far_below(self) -> bool:
+        """Whether the baseline looks like an R2 averaged over folds in which the outcomes hardly vary, and the analysis does not. A leak alone rarely makes such a gap."""
+        return self.design.get("averaged") == "r2" and self.chance < -10 and self.null_scores.min() >= -1
 
     @property
     def _trusted_example(self) -> str:
@@ -511,7 +526,7 @@ def audit(pipeline: Scorer, X: Any, y: ArrayLike, *, groups: ArrayLike | Literal
     pipeline
         A function of (X, y) that returns one number, where higher means better. It must do everything that touched the labels:
         choosing features, tuning, choosing a model and cross-validation. A step left out cannot be checked. Each call gets its own
-        copy of X, unless X cannot be copied (an open file), and y as a numpy array.
+        copy of X and y, and y is a numpy array. What cannot be copied, such as an open file, is shared, and a warning says so.
     X
         The features, in any form that your pipeline takes: an array, a DataFrame, a sparse table, a torch tensor, an AnnData object, a
         list of molecules, or a dict of them.
@@ -602,11 +617,16 @@ def audit(pipeline: Scorer, X: Any, y: ArrayLike, *, groups: ArrayLike | Literal
                 "one-against-the-rest AUC 0.5")
         chance = 0.5
     in_blocks = None if order is not None else _in_blocks(X, groups)
+    _check_baseline_folds(chance, shuffles)
 
     kept = {} if checkpoint is None else _kept_scores(Path(checkpoint), X, y, shuffles, getattr(pipeline, "_deadsalmon_version", ""))
-    real_score = kept["pipeline", 0] if ("pipeline", 0) in kept else _score(pipeline, X, y, "pipeline")
+    real_score = kept["pipeline", 0] if ("pipeline", 0) in kept else _score(pipeline, X, y, "pipeline", warn=True)
+    if ("pipeline", 0) in kept:
+        with _own_copy(X, warn=True):  # for its warnings
+            pass
     if not np.isfinite(real_score):
-        raise ValueError("the pipeline gave a non-finite score on the real labels. Missing values in X can cause this" + (
+        raise ValueError("the pipeline gave a non-finite score on the real labels. Missing values in X can cause this, and so can a fold with one class, as when one person is left out at a time: "
+                         "then score the predictions of all folds together, and pass trusted_cv(..., pooled=True, folds=N) as `chance`" + (
             ". y holds text, and some scores need 0 and 1: pass (y == 'case').astype(int), with your own word" if y.dtype.kind in "OSU" else ""))
     _check_sign(chance, real_score)
     if checkpoint is not None and ("pipeline", 0) not in kept:
@@ -633,7 +653,7 @@ def audit(pipeline: Scorer, X: Any, y: ArrayLike, *, groups: ArrayLike | Literal
               "groups_compared": alike_groups is not None if compare else None,
               "copies_compared": None if individuals is None else shared_copies is not None, "strata": strata is not None, "order": order is not None,
               "chance": kind, "n_null": n_null, "alpha": alpha, "seed": int(seed) if isinstance(seed, (int, np.integer)) else str(seed),
-              "commonest": _commonest(y), "sorted": in_blocks}
+              "commonest": _commonest(y), "sorted": in_blocks, "averaged": None if _averages_over_folds(pipeline) else _averages_over_folds(chance)}
     return _judge(real_score, null_scores, baseline, alpha, against_function=callable(chance), one_out=_leaves_one_out(chance, len(y), None if compare else strata),
                   inferred_groups=inferred, min_inflation=min_inflation, may_miss_repeats=may_miss_repeats, may_show_signal=may_show_signal, few_arrangements=few_arrangements, alike_groups=alike_groups or 0.0, shared_copies=shared_copies or 0, uneven_rows=uneven_rows, design=design)
 
@@ -726,6 +746,22 @@ def _leaves_one_out(chance: Any, rows: int, strata: Any) -> bool:
     return whole and chance.folds == len(np.unique(unit))
 
 
+def _averages_over_folds(function: Any) -> str | None:
+    """What a trusted_cv averages over its folds: "r2" for that and similar scores, or "other". None for anything else, and if it scores all predictions together."""
+    from .baseline import NEEDS_CHANGE, TrustedCV
+
+    if not isinstance(function, TrustedCV) or function.pooled:
+        return None
+    return "r2" if function._needs()[1] is NEEDS_CHANGE else "other"
+
+
+def _check_baseline_folds(chance: Any, shuffles: list[np.ndarray]) -> None:
+    from .baseline import TrustedCV
+
+    if isinstance(chance, TrustedCV):
+        chance._check_shuffles(shuffles)
+
+
 def _check_sign(chance: Any, real_score: float) -> None:
     """Refuse an error that is positive in the pipeline and negative in the baseline, as scikit-learn's own names for errors make it."""
     from .baseline import TrustedCV
@@ -773,34 +809,149 @@ def _judge(real_score: float, null_scores: np.ndarray, baseline: np.ndarray, alp
         same_as_baseline=against_function and not one_out and bool(np.all(np.abs(gain) <= rounding)), ahead=int(np.sum(gain > rounding)), **known)
 
 
-def _copy(X: Any) -> Any:
+@contextmanager
+def _own_copy(X: Any, warn: bool = False) -> Iterator[Any]:
+    """A copy for one run. Afterwards its handles on files are closed, or they would keep your file locked."""
+    opened: list[Any] = []
+    try:
+        yield _copy(X, warn, opened)
+    finally:
+        for file in opened:
+            with suppress(Exception):  # closed or moved by the function
+                file.close()
+
+
+def _copy(X: Any, warn: bool = False, opened: list[Any] | None = None) -> Any:
     """A deep copy in which sparse tables, DataFrames and AnnData objects, also those inside lists and dicts, are copied by their own `copy`.
 
     A subset of an AnnData object, or of the table in one, needs that: `deepcopy` gives the whole table that it was taken from. What cannot be copied, such as an open
-    file, is passed on as it is.
+    file, is passed on as it is. Everything around it is still copied, and with `warn` a warning names it. `opened` gets the handles on files that the copy opened.
     """
     copied: dict[int, Any] = {}
-    waiting, seen = [X], set()
+    waiting, seen, others, writable = [X], set(), [], False
+    shared: dict[str, None] = {}
+    while waiting:
+        part = waiting.pop()
+        if id(part) in seen:
+            continue
+        seen.add(id(part))
+        if _copies_itself(part):
+            on_disk = getattr(part, "isbacked", False)
+            try:
+                copied[id(part)], whole = _copy_beside_file(part, opened) if on_disk else (part.copy(), True)
+            except Exception:
+                copied[id(part)], whole = part, False
+            if not whole:
+                shared[type(part).__name__] = None
+            if on_disk and getattr(getattr(part, "file", None), "_filemode", None) != "r":
+                writable = True
+        elif isinstance(part, dict):
+            waiting.extend(part.values())
+        elif isinstance(part, (list, tuple)):
+            waiting.extend(part)
+        else:
+            others.append(part)
+            writable = writable or _writes_to_a_store(part)
+    if writable and warn:
+        warnings.warn("The table in X stays in a file that is open for writing, so what your function writes into that table goes into your file. Open it with "
+                      "'r' (backed='r' for an AnnData object), or load it into memory first", stacklevel=2)
     try:
-        while waiting:
-            part = waiting.pop()
-            if id(part) in seen:
-                continue
-            seen.add(id(part))
-            if sparse.issparse(part) or hasattr(part, "iloc") or (hasattr(part, "obs_names") and hasattr(part, "copy")):
-                copied[id(part)] = part.copy()
-            elif isinstance(part, dict):
-                waiting.extend(part.values())
-            elif isinstance(part, (list, tuple)):
-                waiting.extend(part)
-        return deepcopy(X, copied)  # which takes the parts that are already copied from here
+        result = deepcopy(X, dict(copied))  # which takes the parts that are already copied from here
     except Exception:
-        return X
+        alive = []
+        for part in others:
+            trial = dict(copied)
+            try:
+                deepcopy(part, trial)
+                alive.append(trial.pop(id(trial), None))  # deepcopy keeps what it met there, so that no other object gets the same id
+                copied = trial  # what several parts hold is copied once
+            except Exception:
+                copied[id(part)] = part
+                if not _only_read(part):
+                    shared[type(part).__name__] = None
+        try:
+            result = deepcopy(X, copied)
+        except Exception:
+            result, shared = X, {} if _only_read(X) else {type(X).__name__: None}
+    if shared and warn:
+        warnings.warn(f"X holds something that cannot be copied ({', '.join(shared)}), so every run gets the same one. If your function changes it, that changes yours, "
+                      "and later runs see it. If it does, pass row numbers, np.arange(len(y)), and let the function load those rows", stacklevel=2)
+    return result
 
 
-def _score(function: Callable[[Any, np.ndarray], Any], X: Any, y: np.ndarray, who: str) -> float:
+def _copies_itself(part: Any) -> bool:
+    try:
+        return bool(sparse.issparse(part) or hasattr(part, "iloc") or (hasattr(part, "obs_names") and hasattr(part, "copy")))
+    except Exception:  # an object that cannot even be asked
+        return False
+
+
+def _copy_beside_file(cells: Any, opened: list[Any] | None) -> tuple[Any, bool]:
+    """An AnnData object whose table stays in its file cannot be copied whole. What it holds in memory can, and only what lies in the file is shared.
+
+    It also says whether that worked for every part.
+    """
+    if getattr(cells, "is_view", False):  # a part, as in cells[good]: anndata refuses only some changes to it, so take the same part of a copy
+        from pandas import DataFrame
+
+        source, whole = _copy_beside_file(cells._adata_ref, opened)
+        mine = source[cells._oidx, cells._vidx]
+        # It still refuses X.obs["disease"] = y, and should: a part of this part would hold the old outcomes again.
+        mine._obs, mine._var = (type(table)(DataFrame(table).copy(), view_args=(mine, name)) for name, table in (("obs", cells.obs), ("var", cells.var)))
+        mine._uns = deepcopy(dict(cells.uns))
+        return mine, whole
+    mine, whole = copy(cells), True
+    mine.obs, mine.var = cells.obs.copy(), cells.var.copy()
+    for name in ("uns", "obsm", "varm", "obsp", "varp", "layers"):
+        try:
+            parts = {key: value for key, value in dict(getattr(cells, name)).items() if key is not None}  # None is the table itself, which anndata finds in the file
+            setattr(mine, name, {key: value if _lies_in_a_file(value) else deepcopy(value) for key, value in parts.items()})
+            whole = whole and all(_only_read(value) for value in parts.values() if _lies_in_a_file(value))
+        except Exception:
+            whole = False
+    try:  # with one handle for all, a function that writes the object to another file would point yours there too
+        mine.file = type(cells.file)(mine, cells.file.filename, cells.file._filemode)
+        if opened is not None:
+            opened.append(mine.file)
+    except Exception:
+        whole = False
+    if getattr(cells, "raw", None) is not None:
+        try:
+            mine._raw = type(cells.raw)(mine, None, cells.raw.var.copy(), {key: deepcopy(value) for key, value in dict(cells.raw.varm).items()})
+        except Exception:
+            whole = False
+    return mine, whole
+
+
+def _lies_in_a_file(value: Any) -> bool:
+    """Whether this is a table of h5py, or anndata's sparse table in a group of h5py or zarr."""
+    library = type(value).__module__.partition(".")[0]
+    return library in ("h5py", "zarr") or (library == "anndata" and type(value).__name__.endswith("Dataset"))
+
+
+def _only_read(part: Any) -> bool:
+    """Whether this is a table or group of h5py or zarr, or anndata's sparse table in one, that nobody can change through it."""
+    try:
+        part = getattr(part, "group", part)
+        library = type(part).__module__.partition(".")[0]
+        return bool(library == "h5py" and part.file.mode == "r" or library == "zarr" and part.read_only)
+    except Exception:  # a file that is closed
+        return False
+
+
+def _writes_to_a_store(part: Any) -> bool:
+    """Whether this is a table or group of zarr that is open for writing. A copy of it is only another handle on the same files."""
+    try:
+        return (type(part).__module__.partition(".")[0] == "zarr" and not part.read_only
+                and "Memory" not in type(part.store).__name__ and type(part.store).__name__ not in ("dict", "KVStore"))
+    except Exception:  # something else of zarr
+        return False
+
+
+def _score(function: Callable[[Any, np.ndarray], Any], X: Any, y: np.ndarray, who: str, warn: bool = False) -> float:
     """One call on fresh copies, so a pipeline that edits its data cannot affect the next call."""
-    score = function(_copy(X), y.copy("K"))
+    with _own_copy(X, warn) as mine:
+        score = function(mine, y.copy("K"))
     if score is None or isinstance(score, (str, bytes, dict)):
         raise TypeError(f"the {who} must return one number, but returned {'None' if score is None else type(score).__name__}")
     if np.prod(np.shape(score)) != 1:

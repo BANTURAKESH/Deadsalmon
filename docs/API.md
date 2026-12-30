@@ -13,7 +13,7 @@ Everything here comes from `from deadsalmon import ...`, except `replay_audit` a
 Recipes: [the first example](../README.md#see-it-work), [regression](GUIDE.md#regression-and-models-outside-scikit-learn), [sites](GUIDE.md#several-sites-or-batches), [time series](GUIDE.md#time-series).
 
 - `pipeline`: a function of (X, y) that returns one number, where higher means better. It must do everything that used the outcome.
-- `X`: the features, in [any form that your pipeline takes](GUIDE.md#data-as-you-have-it). Each call gets its own copy.
+- `X`: the features, in [any form that your pipeline takes](GUIDE.md#data-as-you-have-it). Each call gets its own copy. What cannot be copied, such as an open file, is shared, and a warning says so.
 - `y`: the outcome, one per row. It can have several columns, which then move together. The pipeline gets it as a numpy array.
 - `groups=None`: which rows belong to one individual. They keep one shared outcome. `"inferred"` guesses them.
 - `strata=None`: a batch or site. Outcomes only move within it. Also the individual, when its outcome changes. With a number as `chance`, it can expose a leak but never clears a pipeline.
@@ -46,7 +46,7 @@ What `audit` found. `print(result)` says it in words. It is neither true nor fal
 - `to_dict()`: what a report needs, in plain Python types, for JSON. `inflation_at_most` is `None` if the verdict is `"cannot tell"` or repeats may have been missed, because then far more can be hidden.
 - `methods()`: a few sentences for a paper.
 - `plot(ax=None)`: draws the shuffled scores, chance and the real score. Needs matplotlib. Returns the axes.
-- `design`: how the audit was made: rows, units, groups, groups_compared, copies_compared, strata, order, chance, n_null, alpha, seed, commonest and sorted. `groups_compared` says whether the look-alike check could run, and `copies_compared` whether exact copies could be looked for. Both are `None` if that was not asked for, or if nobody said who is who.
+- `design`: how the audit was made: rows, units, groups, groups_compared, copies_compared, strata, order, chance, n_null, alpha, seed, commonest, sorted and averaged. `averaged` is `"r2"` or `"other"` if the baseline is a `trusted_cv` that averages such a score over its folds and the pipeline is not one, and otherwise `None`. `groups_compared` says whether the look-alike check could run, and `copies_compared` whether exact copies could be looked for. Both are `None` if that was not asked for, or if nobody said who is who.
   `commonest` is the share of rows with the commonest outcome, or `None` with more than ten outcomes. `sorted` says whether neighbouring rows look alike, or is `None` if that was not judged.
   `chance` is `"number"`, `"function"`, `"trusted_cv of single rows"` or `"assumed"`.
 - `min_inflation`: the value you passed.
@@ -71,7 +71,7 @@ Recipe: [scores other than AUC](GUIDE.md#scores-other-than-auc).
 - `groups=None`: which rows belong to one individual. The same as you pass to `audit`, or the individuals that you pass there as `strata`.
 - `folds=5`: the number of folds. Use as many as your analysis does.
 - `seed=0`: picks the folds.
-- `pooled=False`: `True` scores the predictions of all folds together, once. Use it if your analysis does, with the same `folds`: the number of individuals if you leave out one at a time.
+- `pooled=False`: `True` scores the predictions of all folds together, once. Use it if your analysis does, for any score, with the same `folds`: the number of individuals if you leave out one at a time. Without it, scikit-learn's R², F1 and similar scores are refused if the outcomes are all the same in more than half of the folds, on average over the shuffles. For R², one such fold is enough if rounding decides its score, as with twelve times 0.1.
 - `features=None`: a function that takes the model's table out of `X`, for an AnnData object or a dict, such as `lambda cells: cells.X`.
 - `balanced=True`: `False` if your folds do not balance the classes, as those of `KFold` and `GroupKFold` do not. With folds that do, it [gets sound analyses accused](VALIDATION.md#one-auc-for-all-folds-together).
 

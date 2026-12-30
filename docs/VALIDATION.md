@@ -254,6 +254,32 @@ Against 0.5, about half of the leaky analyses were cleared. With as many folds a
 
 So use `balanced=False` for `KFold` and `GroupKFold`, and only for those. With balanced folds it accuses nearly every sound analysis.
 
+### Other scores for all folds together
+
+The same holds for R², F1 and average precision: one score for the predictions of all folds together is not the average over the folds. 100 tables without signal per row: 90 people with one row each and 5 folds, or 30 people with
+3 rows each and one left out at a time. The leaky analysis chooses features on all rows. Each cell: inflated / cannot tell / no inflation found (`experiments/pooled_scores.py`, no limits set in advance):
+
+| Folds of the analysis | Score | Analysis | `trusted_cv(...)`, which averages | `trusted_cv(..., pooled=True)` |
+|---|---|---|---|---|
+| `KFold(5)` | R² | Sound | 85 / 0 / 15 | 8 / 1 / 91 |
+| `KFold(5)` | R² | Leaky | 100 / 0 / 0 | 100 / 0 / 0 |
+| `KFold(5)` | F1 | Sound | 12 / 3 / 85 | 4 / 9 / 87 |
+| `KFold(5)` | F1 | Leaky | 100 / 0 / 0 | 100 / 0 / 0 |
+| `KFold(5)` | Average precision | Sound | 0 / 100 / 0 | 7 / 7 / 86 |
+| `KFold(5)` | Average precision | Leaky | 91 / 0 / 9 | 100 / 0 / 0 |
+| One person left out | R² | Sound | refused (0.5.0: 98 / 2 / 0) | 0 / 0 / 100 |
+| One person left out | R² | Leaky | refused (0.5.0: 99 / 0 / 1) | 100 / 0 / 0 |
+| One person left out | F1 | Sound | refused (0.5.0: 100 / 0 / 0) | 0 / 0 / 100 |
+| One person left out | F1 | Leaky | refused (0.5.0: 100 / 0 / 0) | 100 / 0 / 0 |
+| One person left out | Average precision | Sound | refused (0.5.0: 9 / 9 / 82) | 0 / 0 / 100 |
+| One person left out | Average precision | Leaky | refused (0.5.0: 100 / 0 / 0) | 100 / 0 / 0 |
+
+"Refused" is an error that asks for `pooled=True`. If one person with one outcome is left out at a time, each fold holds one outcome, and such a fold has no useful R² or F1. In brackets: what 0.5.0 answered, which averaged these folds
+all the same.
+
+**The refusal has a price.** An analysis that itself averages F1 or balanced accuracy over such folds matches the averaged baseline, so 0.5.0 could judge it. It is refused too, because `trusted_cv` cannot see what your
+analysis does. It is let through if at most half of the folds hold one outcome, on average over the shuffles. Your own scorers are not checked.
+
 ### Few or uneven individuals with the ready-made baseline
 
 The tables above have 40 people or more, with at most 7 rows each. Here are harder ones: few people with 10 rows each, scored on AUC, and 40 people with 1 to 100 rows each. The baseline is always
@@ -928,6 +954,7 @@ says how we searched. A [search made after the work](../results/literature_check
 | More shuffles, harder cases | 0.2.0 | `many_shuffles_0.2.0.txt`, `harder_cases_0.2.0.txt` |
 | Few individuals | 0.3.0 | `few_individuals.txt` |
 | One AUC for all folds together | 0.4.0 | `pooled_auc_0.4.0.txt` |
+| Other scores for all folds together | 0.5.1 | `pooled_scores_0.5.1.txt`; before: `pooled_scores_0.5.0.txt` |
 | P-values along time | 0.4.0 | `time_p_values_0.4.0.txt` |
 | The ready-made baseline, also with few or uneven individuals | 0.4.0 | `trusted_baseline_0.4.0.txt`, `few_individuals_baseline_0.4.0.txt`; before, with the same numbers: `trusted_baseline.txt`, `few_individuals_baseline.txt` (0.3.0) |
 | People with uneven rows whose outcome changes | 0.4.0 | `uneven_visits_0.4.0.txt` |
@@ -959,3 +986,5 @@ the repeats in all 66 whole ones. The scores of all 40 audits are the same (`com
 So results above that rest on a guess come from 0.4.0, except those on the AI agents' scripts, whose groups were guessed by the versions in the table.
 
 **0.5.0 changes verdicts only.** Labels, scores, limits and guessed groups come from the same code as in 0.4.0. These answers can differ: rows that are exact copies with `check_groups=False`; exact copies with `groups`, because text and rarely filled columns now count, IDs do not, and larger tables are searched; a score that never changes, with a `min_inflation` or if it is 1 only up to rounding; and an excess over 0.5 with very different numbers of rows per person. `find_groups(X).copies` can differ too, for the same reasons. The sections above with a version before 0.5.0 have not been run again.
+
+**0.5.1 refuses some baselines and changes no other verdict.** A `trusted_cv` that averages R², F1 or a similar score stops if more than half of its folds hold only one outcome on average, and for R² also if rounding decides one of them. All other scores, limits and verdicts come from the same code as in 0.5.0.

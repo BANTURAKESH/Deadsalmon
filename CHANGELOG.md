@@ -1,6 +1,23 @@
 # Changelog
 
-## 0.5.0 (not released yet)
+## 0.5.1 (not released yet)
+
+An audit by AI, made as an outside lab would before relying on this library, found two serious mistakes. Labels move exactly as before for the same seed, and scores are unchanged.
+
+**Repaired**
+- **R², F1 and average precision got wrong verdicts if one person was left out at a time.** `trusted_cv` averaged them over folds that hold only one outcome, where they say little. Of 100 sound analyses, 98 with R², 100 with F1 and 9 with average precision were then called inflated, and
+  1 of 100 leaks in R² was cleared. It now stops before your analysis runs and asks for `pooled=True`, which gave the right answer in all 600 audits of [our simulations](docs/VALIDATION.md#other-scores-for-all-folds-together).
+  **This also stops you if your own analysis averages these scores over such folds**, which used to work: it is refused if more than half of the folds hold one outcome, on average over the shuffles. Score all predictions together in both, or use accuracy or the mean absolute error.
+- **The front page named `pooled=True` for ROC AUC only.** Every score of all predictions together needs it: without it, 85 of 100 sound analyses with R² were called inflated. The page, the guide and the printed answers now say so.
+- **An audit could overwrite your own outcomes in an AnnData object that stays on the disk** (`read_h5ad(..., backed="r")`), if your function writes into `X.obs`, as the guide advises. The same happened to a part of such an object, as in `cells[good]`. Your function now gets its own copy of everything but the tables in the file, and its own
+  handle on that file, so writing the object to another file no longer moves yours there.
+
+**New warnings**
+- If something in `X` cannot be copied, such as an open file, a warning names it, and everything around it is copied. Before, all of `X` was shared without a word.
+- If an AnnData object or a zarr table is open for writing, a warning says that your function can change the file.
+- If the baseline averages R² over small folds and lies below -10 and your analysis does not, the answer names that first, and not a leak.
+
+## 0.5.0 (never released)
 
 A deep review by AI looked for wrong verdicts, and this version repairs those that it found. Labels move exactly as before for the same seed, and scores are unchanged.
 

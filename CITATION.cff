@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use deadsalmon or its agent benchmark, please cite it as below."
 type: software
 title: "deadsalmon: testing whether machine learning pipelines and AI agents find signal in data that has none"
-version: 0.5.0
+version: 0.5.1
 license: MIT
 repository-code: "https://github.com/BANTURAKESH/deadsalmon"
 authors:

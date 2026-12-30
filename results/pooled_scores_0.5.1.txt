@@ -1,0 +1,14 @@
+deadsalmon 0.5.1, 100 tables without signal per row. Verdicts: inflated / cannot tell / no inflation found / refused
+           folds             score analysis  averaged baseline        pooled=True
+        KFold(5)                r2 sound       85 / 0 / 15 / 0     8 / 1 / 91 / 0
+        KFold(5)                r2 leaky       100 / 0 / 0 / 0    100 / 0 / 0 / 0
+        KFold(5)                f1 sound       12 / 3 / 85 / 0     4 / 9 / 87 / 0
+        KFold(5)                f1 leaky       100 / 0 / 0 / 0    100 / 0 / 0 / 0
+        KFold(5) average_precision sound       0 / 100 / 0 / 0     7 / 7 / 86 / 0
+        KFold(5) average_precision leaky        91 / 0 / 9 / 0    100 / 0 / 0 / 0
+  one person out                r2 sound       0 / 0 / 0 / 100    0 / 0 / 100 / 0
+  one person out                r2 leaky       0 / 0 / 0 / 100    100 / 0 / 0 / 0
+  one person out                f1 sound       0 / 0 / 0 / 100    0 / 0 / 100 / 0
+  one person out                f1 leaky       0 / 0 / 0 / 100    100 / 0 / 0 / 0
+  one person out average_precision sound       0 / 0 / 0 / 100    0 / 0 / 100 / 0
+  one person out average_precision leaky       0 / 0 / 0 / 100    100 / 0 / 0 / 0
